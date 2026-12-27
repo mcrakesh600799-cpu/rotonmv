@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rotonmv</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#0f0f0f;color:#fff;padding-bottom:60px}
+header{position:sticky;top:0;z-index:100;background:#0f0f0f;border-bottom:1px solid #272727;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;color:#ff0000}.logo span{color:#fff}
+.admin-btn{background:#272727;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer}
+.admin-btn.active{background:#ff0000}
+.tabs{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid #222}
+.tab{background:#272727;color:#fff;border:none;padding:8px 16px;border-radius:8px;white-space:nowrap;cursor:pointer}
+.tab.active{background:#fff;color:#000;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:16px}
+#playerSection{display:none;margin-bottom:20px;background:#181818;border-radius:12px;overflow:hidden}
+video{width:100%;max-height:75vh;background:#000;display:block}
+#playerSection.half-screen video{max-height:35vh}
+.player-info{padding:14px}
+.player-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.action-btn{background:#272727;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer;text-decoration:none}
+.btn-dl{background:#00c853;color:#000;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.shorts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#181818;border-radius:10px;overflow:hidden;cursor:pointer;position:relative}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;display:block}
+.short-thumb{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.photo-thumb{width:100%;aspect-ratio:1/1;object-fit:cover;background:#000;display:block}
+.card-body{padding:10px}
+.del-btn{position:absolute;top:8px;right:8px;background:red;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer}
+#adminPanel{display:none;background:#1e1e1e;padding:16px;border-radius:12px;margin-bottom:20px}
+.fg{margin-bottom:10px}.fg label{display:block;font-size:13px;color:#ccc;margin-bottom:4px}
+.fg input,.fg select{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#121212;color:#fff}
+.up-btn{width:100%;padding:12px;background:#ff0000;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+.pl-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pl-chip{background:#272727;color:#fff;padding:6px 14px;border-radius:16px;border:none;cursor:pointer}
+.pl-chip.active{background:#ff0000}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">▶ <span>rotonmv</span></div>
+<button class="admin-btn" id="adminBtn" onclick="toggleAdmin()">Admin</button>
+</header>
+<div class="tabs">
+<button class="tab active" onclick="switchTab('videos',this)">🎬 Videos</button>
+<button class="tab" onclick="switchTab('shorts',this)">⚡ Shorts</button>
+<button class="tab" onclick="switchTab('photos',this)">🖼️ Photos</button>
+<button class="tab" onclick="switchTab('playlists',this)">📂 Playlists</button>
+<button class="tab" onclick="switchTab('history',this)">🕒 History</button>
+</div>
+<div class="container">
+<div id="adminPanel">
+<h3 style="color:#00e676;margin-bottom:10px">📤 নতুন আপলোড (Admin)</h3>
+<div class="fg"><label>শিরোনাম:</label><input type="text" id="mTitle"></div>
+<div class="fg"><label>ধরন:</label><select id="mType"><option value="video">Long Video</option><option value="short">Shorts</option><option value="photo">Photo</option></select></div>
+<div class="fg"><label>প্লেলিস্ট:</label><input type="text" id="mPl" placeholder="General"></div>
+<div class="fg"><label>ফাইল:</label><input type="file" id="mFile" accept="video/*,image/*"></div>
+<button class="up-btn" id="upBtn" onclick="uploadMedia()">আপলোড করুন</button>
+<p id="upStatus" style="margin-top:8px;font-size:13px;color:#00e676"></p>
+</div>
+<div id="playerSection">
+<video id="mainVideo" controls playsinline></video>
+<div class="player-info">
+<h3 id="pTitle"></h3>
+<p id="pMeta" style="font-size:13px;color:#aaa;margin-top:4px"></p>
+<div class="player-actions">
+<button class="action-btn" onclick="document.getElementById('playerSection').classList.toggle('half-screen')">📱 হাফ/নরমাল</button>
+<button class="action-btn" onclick="document.getElementById('mainVideo').requestFullscreen()">⛶ ফুল স্ক্রিন</button>
+<a id="dlLink" class="action-btn btn-dl" href="#" download target="_blank">⬇ ডাউনলোড</a>
+<button class="action-btn" onclick="closePlayer()">✖ বন্ধ</button>
+</div>
+</div>
+</div>
+<div id="plArea" class="pl-bar" style="display:none"></div>
+<div id="histArea" style="display:none;margin-bottom:14px"><button class="del-btn" style="position:static" onclick="clearHist()">🗑️ হিস্ট্রি ডিলিট করুন</button></div>
+<div id="grid" class="grid"><p style="color:#777">লোড হচ্ছে...</p></div>
+</div>
+<script type="module">
+      import { initializeApp } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from "https://gstatic.com";
+
+const p1 = "https://";
+const app = initializeApp({
+    apiKey: "AIzaSyAJBrt4U2cDFi1UgursSx2nU22IwubvhI",
+    authDomain: "rotonmv." + "firebaseapp.com",
+    projectId: "rotonmv",
+    storageBucket: "rotonmv.firebasestorage.app",
+    messagingSenderId: "186588263824",
+    appId: "1:186588263824:web:8ec84d597d9e7484dd7815"
+});
+const db = getFirestore(app);
+
+let isAdmin = false, allMedia = [], curTab = 'videos';
+
+async function load() {
+    try {
+        const s = await getDocs(query(collection(db, "rotonmv_media"), orderBy("createdAt", "desc")));
+        allMedia = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+    } catch (e) {
+        document.getElementById('grid').innerHTML = '<p style="color:#777">কোনো কন্টেন্ট নেই।</p>';
+    }
+}
+
+window.toggleAdmin = () => {
+    if (isAdmin) {
+        isAdmin = false;
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('adminBtn').classList.remove('active');
+        render();
+        return;
+    }
+    if (prompt("পাসওয়ার্ড দিন:") === "roton123") {
+        isAdmin = true;
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('adminBtn').classList.add('active');
+        render();
+    } else alert("ভুল পাসওয়ার্ড!");
+};
+
+window.uploadMedia = async () => {
+    const t = document.getElementById('mTitle').value.trim(),
+          ty = document.getElementById('mType').value,
+          pl = document.getElementById('mPl').value.trim() || "General",
+          f = document.getElementById('mFile').files[0],
+          btn = document.getElementById('upBtn'),
+          st = document.getElementById('upStatus');
+    if (!t || !f) return alert("টাইটেল ও ফাইল দিন!");
+    btn.disabled = true;
+    st.innerText = "আপলোড হচ্ছে...";
+    const fd = new FormData();
+    fd.append("file", f);
+    fd.append("upload_preset", "rotonmv_upload");
+    const rt = ty === 'photo' ? 'image' : 'video';
+          const c1 = "api." + "cloudinary" + ".com";
+    const upUrl = p1 + c1 + "/v1_1/pydj5xsk/" + rt + "/upload";
+    try {
+        const r = await fetch(upUrl, { method: "POST", body: fd });
+        const d = await r.json();
+        if (!d.secure_url) throw 0;
+  await addDoc(collection(db, "rotonmv_media"), {
+            title: t, type: ty, playlist: pl, url: d.secure_url,
+            thumb: rt === 'video' ? d.secure_url.replace(/\.[^/.]+$/, ".jpg") : d.secure_url,
+            createdAt: Date.now()
+        });
+        st.innerText = "✅ আপলোড সফল!";
+        document.getElementById('mTitle').value = '';
+        load();
+    } catch (e) { st.innerText = "❌ ব্যর্থ হয়েছে!"; }
+    btn.disabled = false;
+};
+
+window.delMedia = async (e, id) => {
+    e.stopPropagation();
+    if (confirm("ডিলিট করবেন?")) {
+        await deleteDoc(doc(db, "rotonmv_media", id));
+        load();
+    }
+};
+
+window.switchTab = (t, el) => {
+    curTab = t;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('plArea').style.display = t === 'playlists' ? 'flex' : 'none';
+    document.getElementById('histArea').style.display = t === 'history' ? 'block' : 'none';
+    render();
+};
+
+window.render = (selPl = null) => {
+    const g = document.getElementById('grid');
+    g.className = curTab === 'shorts' ? 'shorts-grid' : 'grid';
+    let list = [];
+    if (curTab === 'videos') list = allMedia.filter(m => m.type === 'video');
+    else if (curTab === 'shorts') list = allMedia.filter(m => m.type === 'short');
+    else if (curTab === 'photos') list = allMedia.filter(m => m.type === 'photo');
+    else if (curTab === 'playlists') {
+        const pls = [...new Set(allMedia.map(m => m.playlist))];
+        document.getElementById('plArea').innerHTML = pls.map(p => `<button class="pl-chip ${selPl === p ? 'active' : ''}" onclick="render('${p}')">${p}</button>`).join('');
+        list = allMedia.filter(m => m.playlist === (selPl || pls[0]));
+    } else if (curTab === 'history') {
+        const ids = JSON.parse(localStorage.getItem('rotonmv_hist') || '[]');
+        list = ids.map(id => allMedia.find(m => m.id === id)).filter(Boolean);
+    }
+    if (!list.length) { g.innerHTML = '<p style="color:#777">কিছু পাওয়া যায়নি।</p>'; return; }
+    g.innerHTML = list.map(m => {
+        const dbn = isAdmin ? `<button class="del-btn" onclick="delMedia(event,'${m.id}')">ডিলিট</button>` : '';
+        if (m.type === 'photo') return `<div class="card" onclick="window.open('${m.url}')">${dbn}<img class="photo-thumb" src="${m.url}"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist} • <a href="${m.url.replace('/upload/','/upload/fl_attachment/')}" style="color:#00e676" onclick="event.stopPropagation()">ডাউনলোড</a></p></div></div>`;
+        return `<div class="card" onclick="play('${m.id}')">${dbn}<img class="${m.type === 'short' ? 'short-thumb' : 'thumb'}" src="${m.thumb}"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
+    }).join('');
+};
+
+window.play = (id) => {
+    const m = allMedia.find(x => x.id === id);
+    if (!m) return;
+    const ps = document.getElementById('playerSection'), v = document.getElementById('mainVideo');
+    ps.style.display = 'block';
+    v.src = m.url;
+    v.play();
+    document.getElementById('pTitle').innerText = m.title;
+    document.getElementById('pMeta').innerText = 'Playlist: ' + m.playlist;
+    document.getElementById('dlLink').href = m.url.replace('/upload/', '/upload/fl_attachment/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    let h = JSON.parse(localStorage.getItem('rotonmv_hist') || '[]').filter(x => x !== id);
+    h.unshift(id);
+    localStorage.setItem('rotonmv_hist', JSON.stringify(h));
+};
+
+window.closePlayer = () => {
+    const v = document.getElementById('mainVideo');
+    v.pause();
+    v.src = '';
+    document.getElementById('playerSection').style.display = 'none';
+};
+
+window.clearHist = () => {
+    localStorage.removeItem('rotonmv_hist');
+    render();
+};
+
+load();
+</script>
+</body>
+</html>
