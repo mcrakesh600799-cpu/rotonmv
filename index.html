@@ -149,7 +149,49 @@ video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
   font-weight:bold;cursor:pointer;z-index:10;
 }
 
-/* Admin Panel (Hidden unless /admin or #admin) */
+/* Custom Admin Auth Modal */
+.auth-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(6,8,20,0.82);backdrop-filter:blur(8px);
+  z-index:300;align-items:center;justify-content:center;padding:16px;
+}
+.auth-overlay.open{display:flex}
+.auth-card{
+  width:100%;max-width:380px;
+  background:var(--surface);border:1px solid var(--purple);
+  border-radius:18px;padding:22px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.6),0 0 28px rgba(168,85,247,0.25);
+}
+.auth-badge{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.8px;
+  padding:4px 10px;border-radius:999px;
+  background:rgba(56,189,248,0.14);color:var(--cyan);border:1px solid rgba(56,189,248,0.35);
+  margin-bottom:10px;
+}
+.auth-card h3{font-size:19px;margin-bottom:6px}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.pass-box{position:relative;display:flex;align-items:center}
+.pass-box input{
+  width:100%;padding:11px 44px 11px 13px;border-radius:12px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:15px;outline:none;
+}
+.pass-box input:focus{border-color:var(--cyan)}
+.eye-btn{
+  position:absolute;right:10px;background:none;border:none;color:var(--muted);
+  font-size:14px;cursor:pointer;padding:4px;
+}
+.auth-err{color:#fca5a5;font-size:13px;margin-top:8px;min-height:18px}
+.auth-actions{display:flex;gap:10px;margin-top:14px}
+.auth-submit{
+  flex:1;padding:11px;border:none;border-radius:12px;
+  background:var(--grad);color:#fff;font-weight:700;font-size:14px;cursor:pointer;
+}
+.auth-cancel{
+  padding:11px 14px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface-hover);color:var(--text);font-weight:600;font-size:14px;cursor:pointer;
+}
+
+/* Admin Panel */
 #adminPanel{
   display:none;background:var(--surface);border:1px solid var(--purple);
   padding:16px;border-radius:16px;margin-bottom:20px;
@@ -199,6 +241,24 @@ video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
   <button class="drawer-item active" id="navHome" onclick="setView('home')">🏠 হোম</button>
   <button class="drawer-item" id="navHistory" onclick="setView('history')">🕒 হিস্ট্রি</button>
 </aside>
+
+<!-- Custom Admin Login Modal -->
+<div class="auth-overlay" id="authModal">
+  <form class="auth-card" onsubmit="submitAdminAuth(event)">
+    <div class="auth-badge">ROTONMV STUDIO</div>
+    <h3>অ্যাডমিন অ্যাক্সেস</h3>
+    <p class="auth-sub">কন্টেন্ট ম্যানেজ করতে সিকিউরিটি কী দিন।</p>
+    <div class="pass-box">
+      <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password" required>
+      <button type="button" class="eye-btn" id="eyeBtn" onclick="togglePassVisibility()">Show</button>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <div class="auth-actions">
+      <button type="button" class="auth-cancel" onclick="closeAuthModal()">বাতিল</button>
+      <button type="submit" class="auth-submit">প্রবেশ করুন</button>
+    </div>
+  </form>
+</div>
 
 <div class="container">
   <!-- Admin Panel -->
@@ -253,6 +313,7 @@ const app = initializeApp({
 });
 const db = getFirestore(app);
 const dBase = p1 + "drive." + "google.com";
+const ADMIN_PASS = "roton123";
 
 let isAdmin = false, allMedia = [], curView = 'home', curMedia = null;
 
@@ -279,26 +340,69 @@ function getDownloadUrl(media) {
     return u;
 }
 
+function openAuthModal() {
+    document.getElementById('authErr').innerText = "";
+    const inp = document.getElementById('adminPassInput');
+    inp.value = "";
+    inp.type = "password";
+    document.getElementById('eyeBtn').innerText = "Show";
+    document.getElementById('authModal').classList.add('open');
+    setTimeout(() => inp.focus(), 60);
+}
+
+window.closeAuthModal = () => {
+    document.getElementById('authModal').classList.remove('open');
+    if (!isAdmin && window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
+        history.replaceState(null, "", "/");
+    }
+};
+
+window.togglePassVisibility = () => {
+    const inp = document.getElementById('adminPassInput');
+    const btn = document.getElementById('eyeBtn');
+    if (inp.type === "password") {
+        inp.type = "text";
+        btn.innerText = "Hide";
+    } else {
+        inp.type = "password";
+        btn.innerText = "Show";
+    }
+};
+
+window.submitAdminAuth = (e) => {
+    e.preventDefault();
+    const val = document.getElementById('adminPassInput').value;
+    if (val === ADMIN_PASS) {
+        isAdmin = true;
+        sessionStorage.setItem("rotonmv_admin_ok", "1");
+        document.getElementById('authModal').classList.remove('open');
+        document.getElementById('adminPanel').style.display = 'block';
+        render();
+    } else {
+        document.getElementById('authErr').innerText = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+    }
+};
+
 function checkAdminRoute() {
     const path = window.location.pathname.toLowerCase().replace(/\/+$/, "");
-    const hash = window.location.hash.toLowerCase();
-    if (path === "/admin" || hash === "#admin") {
-        const pass = prompt("অ্যাডমিন পাসওয়ার্ড দিন:");
-        if (pass === "roton123") {
+    if (path === "/admin") {
+        if (sessionStorage.getItem("rotonmv_admin_ok") === "1") {
             isAdmin = true;
             document.getElementById('adminPanel').style.display = 'block';
             render();
         } else {
-            alert("ভুল পাসওয়ার্ড!");
-            history.replaceState(null, "", "/");
+            openAuthModal();
         }
     }
 }
 
 window.logoutAdmin = () => {
     isAdmin = false;
+    sessionStorage.removeItem("rotonmv_admin_ok");
     document.getElementById('adminPanel').style.display = 'none';
-    history.replaceState(null, "", "/");
+    if (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
+        history.replaceState(null, "", "/");
+    }
     render();
 };
 
@@ -447,7 +551,6 @@ window.goFull = () => { const el = document.getElementById('activeMedia'); if (e
 window.closePlayer = () => { document.getElementById('mediaBox').innerHTML = ''; document.getElementById('playerSection').style.display = 'none'; curMedia = null; };
 window.clearHist = () => { localStorage.removeItem('rotonmv_hist'); render(); };
 
-window.addEventListener('hashchange', checkAdminRoute);
 checkAdminRoute();
 load();
 </script>
