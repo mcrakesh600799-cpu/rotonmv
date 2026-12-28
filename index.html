@@ -59,7 +59,8 @@ video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
 <div class="fg"><label>শিরোনাম:</label><input type="text" id="mTitle" placeholder="যেমন: Naruto Episode 1"></div>
 <div class="fg"><label>ধরন:</label><select id="mType"><option value="video">Long Video</option><option value="short">Shorts</option><option value="photo">Photo</option></select></div>
 <div class="fg"><label>প্লেলিস্ট:</label><input type="text" id="mPl" placeholder="General"></div>
-<div class="fg"><label>বড় ভিডিওর লিংক (Google Drive / Direct Link):</label><input type="text" id="mLink" placeholder="লিংক থাকলে এখানে পেস্ট করুন"></div>
+<div class="fg"><label>বড় ভিডিওর ডাইরেক্ট লিংক (.mp4 / Pixeldrain):</label><input type="text" id="mLink" placeholder="ডাইরেক্ট লিংক এখানে পেস্ট করুন"></div>
+<div class="fg"><label>থাম্বনেইল লিংক (ঐচ্ছিক, বড় ভিডিওর জন্য):</label><input type="text" id="mThumb" placeholder="ছবির লিংক থাকলে দিন"></div>
 <div class="fg"><label>অথবা সরাসরি ফাইল সিলেক্ট করুন (১০০ এমবির কম):</label><input type="file" id="mFile" accept="video/*,image/*"></div>
 <button class="up-btn" id="upBtn" onclick="uploadMedia()">পাবলিশ করুন</button>
 <p id="upStatus" style="margin-top:8px;font-size:13px;color:#00e676"></p>
@@ -72,7 +73,7 @@ video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
 <div class="player-actions">
 <button class="action-btn" onclick="document.getElementById('playerSection').classList.toggle('half-screen')">📱 হাফ/নরমাল</button>
 <button class="action-btn" onclick="goFull()">⛶ ফুল স্ক্রিন</button>
-<a id="dlLink" class="action-btn btn-dl" href="#" download>⬇ ডাউনলোড</a>
+<button id="dlBtn" class="action-btn btn-dl" type="button" onclick="triggerDownload()">⬇ ডাউনলোড</button>
 <button class="action-btn" onclick="closePlayer()">✖ বন্ধ</button>
 </div>
 </div>
@@ -96,8 +97,29 @@ const app = initializeApp({
     appId: "1:186588263824:web:8ec84d597d9e7484dd7815"
 });
 const db = getFirestore(app);
-let isAdmin = false, allMedia = [], curTab = 'videos';
+let isAdmin = false, allMedia = [], curTab = 'videos', curMedia = null;
 const dBase = p1 + "drive." + "google.com";
+
+function normalizeVideoUrl(rawUrl) {
+    if (!rawUrl) return "";
+    const url = rawUrl.trim();
+    const pdMatch = url.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i);
+    if (pdMatch) {
+        return `https://pixeldrain.com/api/file/${pdMatch[1]}`;
+    }
+    return url;
+}
+
+function getDownloadUrl(media) {
+    const u = normalizeVideoUrl(media.url);
+    if (u.includes("res.cloudinary.com") && u.includes("/upload/")) {
+        return u.replace("/upload/", "/upload/fl_attachment/");
+    }
+    if (u.includes("pixeldrain.com/api/file/")) {
+        return u.includes("?download") ? u : `${u}?download`;
+    }
+    return u;
+}
 
 async function load() {
     try {
@@ -117,17 +139,15 @@ window.uploadMedia = async () => {
           ty = document.getElementById('mType').value,
           pl = document.getElementById('mPl').value.trim() || "General",
           link = document.getElementById('mLink').value.trim(),
+          customThumb = document.getElementById('mThumb').value.trim(),
           f = document.getElementById('mFile').files[0],
           btn = document.getElementById('upBtn'),
           st = document.getElementById('upStatus');
     if (!t || (!link && !f)) return alert("টাইটেল এবং লিংক অথবা ফাইল দিন!");
     btn.disabled = true; st.innerText = "সেভ হচ্ছে...";
     try {
-        let finalUrl = link, thumbUrl = "";
-        if (link && link.includes("google.com")) {
-            const fId = link.match(/[-\w]{25,}/);
-            if (fId) thumbUrl = `${dBase}/thumbnail?id=${fId[0]}&sz=w640`;
-        } else if (!link && f) {
+        let finalUrl = normalizeVideoUrl(link), thumbUrl = customThumb;
+        if (!link && f) {
             const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
             const rt = ty === 'photo' ? 'image' : 'video';
             const c1 = "api." + "cloudinary" + ".com";
@@ -135,11 +155,16 @@ window.uploadMedia = async () => {
             const d = await r.json();
             if (!d.secure_url) throw 0;
             finalUrl = d.secure_url;
-            thumbUrl = rt === 'video' ? d.secure_url.replace(/\.[^/.]+$/, ".jpg") : d.secure_url;
+            if (!thumbUrl) {
+                thumbUrl = rt === 'video' ? d.secure_url.replace(/\.[^/.]+$/, ".jpg") : d.secure_url;
+            }
         }
         await addDoc(collection(db, "rotonmv_media"), { title: t, type: ty, playlist: pl, url: finalUrl, thumb: thumbUrl, createdAt: Date.now() });
         st.innerText = "✅ সফলভাবে পাবলিশ হয়েছে!";
-        document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = '';
+        document.getElementById('mTitle').value = '';
+        document.getElementById('mLink').value = '';
+        document.getElementById('mThumb').value = '';
+        document.getElementById('mFile').value = '';
         load();
     } catch (e) { st.innerText = "❌ ব্যর্থ হয়েছে!"; }
     btn.disabled = false;
@@ -162,36 +187,75 @@ window.render = (selPl = null) => {
     if (!list.length) { g.innerHTML = '<p style="color:#777">কিছু পাওয়া যায়নি।</p>'; return; }
     g.innerHTML = list.map(m => {
         const dbn = isAdmin ? `<button class="del-btn" onclick="delMedia(event,'${m.id}')">ডিলিট</button>` : '';
-        let tImg = m.thumb;
-        if (!tImg && m.url.includes("google.com")) {
+        let tImg = m.thumb || "";
+        if (!tImg && m.url && m.url.includes("google.com")) {
             const fId = m.url.match(/[-\w]{25,}/);
             if (fId) tImg = `${dBase}/thumbnail?id=${fId[0]}&sz=w640`;
         }
-        if (m.type === 'photo') return `<div class="card" onclick="window.open('${m.url}')">${dbn}<img class="photo-thumb" src="${m.url}"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
-        return `<div class="card" onclick="play('${m.id}')">${dbn}<img class="${m.type === 'short' ? 'short-thumb' : 'thumb'}" src="${tImg}" style="background:linear-gradient(45deg,#1e1e1e,#333)"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
+        const imgTag = tImg ? `<img class="${m.type === 'short' ? 'short-thumb' : 'thumb'}" src="${tImg}" loading="lazy">` : `<div class="${m.type === 'short' ? 'short-thumb' : 'thumb'}" style="background:linear-gradient(45deg,#1e1e1e,#333);display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px">▶ Video</div>`;
+        if (m.type === 'photo') return `<div class="card" onclick="window.open('${m.url}')">${dbn}<img class="photo-thumb" src="${m.url}" loading="lazy"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
+        return `<div class="card" onclick="play('${m.id}')">${dbn}${imgTag}<div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
     }).join('');
 };
 
 window.play = (id) => {
     const m = allMedia.find(x => x.id === id); if (!m) return;
+    curMedia = m;
     const ps = document.getElementById('playerSection'), box = document.getElementById('mediaBox');
     ps.style.display = 'block';
-    if (m.url.includes("google.com")) {
+    const videoUrl = normalizeVideoUrl(m.url);
+
+    if (m.url.includes("drive.google.com")) {
         const fileId = m.url.match(/[-\w]{25,}/);
-        box.innerHTML = `<div class="popout-blocker"></div><iframe id="activeMedia" src="${dBase}/file/d/${fileId[0]}/preview" allowfullscreen></iframe>`;
-        document.getElementById('dlLink').href = `${dBase}/uc?export=download&confirm=t&id=${fileId[0]}`;
+        if (fileId) {
+            box.innerHTML = `<div class="popout-blocker"></div><iframe id="activeMedia" src="${dBase}/file/d/${fileId[0]}/preview" allowfullscreen></iframe>`;
+        }
     } else {
-        box.innerHTML = `<video id="activeMedia" src="${m.url}" controls autoplay playsinline></video>`;
-        document.getElementById('dlLink').href = m.url.replace('/upload/', '/upload/fl_attachment/');
+        box.innerHTML = `<video id="activeMedia" src="${videoUrl}" controls autoplay playsinline preload="metadata"></video>`;
     }
+
     document.getElementById('pTitle').innerText = m.title;
     document.getElementById('pMeta').innerText = 'Playlist: ' + m.playlist;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     let h = JSON.parse(localStorage.getItem('rotonmv_hist') || '[]').filter(x => x !== id); h.unshift(id); localStorage.setItem('rotonmv_hist', JSON.stringify(h));
 };
 
+window.triggerDownload = async () => {
+    if (!curMedia) return;
+    const dlUrl = getDownloadUrl(curMedia);
+    const btn = document.getElementById('dlBtn');
+    const oldText = btn.innerText;
+    btn.innerText = "⏳ শুরু হচ্ছে...";
+
+    try {
+        const res = await fetch(dlUrl);
+        if (!res.ok) throw new Error("fetch failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const safeName = (curMedia.title || "video").replace(/[^\w\s-]/g, "").trim() || "video";
+        a.href = blobUrl;
+        a.download = `${safeName}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+    } catch (e) {
+        // বড় ফাইলে বা CORS ব্লক থাকলে সরাসরি ফাইল URL দিয়ে ডাউনলোড চেষ্টা
+        const a = document.createElement("a");
+        a.href = dlUrl;
+        a.download = "";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    } finally {
+        btn.innerText = oldText;
+    }
+};
+
 window.goFull = () => { const el = document.getElementById('activeMedia'); if (el && el.requestFullscreen) el.requestFullscreen(); };
-window.closePlayer = () => { document.getElementById('mediaBox').innerHTML = ''; document.getElementById('playerSection').style.display = 'none'; };
+window.closePlayer = () => { document.getElementById('mediaBox').innerHTML = ''; document.getElementById('playerSection').style.display = 'none'; curMedia = null; };
 window.clearHist = () => { localStorage.removeItem('rotonmv_hist'); render(); };
 load();
 </script>
