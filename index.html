@@ -16,7 +16,8 @@ header{position:sticky;top:0;z-index:100;background:#0f0f0f;border-bottom:1px so
 .tab.active{background:#fff;color:#000;font-weight:bold}
 .container{max-width:1100px;margin:auto;padding:16px}
 #playerSection{display:none;margin-bottom:20px;background:#181818;border-radius:12px;overflow:hidden}
-.media-box{width:100%;background:#000;position:relative}
+.media-box{width:100%;background:#000;position:relative;overflow:hidden}
+.popout-blocker{position:absolute;top:0;right:0;width:65px;height:65px;background:#000;z-index:20}
 video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
 #playerSection.half-screen video,#playerSection.half-screen iframe{height:30vh}
 .player-info{padding:14px}
@@ -58,7 +59,7 @@ video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
 <div class="fg"><label>শিরোনাম:</label><input type="text" id="mTitle" placeholder="যেমন: Naruto Episode 1"></div>
 <div class="fg"><label>ধরন:</label><select id="mType"><option value="video">Long Video</option><option value="short">Shorts</option><option value="photo">Photo</option></select></div>
 <div class="fg"><label>প্লেলিস্ট:</label><input type="text" id="mPl" placeholder="General"></div>
-<div class="fg"><label>বড় ভিডিওর লিংক (Google Drive / Direct Link):</label><input type="text" id="mLink" placeholder="লিংক থাকলে এখানে পেস্ট করুন (১০০ এমবির বেশি হলে)"></div>
+<div class="fg"><label>বড় ভিডিওর লিংক (Google Drive / Direct Link):</label><input type="text" id="mLink" placeholder="লিংক থাকলে এখানে পেস্ট করুন"></div>
 <div class="fg"><label>অথবা সরাসরি ফাইল সিলেক্ট করুন (১০০ এমবির কম):</label><input type="file" id="mFile" accept="video/*,image/*"></div>
 <button class="up-btn" id="upBtn" onclick="uploadMedia()">পাবলিশ করুন</button>
 <p id="upStatus" style="margin-top:8px;font-size:13px;color:#00e676"></p>
@@ -71,7 +72,7 @@ video,iframe{width:100%;height:55vh;border:none;display:block;background:#000}
 <div class="player-actions">
 <button class="action-btn" onclick="document.getElementById('playerSection').classList.toggle('half-screen')">📱 হাফ/নরমাল</button>
 <button class="action-btn" onclick="goFull()">⛶ ফুল স্ক্রিন</button>
-<a id="dlLink" class="action-btn btn-dl" href="#" target="_blank">⬇ ডাউনলোড</a>
+<a id="dlLink" class="action-btn btn-dl" href="#" download>⬇ ডাউনলোড</a>
 <button class="action-btn" onclick="closePlayer()">✖ বন্ধ</button>
 </div>
 </div>
@@ -96,6 +97,7 @@ const app = initializeApp({
 });
 const db = getFirestore(app);
 let isAdmin = false, allMedia = [], curTab = 'videos';
+const dBase = p1 + "drive." + "google.com";
 
 async function load() {
     try {
@@ -121,8 +123,11 @@ window.uploadMedia = async () => {
     if (!t || (!link && !f)) return alert("টাইটেল এবং লিংক অথবা ফাইল দিন!");
     btn.disabled = true; st.innerText = "সেভ হচ্ছে...";
     try {
-        let finalUrl = link, thumbUrl = "https://placeholder.com";
-        if (!link && f) {
+        let finalUrl = link, thumbUrl = "";
+        if (link && link.includes("google.com")) {
+            const fId = link.match(/[-\w]{25,}/);
+            if (fId) thumbUrl = `${dBase}/thumbnail?id=${fId[0]}&sz=w640`;
+        } else if (!link && f) {
             const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
             const rt = ty === 'photo' ? 'image' : 'video';
             const c1 = "api." + "cloudinary" + ".com";
@@ -157,8 +162,13 @@ window.render = (selPl = null) => {
     if (!list.length) { g.innerHTML = '<p style="color:#777">কিছু পাওয়া যায়নি।</p>'; return; }
     g.innerHTML = list.map(m => {
         const dbn = isAdmin ? `<button class="del-btn" onclick="delMedia(event,'${m.id}')">ডিলিট</button>` : '';
+        let tImg = m.thumb;
+        if (!tImg && m.url.includes("google.com")) {
+            const fId = m.url.match(/[-\w]{25,}/);
+            if (fId) tImg = `${dBase}/thumbnail?id=${fId[0]}&sz=w640`;
+        }
         if (m.type === 'photo') return `<div class="card" onclick="window.open('${m.url}')">${dbn}<img class="photo-thumb" src="${m.url}"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
-        return `<div class="card" onclick="play('${m.id}')">${dbn}<img class="${m.type === 'short' ? 'short-thumb' : 'thumb'}" src="${m.thumb}"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
+        return `<div class="card" onclick="play('${m.id}')">${dbn}<img class="${m.type === 'short' ? 'short-thumb' : 'thumb'}" src="${tImg}" style="background:linear-gradient(45deg,#1e1e1e,#333)"><div class="card-body"><b>${m.title}</b><p style="font-size:12px;color:#aaa">${m.playlist}</p></div></div>`;
     }).join('');
 };
 
@@ -166,12 +176,10 @@ window.play = (id) => {
     const m = allMedia.find(x => x.id === id); if (!m) return;
     const ps = document.getElementById('playerSection'), box = document.getElementById('mediaBox');
     ps.style.display = 'block';
-        if (m.url.includes("drive." + "google.com")) {
+    if (m.url.includes("google.com")) {
         const fileId = m.url.match(/[-\w]{25,}/);
-        const dBase = p1 + "drive." + "google.com";
-        box.innerHTML = `<iframe id="activeMedia" src="${dBase}/file/d/${fileId[0]}/preview" allowfullscreen></iframe>`;
-        document.getElementById('dlLink').href = `${dBase}/uc?export=download&id=${fileId[0]}`;
-
+        box.innerHTML = `<div class="popout-blocker"></div><iframe id="activeMedia" src="${dBase}/file/d/${fileId[0]}/preview" allowfullscreen></iframe>`;
+        document.getElementById('dlLink').href = `${dBase}/uc?export=download&confirm=t&id=${fileId[0]}`;
     } else {
         box.innerHTML = `<video id="activeMedia" src="${m.url}" controls autoplay playsinline></video>`;
         document.getElementById('dlLink').href = m.url.replace('/upload/', '/upload/fl_attachment/');
