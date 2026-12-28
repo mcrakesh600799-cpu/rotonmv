@@ -79,10 +79,11 @@ video{width:100%;max-height:75vh;background:#000;display:block}
 <div id="grid" class="grid"><p style="color:#777">লোড হচ্ছে...</p></div>
 </div>
 <script type="module">
-      import { initializeApp } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from "https://gstatic.com";
+      const p1 = "https://";
+const fBase = p1 + "www.gstatic" + ".com/firebasejs/10.8.0/";
+const { initializeApp } = await import(fBase + "firebase-app.js");
+const { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } = await import(fBase + "firebase-firestore.js");
 
-const p1 = "https://";
 const app = initializeApp({
     apiKey: "AIzaSyAJBrt4U2cDFi1UgursSx2nU22IwubvhI",
     authDomain: "rotonmv." + "firebaseapp.com",
