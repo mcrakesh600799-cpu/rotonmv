@@ -61,8 +61,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
 /* Bottom Meta + Sponsor Strip */
 .meta{position:absolute;left:12px;right:68px;bottom:14px;z-index:25;display:flex;flex-direction:column;gap:6px}
-.author{font-size:13px;font-weight:800;color:var(--cyan);text-shadow:0 1px 6px rgba(0,0,0,0.9);display:flex;align-items:center;gap:5px}
-.v-badge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--cyan);color:#04101a;font-size:10px;font-weight:900}
+.author{font-size:13px;font-weight:800;color:var(--cyan);text-shadow:0 1px 6px rgba(0,0,0,0.9)}
 .caption{font-size:13px;line-height:1.35;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.9)}
 .ad-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(18,22,49,0.9);border:1px solid rgba(168,85,247,0.45);border-radius:10px;padding:7px 10px;text-decoration:none;color:#fff;font-size:11px}
 .ad-tag{background:var(--grad);color:#fff;font-weight:800;padding:2px 6px;border-radius:6px;font-size:9px;margin-right:6px}
@@ -81,13 +80,13 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .profile-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .profile-top img{width:62px;height:62px;border-radius:18px;object-fit:cover;border:1.5px solid var(--purple)}
 .profile-bio{font-size:12px;color:var(--muted);line-height:1.45;white-space:pre-line;margin-bottom:12px}
-.pill-btn{background:var(--surface-2);color:#fff;border:1px solid var(--border);padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.pill-btn{background:var(--surface-2);color:#fff;border:1px solid var(--border);padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
 .pill-btn.primary{background:var(--grad);border:none}
 .pill-btn.danger{background:#ef4444;border:none;color:#fff}
 .pill-btn.verified{background:var(--cyan);border:none;color:#04101a}
 .fg{margin-bottom:9px}
 .fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
-.fg input,.fg textarea,.fg select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
+.fg input,.fg textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 .ban-alert{background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fecaca;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:10px;display:none}
 
 /* Edit Profile Screen */
@@ -126,9 +125,9 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 /* Modals & Admin Shell */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:200;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.open{display:flex}
-.modal-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--purple);border-radius:16px;padding:18px}
+.modal-card{width:100%;max-width:440px;max-height:88dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--purple);border-radius:16px;padding:18px}
 .modal-card h3{font-size:16px;margin-bottom:10px;color:var(--cyan)}
-.modal-actions{display:flex;gap:8px;margin-top:10px}
+.modal-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 
 .admin-shell{display:none;position:fixed;inset:0;z-index:240;background:var(--bg);overflow-y:auto;padding:16px}
 .admin-shell.open{display:block}
@@ -192,20 +191,16 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     <div class="profile-top">
       <img id="meAvatar" src="logo.png" alt="Profile" onerror="this.src='logo.png'">
       <div>
-        <div style="font-size:16px;font-weight:800;display:flex;align-items:center;gap:5px">
-          <span id="meDisplayName">Pulse User</span>
-          <span class="v-badge" id="meVerifiedBadge" style="display:none">✓</span>
-        </div>
+        <div style="font-size:16px;font-weight:800" id="meDisplayName">Pulse User</div>
         <div style="font-size:12px;color:var(--cyan)" id="meHandle">@rotonmv_user</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Following · 0 Likes · 0 Saved · Device: 0/10</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Following · 0 Likes · 0 Saved · Slots: 0/10</div>
       </div>
     </div>
     <div class="profile-bio" id="meBio">Anime shorts & creator account.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="pill-btn" onclick="openEditProfile()">Edit profile</button>
       <button class="pill-btn primary" onclick="toggleUploadBox()">+ Upload Short</button>
-      <button class="pill-btn" onclick="openAccountSwitcher()">Accounts</button>
-      <button class="pill-btn danger" onclick="logoutCurrentAccount()">Logout</button>
+      <button class="pill-btn" onclick="openAccountHub()">Accounts</button>
     </div>
   </div>
 
@@ -259,19 +254,50 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </div>
 </section>
 
-<!-- Account Switcher / Create (Max 10 per device) Modal -->
+<!-- Account Hub: Add Another / Active (Max 10) / Logout All / Delete All / Recover / Forgot Password -->
 <div class="modal-overlay" id="accountModal">
   <div class="modal-card">
-    <h3>Accounts (Max 10 per device)</h3>
-    <div id="deviceAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:180px;overflow-y:auto"></div>
-    <form onsubmit="createNewAccount(event)">
-      <div class="fg"><label>New Unique Username</label><input type="text" id="newAccHandle" placeholder="@unique_name" required></div>
-      <div class="fg"><label>4-Digit PIN (to protect your handle)</label><input type="password" id="newAccPin" maxlength="4" placeholder="e.g. 1234" required></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">Accounts Hub</h3>
+      <button class="pill-btn" onclick="closeAccountModal()">✕</button>
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="pill-btn primary" id="ahTabAdd" onclick="switchAccountHubTab('add')">+ Add another account</button>
+      <button class="pill-btn" id="ahTabRecover" onclick="switchAccountHubTab('recover')">Recover</button>
+      <button class="pill-btn" id="ahTabForgot" onclick="switchAccountHubTab('forgot')">Forgot password</button>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px" id="slotCounterText">Active slots: 0 / 10</div>
+    <div id="activeAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:165px;overflow-y:auto"></div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="pill-btn" onclick="logoutAllAccounts()">Logout all</button>
+      <button class="pill-btn danger" onclick="deleteAllAccounts()">Delete all</button>
+    </div>
+
+    <!-- Tab 1: Add Another Account -->
+    <form id="ahPanelAdd" onsubmit="addAnotherAccount(event)">
+      <div class="fg"><label>Unique Username</label><input type="text" id="newAccHandle" placeholder="@unique_name" required></div>
+      <div class="fg"><label>Password (min 4 chars)</label><input type="password" id="newAccPass" placeholder="Create password" required></div>
+      <div class="fg"><label>Recovery Code (for forgot password)</label><input type="text" id="newAccRecovery" placeholder="e.g. anime2026" required></div>
       <div id="accErr" style="font-size:12px;color:#fda4af"></div>
-      <div class="modal-actions">
-        <button type="button" class="pill-btn" onclick="closeAccountModal()">Close</button>
-        <button type="submit" class="pill-btn primary" style="flex:1">Create Account</button>
-      </div>
+      <button type="submit" class="pill-btn primary" style="width:100%">Add another account</button>
+    </form>
+
+    <!-- Tab 2: Recover Removed/Logged-out Accounts -->
+    <div id="ahPanelRecover" style="display:none">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Recover previously logged-out or deleted accounts into free slots:</div>
+      <div id="vaultAccountsList" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto"></div>
+    </div>
+
+    <!-- Tab 3: Forgot Password -->
+    <form id="ahPanelForgot" style="display:none" onsubmit="resetForgotPassword(event)">
+      <div class="fg"><label>Username</label><input type="text" id="fpHandle" placeholder="@username" required></div>
+      <div class="fg"><label>Recovery Code</label><input type="text" id="fpCode" placeholder="Enter recovery code" required></div>
+      <div class="fg"><label>New Password</label><input type="password" id="fpNewPass" placeholder="New password" required></div>
+      <div id="fpMsg" style="font-size:12px;color:var(--cyan)"></div>
+      <button type="submit" class="pill-btn primary" style="width:100%">Reset password</button>
     </form>
   </div>
 </div>
@@ -314,7 +340,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </form>
 </div>
 
-<!-- Fullscreen /admin Control Center -->
+<!-- Fullscreen /admin Control Center (ONLY place with Verification control) -->
 <section class="admin-shell" id="adminShell">
   <div class="admin-inner">
     <div class="admin-top">
@@ -383,13 +409,14 @@ const app = initializeApp({
 const db = getFirestore(app);
 const dBase = p1 + "drive." + "google.com";
 const ADMIN_PASS = "roton123";
-const MAX_DEVICE_ACCOUNTS = 10;
+const MAX_ACTIVE_ACCOUNTS = 10;
 
 let isAdmin = false, allMedia = [], allUsers = [], bannedMap = {}, verifiedMap = {}, draftAvatar = "";
 let activeTab = 'foryou', activeCommentId = null, observer = null;
 let adConfig = JSON.parse(localStorage.getItem('rt_ad') || '{"label":"SPONSORED","text":"ROTONMV Creator Spotlight","href":"#feed"}');
 
-let deviceAccounts = JSON.parse(localStorage.getItem('rt_device_accounts') || '[]'); // [{handle, displayName, bio, avatar, pin}]
+let activeAccounts = JSON.parse(localStorage.getItem('rt_active_accounts') || '[]'); // max 10
+let vaultAccounts = JSON.parse(localStorage.getItem('rt_vault_accounts') || '[]');   // logged out / deleted for recovery
 
 const state = {
     displayName: localStorage.getItem('rt_display_name') || 'Pulse User',
@@ -404,16 +431,16 @@ const state = {
 };
 
 function normHandle(h) {
-    const clean = (h || '@rotonmv_user').trim().toLowerCase().replace(/[^a-z0-9._]/g, '_');
-    const finalH = clean.replace(/^@+/, '');
-    return '@' + (finalH || 'rotonmv_user');
+    const clean = (h || '@rotonmv_user').trim().toLowerCase().replace(/[^a-z0-9._]/g, '_').replace(/^@+/, '');
+    return '@' + (clean || 'rotonmv_user');
 }
 function handleDocId(h) { return normHandle(h).replace(/[^a-z0-9_]/g, '_'); }
 function isBanned(handle) { return Boolean(bannedMap[normHandle(handle)]); }
 function isVerified(handle) { return Boolean(verifiedMap[normHandle(handle)]); }
 
-function saveDeviceAccounts() {
-    localStorage.setItem('rt_device_accounts', JSON.stringify(deviceAccounts.slice(0, MAX_DEVICE_ACCOUNTS)));
+function persistAccounts() {
+    localStorage.setItem('rt_active_accounts', JSON.stringify(activeAccounts.slice(0, MAX_ACTIVE_ACCOUNTS)));
+    localStorage.setItem('rt_vault_accounts', JSON.stringify(vaultAccounts));
 }
 function saveState() {
     localStorage.setItem('rt_display_name', state.displayName);
@@ -425,10 +452,10 @@ function saveState() {
     localStorage.setItem('rt_follows', JSON.stringify(state.follows));
     localStorage.setItem('rt_comments', JSON.stringify(state.comments));
     localStorage.setItem('rt_activity', JSON.stringify(state.activity));
-    const idx = deviceAccounts.findIndex(a => normHandle(a.handle) === normHandle(state.user));
+    const idx = activeAccounts.findIndex(a => normHandle(a.handle) === normHandle(state.user));
     if (idx >= 0) {
-        deviceAccounts[idx] = { ...deviceAccounts[idx], displayName: state.displayName, bio: state.bio, avatar: state.avatar };
-        saveDeviceAccounts();
+        activeAccounts[idx] = { ...activeAccounts[idx], displayName: state.displayName, bio: state.bio, avatar: state.avatar };
+        persistAccounts();
     }
 }
 function fmtCount(n) {
@@ -453,75 +480,155 @@ function updateBanBanner() {
     } else el.style.display = 'none';
 }
 
-/* Account Switcher / Logout / Max 10 Creation */
-window.openAccountSwitcher = () => {
+/* Account Hub */
+window.openAccountHub = () => {
     document.getElementById('accErr').textContent = '';
-    const box = document.getElementById('deviceAccountsList');
-    if (!deviceAccounts.length) {
-        box.innerHTML = `<div style="font-size:12px;color:var(--muted)">Current: ${normHandle(state.user)} (0/${MAX_DEVICE_ACCOUNTS} saved slots)</div>`;
-    } else {
-        box.innerHTML = deviceAccounts.map(a => {
-            const active = normHandle(a.handle) === normHandle(state.user);
-            return `<div class="admin-row" style="margin:0"><div><strong>${a.handle}</strong> ${isVerified(a.handle) ? '<span class="badge-v">✓</span>' : ''}</div><button class="pill-btn ${active ? 'primary' : ''}" onclick="switchDeviceAccount('${a.handle}')">${active ? 'Active' : 'Login'}</button></div>`;
-        }).join('');
-    }
+    document.getElementById('fpMsg').textContent = '';
+    switchAccountHubTab('add');
+    renderAccountHubLists();
     document.getElementById('accountModal').classList.add('open');
 };
 window.closeAccountModal = () => { document.getElementById('accountModal').classList.remove('open'); };
 
-window.switchDeviceAccount = (handle) => {
-    const acc = deviceAccounts.find(a => normHandle(a.handle) === normHandle(handle));
+window.switchAccountHubTab = (tab) => {
+    document.getElementById('ahPanelAdd').style.display = tab === 'add' ? 'block' : 'none';
+    document.getElementById('ahPanelRecover').style.display = tab === 'recover' ? 'block' : 'none';
+    document.getElementById('ahPanelForgot').style.display = tab === 'forgot' ? 'block' : 'none';
+    document.getElementById('ahTabAdd').classList.toggle('primary', tab === 'add');
+    document.getElementById('ahTabRecover').classList.toggle('primary', tab === 'recover');
+    document.getElementById('ahTabForgot').classList.toggle('primary', tab === 'forgot');
+};
+
+function renderAccountHubLists() {
+    document.getElementById('slotCounterText').textContent = `Active slots: ${activeAccounts.length} / ${MAX_ACTIVE_ACCOUNTS} · Vault: ${vaultAccounts.length}`;
+    const activeBox = document.getElementById('activeAccountsList');
+    activeBox.innerHTML = activeAccounts.length ? activeAccounts.map(a => {
+        const isCur = normHandle(a.handle) === normHandle(state.user);
+        return `<div class="admin-row" style="margin:0">
+          <div><strong>${a.handle}</strong> ${isCur ? '<span class="badge-ok">ACTIVE</span>' : ''}</div>
+          <div style="display:flex;gap:5px">
+            ${!isCur ? `<button class="pill-btn primary" onclick="switchToAccount('${a.handle}')">Use</button>` : ''}
+            <button class="pill-btn" onclick="logoutOneAccount('${a.handle}')">Logout</button>
+            <button class="pill-btn danger" onclick="deleteOneAccount('${a.handle}')">Delete</button>
+          </div>
+        </div>`;
+    }).join('') : `<div style="font-size:12px;color:var(--muted)">No active accounts. Add another account below (up to ${MAX_ACTIVE_ACCOUNTS}).</div>`;
+
+    const vaultBox = document.getElementById('vaultAccountsList');
+    vaultBox.innerHTML = vaultAccounts.length ? vaultAccounts.map(a => `
+      <div class="admin-row" style="margin:0">
+        <div><strong>${a.handle}</strong></div>
+        <button class="pill-btn primary" onclick="recoverAccount('${a.handle}')">Recover</button>
+      </div>`).join('') : '<div style="font-size:12px;color:var(--muted)">Vault is empty.</div>';
+}
+
+window.switchToAccount = (handle) => {
+    const acc = activeAccounts.find(a => normHandle(a.handle) === normHandle(handle));
     if (!acc) return;
-    const pin = prompt(`Enter 4-digit PIN for ${acc.handle}:`);
-    if (acc.pin && pin !== acc.pin) return alert("Wrong PIN!");
+    if (acc.password) {
+        const pw = prompt(`Enter password for ${acc.handle}:`);
+        if (pw !== acc.password) return alert("Wrong password!");
+    }
     state.user = normHandle(acc.handle);
     state.displayName = acc.displayName || acc.handle;
     state.bio = acc.bio || '';
     state.avatar = acc.avatar || 'logo.png';
     saveState();
-    closeAccountModal();
-    renderProfile();
-    renderFeed();
+    renderAccountHubLists(); renderProfile(); renderFeed();
 };
 
-window.logoutCurrentAccount = () => {
-    openAccountSwitcher();
+window.logoutOneAccount = (handle) => {
+    const h = normHandle(handle);
+    const acc = activeAccounts.find(a => normHandle(a.handle) === h);
+    if (!acc) return;
+    if (!vaultAccounts.some(v => normHandle(v.handle) === h)) vaultAccounts.unshift(acc);
+    activeAccounts = activeAccounts.filter(a => normHandle(a.handle) !== h);
+    if (normHandle(state.user) === h) {
+        const next = activeAccounts[0];
+        if (next) { state.user = next.handle; state.displayName = next.displayName; state.bio = next.bio; state.avatar = next.avatar; }
+    }
+    persistAccounts(); saveState(); renderAccountHubLists(); renderProfile();
 };
 
-window.createNewAccount = async (e) => {
+window.deleteOneAccount = (handle) => {
+    const h = normHandle(handle);
+    const acc = activeAccounts.find(a => normHandle(a.handle) === h);
+    if (acc && !vaultAccounts.some(v => normHandle(v.handle) === h)) vaultAccounts.unshift(acc);
+    activeAccounts = activeAccounts.filter(a => normHandle(a.handle) !== h);
+    persistAccounts(); renderAccountHubLists();
+};
+
+window.logoutAllAccounts = () => {
+    if (!activeAccounts.length) return;
+    activeAccounts.forEach(acc => {
+        if (!vaultAccounts.some(v => normHandle(v.handle) === normHandle(acc.handle))) vaultAccounts.unshift(acc);
+    });
+    activeAccounts = [];
+    persistAccounts(); renderAccountHubLists();
+};
+
+window.deleteAllAccounts = () => {
+    if (!confirm("Move all active accounts to vault and clear active slots?")) return;
+    logoutAllAccounts();
+};
+
+window.recoverAccount = (handle) => {
+    if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) return alert(`Active slots full (${MAX_ACTIVE_ACCOUNTS}/${MAX_ACTIVE_ACCOUNTS}). Logout or delete one first.`);
+    const h = normHandle(handle);
+    const acc = vaultAccounts.find(v => normHandle(v.handle) === h);
+    if (!acc) return;
+    vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== h);
+    activeAccounts.push(acc);
+    state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar;
+    persistAccounts(); saveState(); renderAccountHubLists(); renderProfile(); renderFeed();
+};
+
+window.addAnotherAccount = async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('accErr');
-    if (deviceAccounts.length >= MAX_DEVICE_ACCOUNTS) {
-        errEl.textContent = `Limit reached: maximum ${MAX_DEVICE_ACCOUNTS} accounts allowed on this device.`;
+    if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) {
+        errEl.textContent = `Maximum ${MAX_ACTIVE_ACCOUNTS} active accounts reached. Logout or delete one to open a new slot.`;
         return;
     }
     const h = normHandle(document.getElementById('newAccHandle').value);
-    const pin = document.getElementById('newAccPin').value.trim();
-    if (pin.length < 4) { errEl.textContent = "PIN must be 4 digits."; return; }
+    const pw = document.getElementById('newAccPass').value.trim();
+    const code = document.getElementById('newAccRecovery').value.trim();
+    if (pw.length < 4) { errEl.textContent = "Password must be at least 4 characters."; return; }
 
-    // Check unique handle in Firestore
-    const ref = doc(db, "rotonmv_users", handleDocId(h));
-    const snap = await getDoc(ref).catch(() => null);
-    if (snap && snap.exists()) {
-        errEl.textContent = `Username ${h} is already taken. Choose another.`;
+    const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(h))).catch(() => null);
+    if ((snap && snap.exists()) || activeAccounts.some(a => normHandle(a.handle) === h)) {
+        errEl.textContent = `Username ${h} is already taken.`;
         return;
     }
 
-    const newAcc = { handle: h, displayName: h.replace('@', ''), bio: 'Anime shorts creator.', avatar: 'logo.png', pin };
-    deviceAccounts.push(newAcc);
-    saveDeviceAccounts();
-    await setDoc(ref, { handle: h, displayName: newAcc.displayName, verified: false, lastActive: Date.now() }).catch(() => {});
+    const newAcc = { handle: h, displayName: h.replace('@', ''), bio: 'Anime shorts creator.', avatar: 'logo.png', password: pw, recoveryCode: code };
+    activeAccounts.push(newAcc);
+    persistAccounts();
+    await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: newAcc.displayName, verified: false, lastActive: Date.now() }).catch(() => {});
 
-    state.user = h;
-    state.displayName = newAcc.displayName;
-    state.bio = newAcc.bio;
-    state.avatar = newAcc.avatar;
+    state.user = h; state.displayName = newAcc.displayName; state.bio = newAcc.bio; state.avatar = newAcc.avatar;
     saveState();
     document.getElementById('newAccHandle').value = '';
-    document.getElementById('newAccPin').value = '';
-    closeAccountModal();
-    renderProfile();
-    renderFeed();
+    document.getElementById('newAccPass').value = '';
+    document.getElementById('newAccRecovery').value = '';
+    errEl.textContent = '';
+    renderAccountHubLists(); renderProfile(); renderFeed();
+};
+
+window.resetForgotPassword = (e) => {
+    e.preventDefault();
+    const h = normHandle(document.getElementById('fpHandle').value);
+    const code = document.getElementById('fpCode').value.trim();
+    const nextPw = document.getElementById('fpNewPass').value.trim();
+    const msg = document.getElementById('fpMsg');
+    if (nextPw.length < 4) { msg.textContent = "Password must be at least 4 characters."; return; }
+
+    const target = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h);
+    if (!target) { msg.textContent = "Account not found on this device."; return; }
+    if (!target.recoveryCode || target.recoveryCode !== code) { msg.textContent = "Invalid recovery code."; return; }
+    target.password = nextPw;
+    persistAccounts();
+    msg.textContent = `Password updated for ${h}.`;
 };
 
 /* Edit Profile + Unique Username Check */
@@ -535,7 +642,6 @@ window.openEditProfile = () => {
     document.getElementById('editProfileShell').classList.add('open');
 };
 window.closeEditProfile = () => { document.getElementById('editProfileShell').classList.remove('open'); };
-
 window.handleAvatarPick = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -543,8 +649,7 @@ window.handleAvatarPick = (e) => {
     reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-            const c = document.createElement('canvas');
-            c.width = 220; c.height = 220;
+            const c = document.createElement('canvas'); c.width = 220; c.height = 220;
             c.getContext('2d').drawImage(img, 0, 0, 220, 220);
             draftAvatar = c.toDataURL('image/jpeg', 0.8);
             document.getElementById('editAvatarImg').src = draftAvatar;
@@ -565,34 +670,25 @@ window.saveProfileEdits = async () => {
     if (nextH !== curH) {
         const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(nextH))).catch(() => null);
         if (snap && snap.exists()) return alert(`Username ${nextH} is already taken!`);
-        if (deviceAccounts.length >= MAX_DEVICE_ACCOUNTS && !deviceAccounts.some(a => normHandle(a.handle) === nextH)) {
-            return alert(`Max ${MAX_DEVICE_ACCOUNTS} accounts allowed on this device.`);
+        if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS && !activeAccounts.some(a => normHandle(a.handle) === nextH)) {
+            return alert(`Active slots full (${MAX_ACTIVE_ACCOUNTS}/${MAX_ACTIVE_ACCOUNTS}).`);
         }
     }
 
-    state.displayName = dn;
-    state.user = nextH;
+    state.displayName = dn; state.user = nextH;
     state.bio = document.getElementById('editBioInput').value.trim();
     state.avatar = draftAvatar || 'logo.png';
-    saveState();
-    await setDoc(doc(db, "rotonmv_users", handleDocId(nextH)), {
-        handle: nextH, displayName: dn, verified: isVerified(nextH), lastActive: Date.now()
-    }, { merge: true }).catch(() => {});
-    closeEditProfile();
-    renderProfile();
-    renderFeed();
+    if (!activeAccounts.some(a => normHandle(a.handle) === nextH) && activeAccounts.length < MAX_ACTIVE_ACCOUNTS) {
+        activeAccounts.push({ handle: nextH, displayName: dn, bio: state.bio, avatar: state.avatar, password: '', recoveryCode: '' });
+    }
+    persistAccounts(); saveState();
+    await setDoc(doc(db, "rotonmv_users", handleDocId(nextH)), { handle: nextH, displayName: dn, verified: isVerified(nextH), lastActive: Date.now() }, { merge: true }).catch(() => {});
+    closeEditProfile(); renderProfile(); renderFeed();
 };
 
 /* Navigation & Admin */
-window.toggleSearch = (open) => {
-    document.getElementById('searchOverlay').classList.toggle('open', open);
-    if (open) setTimeout(() => document.getElementById('searchInput').focus(), 50);
-};
-window.switchTab = (tab) => {
-    activeTab = tab;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    switchBottom('feed'); renderFeed();
-};
+window.toggleSearch = (open) => { document.getElementById('searchOverlay').classList.toggle('open', open); if (open) setTimeout(() => document.getElementById('searchInput').focus(), 50); };
+window.switchTab = (tab) => { activeTab = tab; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab)); switchBottom('feed'); renderFeed(); };
 window.switchBottom = (nav) => {
     document.querySelectorAll('.b-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === nav));
     const feed = document.getElementById('feed'), topBar = document.getElementById('topBar');
@@ -611,10 +707,7 @@ window.toggleUploadBox = () => {
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
 };
 
-function isAdminPath() {
-    const p = location.pathname.toLowerCase().replace(/\/+$/, "");
-    return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin";
-}
+function isAdminPath() { const p = location.pathname.toLowerCase().replace(/\/+$/, ""); return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin"; }
 function openAuthModal() { document.getElementById('authErr').textContent = ""; document.getElementById('adminPassInput').value = ""; document.getElementById('authModal').classList.add('open'); }
 window.closeAuthModal = () => { document.getElementById('authModal').classList.remove('open'); if (!isAdmin && isAdminPath()) history.replaceState(null, "", "/"); };
 window.submitAdminAuth = (e) => {
@@ -643,18 +736,17 @@ window.switchAdminTab = (tab) => {
 };
 
 window.toggleVerify = async (handle) => {
-    const h = normHandle(handle);
-    const next = !isVerified(h);
+    const h = normHandle(handle), next = !isVerified(h);
     if (next) verifiedMap[h] = true; else delete verifiedMap[h];
     await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, verified: next }, { merge: true }).catch(() => {});
-    renderProfile(); renderFeed(); renderAdminShell();
+    renderAdminShell();
 };
 window.verifyFromInput = () => {
     const h = document.getElementById('banHandleInput').value.trim();
     if (!h) return alert("Enter @handle");
     verifiedMap[normHandle(h)] = true;
     setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: normHandle(h), verified: true }, { merge: true }).catch(() => {});
-    renderProfile(); renderFeed(); renderAdminShell();
+    renderAdminShell();
 };
 window.banUser = async (handle, reason = "Violation") => {
     const h = normHandle(handle);
@@ -676,11 +768,7 @@ window.banFromInput = () => {
     document.getElementById('banHandleInput').value = ''; document.getElementById('banReasonInput').value = '';
 };
 window.saveAdConfig = () => {
-    adConfig = {
-        label: document.getElementById('adLabelInput').value.trim() || "SPONSORED",
-        text: document.getElementById('adTextInput').value.trim() || "ROTONMV Spotlight",
-        href: document.getElementById('adHrefInput').value.trim() || "#feed"
-    };
+    adConfig = { label: document.getElementById('adLabelInput').value.trim() || "SPONSORED", text: document.getElementById('adTextInput').value.trim() || "ROTONMV Spotlight", href: document.getElementById('adHrefInput').value.trim() || "#feed" };
     localStorage.setItem('rt_ad', JSON.stringify(adConfig));
     renderFeed(); alert("Ad slot updated");
 };
@@ -695,11 +783,13 @@ async function load() {
         ]);
         allMedia = mSnap.docs.map(d => ({ id: d.id, likes: 0, shares: 0, ...d.data() })).filter(m => m.type !== 'photo');
         allUsers = uSnap.docs.map(d => d.data());
-        verifiedMap = {};
-        allUsers.forEach(u => { if (u.handle && u.verified) verifiedMap[normHandle(u.handle)] = true; });
-        bannedMap = {};
-        bSnap.docs.forEach(d => { const x = d.data(); if (x.handle) bannedMap[normHandle(x.handle)] = x; });
+        verifiedMap = {}; allUsers.forEach(u => { if (u.handle && u.verified) verifiedMap[normHandle(u.handle)] = true; });
+        bannedMap = {}; bSnap.docs.forEach(d => { const x = d.data(); if (x.handle) bannedMap[normHandle(x.handle)] = x; });
 
+        if (!activeAccounts.length) {
+            activeAccounts.push({ handle: normHandle(state.user), displayName: state.displayName, bio: state.bio, avatar: state.avatar, password: '', recoveryCode: '' });
+            persistAccounts();
+        }
         await setDoc(doc(db, "rotonmv_users", handleDocId(state.user)), { handle: normHandle(state.user), displayName: state.displayName, lastActive: Date.now() }, { merge: true }).catch(() => {});
         updateBanBanner(); renderFeed(); renderProfile();
         if (isAdmin) renderAdminShell();
@@ -710,33 +800,22 @@ async function load() {
 
 window.uploadMedia = async () => {
     if (isBanned(state.user)) return alert("Your account is banned.");
-    const t = document.getElementById('mTitle').value.trim(),
-          link = document.getElementById('mLink').value.trim(),
-          thumb = document.getElementById('mThumb').value.trim(),
-          f = document.getElementById('mFile').files[0],
-          btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
+    const t = document.getElementById('mTitle').value.trim(), link = document.getElementById('mLink').value.trim(), thumb = document.getElementById('mThumb').value.trim(), f = document.getElementById('mFile').files[0], btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
     if (!t || (!link && !f)) return alert("Title and video/link required");
     btn.disabled = true; st.textContent = "Uploading...";
     try {
         let finalUrl = normalizeUrl(link), thumbUrl = thumb;
         if (!link && f) {
-            const fd = new FormData();
-            fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
+            const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
             const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
             const d = await r.json();
             if (!d.secure_url) throw new Error(d?.error?.message || "Upload failed");
-            finalUrl = d.secure_url;
-            if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
+            finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
         }
         const creator = normHandle(state.user);
-        await addDoc(collection(db, "rotonmv_media"), {
-            title: t, creator, type: "short", url: finalUrl, thumb: thumbUrl,
-            likes: 0, shares: 0, createdAt: Date.now()
-        });
-        state.activity.unshift(`${creator} uploaded "${t}"`);
-        saveState(); st.textContent = "Published";
-        document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = '';
-        document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
+        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, type: "short", url: finalUrl, thumb: thumbUrl, likes: 0, shares: 0, createdAt: Date.now() });
+        state.activity.unshift(`${creator} uploaded "${t}"`); saveState(); st.textContent = "Published";
+        document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = ''; document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
         load();
     } catch (e) { st.textContent = e?.message || "Error"; }
     btn.disabled = false;
@@ -744,8 +823,7 @@ window.uploadMedia = async () => {
 
 window.toggleLike = async (id) => {
     if (isBanned(state.user)) return alert("Your account is banned.");
-    const m = allMedia.find(x => x.id === id);
-    if (!m) return;
+    const m = allMedia.find(x => x.id === id); if (!m) return;
     const liked = state.likes.includes(id);
     if (liked) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); }
     else { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); }
@@ -757,19 +835,14 @@ window.openComments = (id) => { activeCommentId = id; const m = allMedia.find(x 
 window.closeComments = () => { document.getElementById('commentSheet').classList.remove('open'); };
 function renderComments() {
     const list = state.comments[activeCommentId] || [];
-    document.getElementById('commentList').innerHTML = list.length
-        ? list.map((c, i) => `<div class="c-item"><div><div class="c-user">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('')
-        : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>';
+    document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => `<div class="c-item"><div><div class="c-user">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('') : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>';
 }
 window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => {
-    e.preventDefault();
-    if (isBanned(state.user)) return alert("Your account is banned.");
-    const inp = document.getElementById('commentInput'), txt = inp.value.trim();
-    if (!txt || !activeCommentId) return;
+    e.preventDefault(); if (isBanned(state.user)) return alert("Your account is banned.");
+    const inp = document.getElementById('commentInput'), txt = inp.value.trim(); if (!txt || !activeCommentId) return;
     state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { user: normHandle(state.user), text: txt }];
-    state.activity.unshift(`${normHandle(state.user)} commented: "${txt}"`);
-    saveState(); inp.value = ''; renderComments(); renderFeed();
+    state.activity.unshift(`${normHandle(state.user)} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed();
 };
 window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
 window.delMedia = async (id) => { if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); load(); };
@@ -787,7 +860,6 @@ window.renderFeed = () => {
     if (!list.length) { feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>'; return; }
     feed.innerHTML = list.map((m, idx) => {
         const creator = normHandle(m.creator || '@rotonmv');
-        const verified = isVerified(creator);
         const liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
         let mediaHtml = "";
@@ -803,17 +875,14 @@ window.renderFeed = () => {
               ${mediaHtml}
               <div class="center-play"><span>▶</span></div>
               <div class="rail">
-                <div class="avatar-wrap">
-                  <img src="${m.thumb || 'logo.png'}" alt="" onerror="this.src='logo.png'">
-                  <button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>
-                </div>
+                <div class="avatar-wrap"><img src="${m.thumb || 'logo.png'}" alt="" onerror="this.src='logo.png'"><button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button></div>
                 <div class="rail-item"><button class="rail-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count">${fmtCount(m.likes || 0)}</span></div>
                 <div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div>
                 <div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div>
                 <div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div>
               </div>
               <div class="meta">
-                <div class="author"><span>${creator}</span>${verified ? '<span class="v-badge">✓</span>' : ''}</div>
+                <div class="author"><span>${creator}</span></div>
                 <div class="caption">${m.title}</div>
                 <a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored"><span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span><span>›</span></a>
               </div>
@@ -825,8 +894,7 @@ window.renderFeed = () => {
     if (observer) observer.disconnect();
     observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            const v = entry.target.querySelector('video');
-            if (!v) return;
+            const v = entry.target.querySelector('video'); if (!v) return;
             if (entry.isIntersecting && entry.intersectionRatio >= 0.7) v.play().then(() => entry.target.classList.remove('paused')).catch(() => entry.target.classList.add('paused'));
             else v.pause();
         });
@@ -852,10 +920,9 @@ function renderProfile() {
     const h = normHandle(state.user);
     document.getElementById('meAvatar').src = state.avatar || 'logo.png';
     document.getElementById('meDisplayName').textContent = state.displayName;
-    document.getElementById('meVerifiedBadge').style.display = isVerified(h) ? 'inline-flex' : 'none';
     document.getElementById('meHandle').textContent = h;
     document.getElementById('meBio').textContent = state.bio || '';
-    document.getElementById('meStats').textContent = `${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved · Device: ${deviceAccounts.length}/${MAX_DEVICE_ACCOUNTS}`;
+    document.getElementById('meStats').textContent = `${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved · Slots: ${activeAccounts.length}/${MAX_ACTIVE_ACCOUNTS}`;
     const mine = allMedia.filter(m => state.saved.includes(m.id) || state.likes.includes(m.id));
     document.getElementById('meGrid').innerHTML = mine.length
         ? mine.map(m => `<div class="tile" onclick="switchBottom('feed');setTimeout(()=>document.querySelector('[data-id=&quot;${m.id}&quot;]')?.scrollIntoView({behavior:'smooth'}),60)">${m.thumb ? `<img src="${m.thumb}" alt="" loading="lazy">` : `<div class="ph">PULSE</div>`}<p>${m.title}</p></div>`).join('')
@@ -864,8 +931,7 @@ function renderProfile() {
 
 function renderAdminShell() {
     const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@rotonmv'))]));
-    const banCount = Object.keys(bannedMap).length;
-    const verCount = Object.keys(verifiedMap).length;
+    const banCount = Object.keys(bannedMap).length, verCount = Object.keys(verifiedMap).length;
     document.getElementById('adminStats').textContent = `${handles.length} Accounts · ${verCount} Verified · ${banCount} Banned · ${allMedia.length} Videos`;
 
     document.getElementById('adminUsersList').innerHTML = handles.map(h => {
