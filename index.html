@@ -20,6 +20,14 @@
 }
 html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;user-select:none}
 
+/* Username copy block (Name stays selectable & copyable) */
+.no-copy-handle{
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.copyable-name{
+  user-select:text;-webkit-user-select:text;cursor:pointer;
+}
+
 /* Floating Top Bar */
 .top-bar{position:fixed;top:0;left:0;right:0;z-index:80;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(to bottom,rgba(9,11,26,0.9),rgba(9,11,26,0))}
 .brand-chip{display:flex;align-items:center;gap:7px;flex-shrink:0}
@@ -87,7 +95,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .fg{margin-bottom:9px}
 .fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 .fg input,.fg textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
-.link-action{background:none;border:none;color:var(--cyan);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 0}
+.link-action{background:none;border:none;color:var(--cyan);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 0}
 .ban-alert{background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fecaca;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:10px;display:none}
 
 /* Edit Profile Screen */
@@ -103,7 +111,6 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .edit-row{border-bottom:1px solid var(--border);padding-bottom:12px}
 .edit-row:last-child{border-bottom:none;padding-bottom:0}
 .edit-label{font-size:11px;color:var(--muted);margin-bottom:5px}
-.edit-link-hint{font-size:11px;color:var(--cyan);margin-top:6px;display:flex;align-items:center;gap:6px;cursor:pointer}
 
 /* Floating Bottom Dock */
 .dock-wrap{position:fixed;left:12px;right:12px;bottom:10px;z-index:90;display:flex;justify-content:center;pointer-events:none}
@@ -187,7 +194,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </div>
 </section>
 
-<!-- Profile View (Auth-gated when logged out) -->
+<!-- Profile View -->
 <section class="sub-view" id="viewProfile">
   <div class="ban-alert" id="banBanner"></div>
 
@@ -205,8 +212,8 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       <div class="profile-top" onclick="openAccountSwitcherModal()" title="Switch accounts">
         <img id="meAvatar" src="logo.png" alt="Profile" onerror="this.src='logo.png'">
         <div>
-          <div style="font-size:16px;font-weight:800" id="meDisplayName">Pulse User</div>
-          <div style="font-size:12px;color:var(--cyan)" id="meHandle">@rotonmv_user</div>
+          <div class="copyable-name" style="font-size:16px;font-weight:800" id="meDisplayName" title="Tap/select to copy name">Player</div>
+          <div class="no-copy-handle" style="font-size:12px;color:var(--cyan)" id="meHandle">@user000000</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Following · 0 Likes · 0 Saved · Slots: 0/10</div>
         </div>
       </div>
@@ -233,7 +240,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </div>
 </section>
 
-<!-- Edit Profile Screen -->
+<!-- Edit Profile Screen (Name editable & copyable; Username locked & uncopyable) -->
 <section class="edit-shell" id="editProfileShell">
   <div class="edit-inner">
     <div class="edit-head">
@@ -253,32 +260,43 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
     <div class="edit-card">
       <div class="edit-row">
-        <div class="edit-label">Profile name</div>
-        <input type="text" id="editNameInput" placeholder="Your display name" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px">
+        <div class="edit-label">Name (copyable)</div>
+        <input type="text" id="editNameInput" placeholder="Enter your name" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px">
       </div>
       <div class="edit-row">
-        <div class="edit-label">Username (Unique — cannot duplicate)</div>
-        <input type="text" id="editHandleInput" placeholder="@username" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px">
-        <div class="edit-link-hint" id="editLinkPreview" onclick="copyHandleLink()">pulse.rotonmv/@rotonmv_user 📋</div>
+        <div class="edit-label">Username (auto-generated, locked)</div>
+        <div class="no-copy-handle" id="editHandleLocked" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--cyan);font-size:14px;font-weight:700">@user000000</div>
       </div>
       <div class="edit-row">
         <div class="edit-label">Bio</div>
-        <textarea id="editBioInput" rows="3" placeholder="Write your bio, UID, or HUD code..." style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;resize:vertical"></textarea>
+        <textarea id="editBioInput" rows="3" placeholder="Write your bio..." style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;resize:vertical"></textarea>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Auth Gate Modal (Login / Sign up / Forgot Password) -->
+<!-- Auth Gate Modal (Signup = ONLY 2 fields; Forgot password ONLY on Login) -->
 <div class="modal-overlay" id="authGateModal">
   <div class="modal-card" style="padding-bottom:18px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <h3 id="authGateTitle" style="margin:0">Log in to ROTONMV PULSE</h3>
+      <h3 id="authGateTitle" style="margin:0">Create account</h3>
       <button class="pill-btn" onclick="closeAuthGate()">✕</button>
     </div>
 
-    <form id="loginForm" onsubmit="submitUserLogin(event)">
-      <div class="fg"><label>Username</label><input type="text" id="loginHandle" placeholder="@username" required></div>
+    <!-- Sign up: ONLY Password + Recovery Code -->
+    <form id="signupForm" onsubmit="submitUserSignup(event)">
+      <div class="fg"><label>1. Password (min 4 chars)</label><input type="password" id="signupPass" placeholder="Enter password" required></div>
+      <div class="fg"><label>2. Recovery code</label><input type="text" id="signupRecovery" placeholder="Enter recovery code" required></div>
+      <div id="signupErr" style="font-size:12px;color:#fda4af"></div>
+      <div class="modal-actions">
+        <button type="submit" class="pill-btn primary" style="flex:1">Sign up</button>
+        <button type="button" class="pill-btn" onclick="switchAuthMode('login')">Log in</button>
+      </div>
+    </form>
+
+    <!-- Log in: Username + Password + small Forgot password link -->
+    <form id="loginForm" style="display:none" onsubmit="submitUserLogin(event)">
+      <div class="fg"><label>Username</label><input type="text" id="loginHandle" placeholder="@user123456" required></div>
       <div class="fg"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password" required></div>
       <button type="button" class="link-action" onclick="switchAuthMode('forgot')">Forgot password?</button>
       <div id="authGateErr" style="font-size:12px;color:#fda4af;margin-top:4px"></div>
@@ -288,24 +306,14 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       </div>
     </form>
 
-    <form id="signupForm" style="display:none" onsubmit="submitUserSignup(event)">
-      <div class="fg"><label>Unique Username</label><input type="text" id="signupHandle" placeholder="@unique_name" required></div>
-      <div class="fg"><label>Password (min 4 chars)</label><input type="password" id="signupPass" placeholder="Create password" required></div>
-      <div class="fg"><label>Recovery Code (for forgot password)</label><input type="text" id="signupRecovery" placeholder="e.g. anime2026" required></div>
-      <div id="signupErr" style="font-size:12px;color:#fda4af"></div>
-      <div class="modal-actions">
-        <button type="submit" class="pill-btn primary" style="flex:1">Create account</button>
-        <button type="button" class="pill-btn" onclick="switchAuthMode('login')">Back to login</button>
-      </div>
-    </form>
-
+    <!-- Forgot password (opened from Login link) -->
     <form id="forgotForm" style="display:none" onsubmit="submitForgotPassword(event)">
-      <div class="fg"><label>Username</label><input type="text" id="fpHandle" placeholder="@username" required></div>
-      <div class="fg"><label>Recovery Code</label><input type="text" id="fpCode" placeholder="Enter recovery code" required></div>
-      <div class="fg"><label>New Password</label><input type="password" id="fpPass" placeholder="New password" required></div>
+      <div class="fg"><label>Username</label><input type="text" id="fpHandle" placeholder="@user123456" required></div>
+      <div class="fg"><label>Recovery code</label><input type="text" id="fpCode" placeholder="Enter recovery code" required></div>
+      <div class="fg"><label>New password</label><input type="password" id="fpPass" placeholder="New password" required></div>
       <div id="fpStatus" style="font-size:12px;color:var(--cyan)"></div>
       <div class="modal-actions">
-        <button type="submit" class="pill-btn primary" style="flex:1">Reset password</button>
+        <button type="submit" class="pill-btn primary" style="flex:1">Recover</button>
         <button type="button" class="pill-btn" onclick="switchAuthMode('login')">Back</button>
       </div>
     </form>
@@ -321,15 +329,12 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:8px" id="slotCounterText">Active slots: 0 / 10</div>
     <div id="activeAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
-
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
       <button class="pill-btn" onclick="logoutAllAccounts()">Logout all</button>
       <button class="pill-btn danger" onclick="deleteAllAccounts()">Delete all</button>
     </div>
-
-    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:6px">Recover removed accounts</div>
+    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:6px">Recover accounts</div>
     <div id="vaultAccountsList" style="display:flex;flex-direction:column;gap:6px"></div>
-
     <button type="button" class="fab-plus" title="Add another account" onclick="openAddAnotherFromFab()">+</button>
   </div>
 </div>
@@ -395,7 +400,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
     <div id="adminTabUsers">
       <div class="card-box" style="display:flex;gap:8px;flex-wrap:wrap">
-        <input type="text" id="banHandleInput" placeholder="@handle (e.g. @creator)" style="flex:1;min-width:190px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff">
+        <input type="text" id="banHandleInput" placeholder="@user123456" style="flex:1;min-width:190px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff">
         <input type="text" id="banReasonInput" placeholder="Ban reason (optional)" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff">
         <button class="pill-btn verified" onclick="verifyFromInput()">Verify ID</button>
         <button class="pill-btn danger" onclick="banFromInput()">Ban ID</button>
@@ -463,6 +468,13 @@ const state = {
     activity: JSON.parse(localStorage.getItem('rt_activity') || '["Welcome to ROTONMV PULSE!"]')
 };
 
+/* Block copying username elements */
+document.addEventListener('copy', (e) => {
+    const sel = window.getSelection()?.toString() || '';
+    const activeEl = document.activeElement;
+    if (sel.trim().startsWith('@') || activeEl?.closest?.('.no-copy-handle')) e.preventDefault();
+});
+
 function normHandle(h) {
     const clean = (h || '').trim().toLowerCase().replace(/[^a-z0-9._]/g, '_').replace(/^@+/, '');
     return clean ? '@' + clean : '';
@@ -470,6 +482,11 @@ function normHandle(h) {
 function handleDocId(h) { return normHandle(h).replace(/[^a-z0-9_]/g, '_'); }
 function isBanned(handle) { return Boolean(bannedMap[normHandle(handle)]); }
 function isVerified(handle) { return Boolean(verifiedMap[normHandle(handle)]); }
+
+function generateAutoHandle() {
+    const n = Math.floor(100000 + Math.random() * 900000);
+    return `@user${n}`;
+}
 
 function persistAccounts() {
     localStorage.setItem('rt_active_accounts', JSON.stringify(activeAccounts.slice(0, MAX_ACTIVE_ACCOUNTS)));
@@ -508,11 +525,7 @@ function normalizeUrl(raw) {
 }
 
 function requireAuthThen(fn) {
-    if (!state.loggedIn || !state.user) {
-        pendingAuthAction = fn;
-        openAuthGate('signup');
-        return;
-    }
+    if (!state.loggedIn || !state.user) { pendingAuthAction = fn; openAuthGate('signup'); return; }
     if (isBanned(state.user)) return alert("Your account is banned.");
     fn();
 }
@@ -520,14 +533,12 @@ function requireAuthThen(fn) {
 function updateBanBanner() {
     const el = document.getElementById('banBanner');
     const info = state.loggedIn ? bannedMap[normHandle(state.user)] : null;
-    if (info) {
-        el.style.display = 'block';
-        el.textContent = `Account Banned (${normHandle(state.user)}): ${info.reason || 'Policy violation'}.`;
-    } else el.style.display = 'none';
+    if (info) { el.style.display = 'block'; el.textContent = `Account Banned (${normHandle(state.user)}): ${info.reason || 'Policy violation'}.`; }
+    else el.style.display = 'none';
 }
 
-/* Auth Gate Modal */
-window.openAuthGate = (mode = 'login') => {
+/* Auth Gate */
+window.openAuthGate = (mode = 'signup') => {
     document.getElementById('authGateErr').textContent = '';
     document.getElementById('signupErr').textContent = '';
     document.getElementById('fpStatus').textContent = '';
@@ -536,11 +547,44 @@ window.openAuthGate = (mode = 'login') => {
 };
 window.closeAuthGate = () => { pendingAuthAction = null; document.getElementById('authGateModal').classList.remove('open'); };
 window.switchAuthMode = (mode) => {
-    document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
     document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
+    document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
     document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none';
     document.getElementById('authGateTitle').textContent =
-        mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Forgot password' : 'Log in to PULSE';
+        mode === 'login' ? 'Log in' : mode === 'forgot' ? 'Forgot password' : 'Create account';
+};
+
+window.submitUserSignup = async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('signupErr');
+    if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) {
+        errEl.textContent = `Maximum ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`;
+        return;
+    }
+    const pw = document.getElementById('signupPass').value.trim();
+    const code = document.getElementById('signupRecovery').value.trim();
+    if (pw.length < 4) { errEl.textContent = 'Password must be at least 4 characters.'; return; }
+
+    let h = generateAutoHandle();
+    for (let i = 0; i < 8; i++) {
+        const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(h))).catch(() => null);
+        if (!snap?.exists() && !activeAccounts.some(a => a.handle === h)) break;
+        h = generateAutoHandle();
+    }
+
+    const defaultName = `Player ${h.slice(-4)}`;
+    const newAcc = { handle: h, displayName: defaultName, bio: 'Anime shorts creator.', avatar: 'logo.png', password: pw, recoveryCode: code };
+    activeAccounts.push(newAcc);
+    persistAccounts();
+    await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: defaultName, verified: false, lastActive: Date.now() }).catch(() => {});
+
+    state.loggedIn = true; state.user = h; state.displayName = defaultName; state.bio = newAcc.bio; state.avatar = newAcc.avatar;
+    saveState();
+    document.getElementById('signupPass').value = ''; document.getElementById('signupRecovery').value = '';
+    const cb = pendingAuthAction; pendingAuthAction = null;
+    document.getElementById('authGateModal').classList.remove('open');
+    renderProfile(); renderFeed();
+    if (cb) cb();
 };
 
 window.submitUserLogin = (e) => {
@@ -548,51 +592,13 @@ window.submitUserLogin = (e) => {
     const h = normHandle(document.getElementById('loginHandle').value);
     const pw = document.getElementById('loginPass').value.trim();
     const acc = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h);
-    if (!acc || acc.password !== pw) {
-        document.getElementById('authGateErr').textContent = 'Invalid username or password.';
-        return;
-    }
+    if (!acc || acc.password !== pw) { document.getElementById('authGateErr').textContent = 'Invalid username or password.'; return; }
     if (vaultAccounts.some(v => normHandle(v.handle) === h)) {
-        if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) {
-            document.getElementById('authGateErr').textContent = `Max ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`;
-            return;
-        }
+        if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) { document.getElementById('authGateErr').textContent = `Max ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`; return; }
         vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== h);
-        activeAccounts.push(acc);
-        persistAccounts();
+        activeAccounts.push(acc); persistAccounts();
     }
     state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png';
-    saveState();
-    const cb = pendingAuthAction; pendingAuthAction = null;
-    document.getElementById('authGateModal').classList.remove('open');
-    renderProfile(); renderFeed();
-    if (cb) cb();
-};
-
-window.submitUserSignup = async (e) => {
-    e.preventDefault();
-    const errEl = document.getElementById('signupErr');
-    if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) {
-        errEl.textContent = `Maximum ${MAX_ACTIVE_ACCOUNTS} active accounts reached. Remove one in Accounts first.`;
-        return;
-    }
-    const h = normHandle(document.getElementById('signupHandle').value);
-    const pw = document.getElementById('signupPass').value.trim();
-    const code = document.getElementById('signupRecovery').value.trim();
-    if (!h) { errEl.textContent = 'Enter a valid username.'; return; }
-    if (pw.length < 4) { errEl.textContent = 'Password must be at least 4 characters.'; return; }
-
-    const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(h))).catch(() => null);
-    if ((snap && snap.exists()) || activeAccounts.some(a => normHandle(a.handle) === h) || vaultAccounts.some(a => normHandle(a.handle) === h)) {
-        errEl.textContent = `Username ${h} is already taken.`;
-        return;
-    }
-    const newAcc = { handle: h, displayName: h.replace('@', ''), bio: 'Anime shorts creator.', avatar: 'logo.png', password: pw, recoveryCode: code };
-    activeAccounts.push(newAcc);
-    persistAccounts();
-    await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: newAcc.displayName, verified: false, lastActive: Date.now() }).catch(() => {});
-
-    state.loggedIn = true; state.user = h; state.displayName = newAcc.displayName; state.bio = newAcc.bio; state.avatar = newAcc.avatar;
     saveState();
     const cb = pendingAuthAction; pendingAuthAction = null;
     document.getElementById('authGateModal').classList.remove('open');
@@ -609,29 +615,21 @@ window.submitForgotPassword = (e) => {
     if (nextPw.length < 4) { st.textContent = 'Password must be at least 4 characters.'; return; }
     const target = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h);
     if (!target || target.recoveryCode !== code) { st.textContent = 'Invalid username or recovery code.'; return; }
-    target.password = nextPw;
-    persistAccounts();
-    st.textContent = `Password reset for ${h}. You can log in now.`;
+    target.password = nextPw; persistAccounts();
+    st.textContent = 'Password recovered. You can log in now.';
 };
 
 /* Account Switcher + Round + FAB */
-window.openAccountSwitcherModal = () => {
-    if (!state.loggedIn) return openAuthGate('signup');
-    renderAccountSwitcher();
-    document.getElementById('accountModal').classList.add('open');
-};
+window.openAccountSwitcherModal = () => { if (!state.loggedIn) return openAuthGate('signup'); renderAccountSwitcher(); document.getElementById('accountModal').classList.add('open'); };
 window.closeAccountModal = () => { document.getElementById('accountModal').classList.remove('open'); };
-window.openAddAnotherFromFab = () => {
-    closeAccountModal();
-    openAuthGate('signup');
-};
+window.openAddAnotherFromFab = () => { closeAccountModal(); openAuthGate('signup'); };
 
 function renderAccountSwitcher() {
     document.getElementById('slotCounterText').textContent = `Active slots: ${activeAccounts.length} / ${MAX_ACTIVE_ACCOUNTS} · Vault: ${vaultAccounts.length}`;
     document.getElementById('activeAccountsList').innerHTML = activeAccounts.map(a => {
         const isCur = normHandle(a.handle) === normHandle(state.user);
         return `<div class="admin-row" style="margin:0">
-          <div><strong>${a.handle}</strong> ${isCur ? '<span class="badge-ok">ACTIVE</span>' : ''}</div>
+          <div><strong class="no-copy-handle">${a.handle}</strong> <span style="color:var(--muted)">(${a.displayName})</span> ${isCur ? '<span class="badge-ok">ACTIVE</span>' : ''}</div>
           <div style="display:flex;gap:5px">
             ${!isCur ? `<button class="pill-btn primary" onclick="switchToAccount('${a.handle}')">Use</button>` : ''}
             <button class="pill-btn" onclick="logoutOneAccount('${a.handle}')">Logout</button>
@@ -642,24 +640,19 @@ function renderAccountSwitcher() {
 
     document.getElementById('vaultAccountsList').innerHTML = vaultAccounts.length ? vaultAccounts.map(a => `
       <div class="admin-row" style="margin:0">
-        <div><strong>${a.handle}</strong></div>
+        <div><strong class="no-copy-handle">${a.handle}</strong></div>
         <button class="pill-btn primary" onclick="recoverAccount('${a.handle}')">Recover</button>
       </div>`).join('') : '<div style="font-size:12px;color:var(--muted)">No removed accounts.</div>';
 }
 
 window.switchToAccount = (handle) => {
-    const acc = activeAccounts.find(a => normHandle(a.handle) === normHandle(handle));
-    if (!acc) return;
-    if (acc.password) {
-        const pw = prompt(`Enter password for ${acc.handle}:`);
-        if (pw !== acc.password) return alert("Wrong password!");
-    }
+    const acc = activeAccounts.find(a => normHandle(a.handle) === normHandle(handle)); if (!acc) return;
+    if (acc.password) { const pw = prompt(`Enter password for ${acc.handle}:`); if (pw !== acc.password) return alert("Wrong password!"); }
     state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png';
     saveState(); renderAccountSwitcher(); renderProfile(); renderFeed();
 };
 window.logoutOneAccount = (handle) => {
-    const h = normHandle(handle);
-    const acc = activeAccounts.find(a => normHandle(a.handle) === h);
+    const h = normHandle(handle), acc = activeAccounts.find(a => normHandle(a.handle) === h);
     if (acc && !vaultAccounts.some(v => normHandle(v.handle) === h)) vaultAccounts.unshift(acc);
     activeAccounts = activeAccounts.filter(a => normHandle(a.handle) !== h);
     if (normHandle(state.user) === h) {
@@ -678,23 +671,19 @@ window.logoutAllAccounts = () => {
 window.deleteAllAccounts = () => { if (!confirm("Remove all active accounts?")) return; logoutAllAccounts(); };
 window.recoverAccount = (handle) => {
     if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) return alert(`Max ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`);
-    const h = normHandle(handle);
-    const acc = vaultAccounts.find(v => normHandle(v.handle) === h);
-    if (!acc) return;
-    vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== h);
-    activeAccounts.push(acc);
+    const h = normHandle(handle), acc = vaultAccounts.find(v => normHandle(v.handle) === h); if (!acc) return;
+    vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== h); activeAccounts.push(acc);
     state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png';
     persistAccounts(); saveState(); renderAccountSwitcher(); renderProfile(); renderFeed();
 };
 
-/* Edit Profile */
+/* Edit Profile (Name editable; Username locked) */
 window.openEditProfile = () => {
     draftAvatar = state.avatar || 'logo.png';
     document.getElementById('editAvatarImg').src = draftAvatar;
     document.getElementById('editNameInput').value = state.displayName;
-    document.getElementById('editHandleInput').value = state.user;
+    document.getElementById('editHandleLocked').textContent = state.user;
     document.getElementById('editBioInput').value = state.bio;
-    document.getElementById('editLinkPreview').textContent = `pulse.rotonmv/${normHandle(state.user)} 📋`;
     document.getElementById('editProfileShell').classList.add('open');
 };
 window.closeEditProfile = () => { document.getElementById('editProfileShell').classList.remove('open'); };
@@ -708,19 +697,13 @@ window.handleAvatarPick = (e) => {
     };
     reader.readAsDataURL(file);
 };
-window.copyHandleLink = () => { navigator.clipboard?.writeText(`pulse.rotonmv/${normHandle(document.getElementById('editHandleInput').value || state.user)}`).catch(() => {}); };
 window.saveProfileEdits = async () => {
-    const dn = document.getElementById('editNameInput').value.trim() || 'Pulse User';
-    const nextH = normHandle(document.getElementById('editHandleInput').value || state.user);
-    const curH = normHandle(state.user);
-    if (!nextH) return alert("Username required");
-    if (nextH !== curH) {
-        const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(nextH))).catch(() => null);
-        if (snap && snap.exists()) return alert(`Username ${nextH} is already taken!`);
-    }
-    state.displayName = dn; state.user = nextH; state.bio = document.getElementById('editBioInput').value.trim(); state.avatar = draftAvatar || 'logo.png';
+    const dn = document.getElementById('editNameInput').value.trim() || 'Player';
+    state.displayName = dn;
+    state.bio = document.getElementById('editBioInput').value.trim();
+    state.avatar = draftAvatar || 'logo.png';
     saveState();
-    await setDoc(doc(db, "rotonmv_users", handleDocId(nextH)), { handle: nextH, displayName: dn, verified: isVerified(nextH), lastActive: Date.now() }, { merge: true }).catch(() => {});
+    await setDoc(doc(db, "rotonmv_users", handleDocId(state.user)), { handle: state.user, displayName: dn, verified: isVerified(state.user), lastActive: Date.now() }, { merge: true }).catch(() => {});
     closeEditProfile(); renderProfile(); renderFeed();
 };
 
@@ -793,8 +776,8 @@ window.uploadMedia = async () => {
             finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
         }
         const creator = normHandle(state.user);
-        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, type: "short", url: finalUrl, thumb: thumbUrl, likes: 0, shares: 0, createdAt: Date.now() });
-        state.activity.unshift(`${creator} uploaded "${t}"`); saveState(); st.textContent = "Published";
+        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, creatorName: state.displayName, type: "short", url: finalUrl, thumb: thumbUrl, likes: 0, shares: 0, createdAt: Date.now() });
+        state.activity.unshift(`${state.displayName} uploaded "${t}"`); saveState(); st.textContent = "Published";
         document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = ''; document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
         load();
     } catch (e) { st.textContent = e?.message || "Error"; }
@@ -814,24 +797,24 @@ window.openComments = (id) => requireAuthThen(() => { activeCommentId = id; cons
 window.closeComments = () => { document.getElementById('commentSheet').classList.remove('open'); };
 function renderComments() {
     const list = state.comments[activeCommentId] || [];
-    document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => `<div class="c-item"><div><div class="c-user">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('') : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>';
+    document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => `<div class="c-item"><div><div class="c-user copyable-name">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('') : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>';
 }
 window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => {
     e.preventDefault(); if (!state.loggedIn || !state.user) return openAuthGate('signup');
     if (isBanned(state.user)) return alert("Your account is banned.");
     const inp = document.getElementById('commentInput'), txt = inp.value.trim(); if (!txt || !activeCommentId) return;
-    state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { user: normHandle(state.user), text: txt }];
-    state.activity.unshift(`${normHandle(state.user)} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed();
+    state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { user: state.displayName, text: txt }];
+    state.activity.unshift(`${state.displayName} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed();
 };
 window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
 window.delMedia = async (id) => { if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); load(); };
 
 function getFilteredMedia() {
     const q = (document.getElementById('searchInput').value || "").trim().toLowerCase();
-    let list = allMedia.filter(m => !isBanned(m.creator || '@rotonmv'));
-    if (activeTab === 'following') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@rotonmv')));
-    if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.creator || "").toLowerCase().includes(q));
+    let list = allMedia.filter(m => !isBanned(m.creator || '@user000000'));
+    if (activeTab === 'following') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@user000000')));
+    if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.creatorName || m.creator || "").toLowerCase().includes(q));
     return list;
 }
 
@@ -839,7 +822,8 @@ window.renderFeed = () => {
     const feed = document.getElementById('feed'), list = getFilteredMedia();
     if (!list.length) { feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>'; return; }
     feed.innerHTML = list.map((m, idx) => {
-        const creator = normHandle(m.creator || '@rotonmv');
+        const creator = normHandle(m.creator || '@user000000');
+        const labelName = m.creatorName || creator;
         const liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
         let mediaHtml = "";
@@ -862,7 +846,7 @@ window.renderFeed = () => {
                 <div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div>
               </div>
               <div class="meta">
-                <div class="author"><span>${creator}</span></div>
+                <div class="author copyable-name">${labelName}</div>
                 <div class="caption">${m.title}</div>
                 <a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored"><span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span><span>›</span></a>
               </div>
@@ -902,7 +886,7 @@ function renderProfile() {
     outCard.style.display = 'none'; inCard.style.display = 'block';
     document.getElementById('meAvatar').src = state.avatar || 'logo.png';
     document.getElementById('meDisplayName').textContent = state.displayName;
-    document.getElementById('meHandle').textContent = normHandle(state.user);
+    document.getElementById('meHandle').textContent = state.user;
     document.getElementById('meBio').textContent = state.bio || '';
     document.getElementById('meStats').textContent = `${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved · Slots: ${activeAccounts.length}/${MAX_ACTIVE_ACCOUNTS}`;
     const mine = allMedia.filter(m => state.saved.includes(m.id) || state.likes.includes(m.id));
@@ -912,7 +896,7 @@ function renderProfile() {
 }
 
 function renderAdminShell() {
-    const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@rotonmv'))])).filter(Boolean);
+    const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@user000000'))])).filter(Boolean);
     const banCount = Object.keys(bannedMap).length, verCount = Object.keys(verifiedMap).length;
     document.getElementById('adminStats').textContent = `${handles.length} Accounts · ${verCount} Verified · ${banCount} Banned · ${allMedia.length} Videos`;
     document.getElementById('adminUsersList').innerHTML = handles.map(h => {
@@ -920,8 +904,8 @@ function renderAdminShell() {
         return `<div class="admin-row"><div><strong>${h}</strong> ${ver ? '<span class="badge-v">VERIFIED</span>' : ''} <span class="${banned ? 'badge-ban' : 'badge-ok'}">${banned ? 'BANNED' : 'ACTIVE'}</span>${banned ? `<div style="color:#fca5a5;margin-top:2px">${bannedMap[h].reason || ''}</div>` : ''}</div><div style="display:flex;gap:6px"><button class="pill-btn ${ver ? '' : 'verified'}" onclick="toggleVerify('${h}')">${ver ? 'Unverify' : 'Verify ✓'}</button><button class="pill-btn ${banned ? 'primary' : 'danger'}" onclick="${banned ? `unbanUser('${h}')` : `banUser('${h}')`}">${banned ? 'Unban' : 'Ban ID'}</button></div></div>`;
     }).join('') || '<div style="color:var(--muted)">No accounts yet.</div>';
     document.getElementById('adminTabVideos').innerHTML = allMedia.map(m => {
-        const creator = normHandle(m.creator || '@rotonmv');
-        return `<div class="admin-row"><div><strong>${m.title}</strong> <span style="color:var(--muted)">by ${creator}</span></div><div style="display:flex;gap:6px"><button class="pill-btn verified" onclick="toggleVerify('${creator}')">${isVerified(creator) ? 'Unverify' : 'Verify'}</button><button class="pill-btn danger" onclick="banUser('${creator}','Video violation')">Ban Creator</button><button class="pill-btn danger" onclick="delMedia('${m.id}')">Delete</button></div></div>`;
+        const creator = normHandle(m.creator || '@user000000');
+        return `<div class="admin-row"><div><strong>${m.title}</strong> <span style="color:var(--muted)">by ${m.creatorName || creator}</span></div><div style="display:flex;gap:6px"><button class="pill-btn verified" onclick="toggleVerify('${creator}')">${isVerified(creator) ? 'Unverify' : 'Verify'}</button><button class="pill-btn danger" onclick="banUser('${creator}','Video violation')">Ban Creator</button><button class="pill-btn danger" onclick="delMedia('${m.id}')">Delete</button></div></div>`;
     }).join('') || '<div style="color:var(--muted)">No videos.</div>';
     document.getElementById('adminLogsList').innerHTML = state.activity.map(x => `<div class="c-item">${x}</div>`).join('') || '<div style="color:var(--muted)">No logs.</div>';
 }
