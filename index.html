@@ -21,12 +21,7 @@
 html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;user-select:none}
 
 /* Floating Top Bar */
-.top-bar{
-  position:fixed;top:0;left:0;right:0;z-index:80;
-  padding:10px 14px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:linear-gradient(to bottom,rgba(9,11,26,0.9),rgba(9,11,26,0));
-}
+.top-bar{position:fixed;top:0;left:0;right:0;z-index:80;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(to bottom,rgba(9,11,26,0.9),rgba(9,11,26,0))}
 .brand-chip{display:flex;align-items:center;gap:7px;flex-shrink:0}
 .brand-chip img{width:28px;height:28px;border-radius:9px;object-fit:cover;border:1px solid var(--cyan)}
 .brand-chip span{font-size:12px;font-weight:900;letter-spacing:0.6px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -82,15 +77,31 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tile .ph{display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:12px;font-weight:700}
 .tile p{padding:8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
-.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.profile-top img{width:58px;height:58px;border-radius:16px;object-fit:cover;border:1.5px solid var(--purple)}
+.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.profile-top img{width:62px;height:62px;border-radius:18px;object-fit:cover;border:1.5px solid var(--purple)}
+.profile-bio{font-size:12px;color:var(--muted);line-height:1.45;white-space:pre-line;margin-bottom:12px}
 .pill-btn{background:var(--surface-2);color:#fff;border:1px solid var(--border);padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
 .pill-btn.primary{background:var(--grad);border:none}
 .pill-btn.danger{background:#ef4444;border:none;color:#fff}
 .fg{margin-bottom:9px}
 .fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
-.fg input{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px}
+.fg input,.fg textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 .ban-alert{background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fecaca;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:10px;display:none}
+
+/* Edit Profile Screen */
+.edit-shell{display:none;position:fixed;inset:0;z-index:170;background:var(--bg);overflow-y:auto;padding:14px}
+.edit-shell.open{display:block}
+.edit-inner{max-width:520px;margin:0 auto}
+.edit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.edit-avatar-box{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px}
+.edit-avatar-wrap{position:relative;width:88px;height:88px}
+.edit-avatar-wrap img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan)}
+.cam-badge{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.edit-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:14px}
+.edit-row{border-bottom:1px solid var(--border);padding-bottom:12px}
+.edit-row:last-child{border-bottom:none;padding-bottom:0}
+.edit-label{font-size:11px;color:var(--muted);margin-bottom:5px}
+.edit-link-hint{font-size:11px;color:var(--cyan);margin-top:6px;display:flex;align-items:center;gap:6px;cursor:pointer}
 
 /* Floating Bottom Dock */
 .dock-wrap{position:fixed;left:12px;right:12px;bottom:10px;z-index:90;display:flex;justify-content:center;pointer-events:none}
@@ -176,14 +187,16 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   <div class="ban-alert" id="banBanner"></div>
   <div class="card-box">
     <div class="profile-top">
-      <img src="logo.png" alt="Profile" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><rect width=%2260%22 height=%2260%22 fill=%22%231b2044%22/></svg>'">
+      <img id="meAvatar" src="logo.png" alt="Profile" onerror="this.src='logo.png'">
       <div>
-        <div style="font-size:16px;font-weight:800" id="meName">@rotonmv_user</div>
-        <div style="font-size:12px;color:var(--muted)" id="meStats">0 Following · 0 Likes · 0 Saved</div>
+        <div style="font-size:16px;font-weight:800" id="meDisplayName">Pulse User</div>
+        <div style="font-size:12px;color:var(--cyan)" id="meHandle">@rotonmv_user</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Following · 0 Likes · 0 Saved</div>
       </div>
     </div>
+    <div class="profile-bio" id="meBio">Anime shorts & creator account.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="pill-btn" onclick="editAccountName()">Switch / Edit Handle</button>
+      <button class="pill-btn" onclick="openEditProfile()">Edit profile</button>
       <button class="pill-btn primary" onclick="toggleUploadBox()">+ Upload Short</button>
     </div>
   </div>
@@ -200,6 +213,42 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
   <div style="font-size:13px;font-weight:800;color:var(--cyan);margin:10px 0 8px">Saved & Liked</div>
   <div class="grid-2" id="meGrid"></div>
+</section>
+
+<!-- Edit Profile Screen -->
+<section class="edit-shell" id="editProfileShell">
+  <div class="edit-inner">
+    <div class="edit-head">
+      <button class="pill-btn" onclick="closeEditProfile()">←</button>
+      <strong style="font-size:16px">Edit profile</strong>
+      <button class="pill-btn primary" onclick="saveProfileEdits()">Save</button>
+    </div>
+
+    <div class="edit-avatar-box">
+      <div class="edit-avatar-wrap">
+        <img id="editAvatarImg" src="logo.png" alt="Avatar" onerror="this.src='logo.png'">
+        <label class="cam-badge" for="avatarFileInput" title="Change photo">📷</label>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarPick(event)">
+      </div>
+      <span style="font-size:12px;color:var(--muted)">Change profile picture</span>
+    </div>
+
+    <div class="edit-card">
+      <div class="edit-row">
+        <div class="edit-label">Profile name</div>
+        <input type="text" id="editNameInput" placeholder="Your display name" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px">
+      </div>
+      <div class="edit-row">
+        <div class="edit-label">Username</div>
+        <input type="text" id="editHandleInput" placeholder="@username" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px">
+        <div class="edit-link-hint" id="editLinkPreview" onclick="copyHandleLink()">pulse.rotonmv/@rotonmv_user 📋</div>
+      </div>
+      <div class="edit-row">
+        <div class="edit-label">Bio</div>
+        <textarea id="editBioInput" rows="3" placeholder="Write your bio, UID, or HUD code..." style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;resize:vertical"></textarea>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- Floating Bottom Dock -->
@@ -246,7 +295,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     <div class="admin-top">
       <div>
         <h2 style="font-size:18px;color:var(--cyan)">ROTONMV /admin Control Center</h2>
-        <div style="font-size:12px;color:var(--muted)" id="adminStats">0 Users · 0 Banned · 0 Videos</div>
+        <div style="font-size:12px;color:var(--muted)" id="adminStats">0 Accounts · 0 Banned · 0 Videos</div>
       </div>
       <div style="display:flex;gap:8px">
         <button class="pill-btn" onclick="logoutAdmin()">Logout</button>
@@ -309,12 +358,15 @@ const db = getFirestore(app);
 const dBase = p1 + "drive." + "google.com";
 const ADMIN_PASS = "roton123";
 
-let isAdmin = false, allMedia = [], allUsers = [], bannedMap = {};
+let isAdmin = false, allMedia = [], allUsers = [], bannedMap = {}, draftAvatar = "";
 let activeTab = 'foryou', activeCommentId = null, observer = null;
 let adConfig = JSON.parse(localStorage.getItem('rt_ad') || '{"label":"SPONSORED","text":"ROTONMV Creator Spotlight","href":"#feed"}');
 
 const state = {
+    displayName: localStorage.getItem('rt_display_name') || 'Pulse User',
     user: localStorage.getItem('rt_user') || '@rotonmv_user',
+    bio: localStorage.getItem('rt_bio') || 'Anime shorts & creator account.',
+    avatar: localStorage.getItem('rt_avatar') || 'logo.png',
     likes: JSON.parse(localStorage.getItem('rt_likes') || '[]'),
     saved: JSON.parse(localStorage.getItem('rt_saved') || '[]'),
     follows: JSON.parse(localStorage.getItem('rt_follows') || '[]'),
@@ -323,14 +375,15 @@ const state = {
 };
 
 function normHandle(h) {
-    const clean = (h || '@rotonmv_user').trim().toLowerCase();
+    const clean = (h || '@rotonmv_user').trim().toLowerCase().replace(/\s+/g, '_');
     return clean.startsWith('@') ? clean : '@' + clean;
 }
-function isBanned(handle) {
-    return Boolean(bannedMap[normHandle(handle)]);
-}
+function isBanned(handle) { return Boolean(bannedMap[normHandle(handle)]); }
 function saveState() {
+    localStorage.setItem('rt_display_name', state.displayName);
     localStorage.setItem('rt_user', state.user);
+    localStorage.setItem('rt_bio', state.bio);
+    localStorage.setItem('rt_avatar', state.avatar);
     localStorage.setItem('rt_likes', JSON.stringify(state.likes));
     localStorage.setItem('rt_saved', JSON.stringify(state.saved));
     localStorage.setItem('rt_follows', JSON.stringify(state.follows));
@@ -356,16 +409,64 @@ function updateBanBanner() {
     if (info) {
         el.style.display = 'block';
         el.textContent = `Account Banned (${normHandle(state.user)}): ${info.reason || 'Policy violation'}. Uploading, liking, and commenting are disabled.`;
-    } else {
-        el.style.display = 'none';
-    }
+    } else el.style.display = 'none';
 }
 
 async function registerUserHandle(handle) {
     const h = normHandle(handle);
     const id = h.replace(/[^a-z0-9_]/g, '_');
-    await setDoc(doc(db, "rotonmv_users", id), { handle: h, lastActive: Date.now() }, { merge: true }).catch(() => {});
+    await setDoc(doc(db, "rotonmv_users", id), { handle: h, displayName: state.displayName, lastActive: Date.now() }, { merge: true }).catch(() => {});
 }
+
+window.openEditProfile = () => {
+    draftAvatar = state.avatar || 'logo.png';
+    document.getElementById('editAvatarImg').src = draftAvatar;
+    document.getElementById('editNameInput').value = state.displayName;
+    document.getElementById('editHandleInput').value = state.user;
+    document.getElementById('editBioInput').value = state.bio;
+    document.getElementById('editLinkPreview').textContent = `pulse.rotonmv/${normHandle(state.user)} 📋`;
+    document.getElementById('editProfileShell').classList.add('open');
+};
+window.closeEditProfile = () => { document.getElementById('editProfileShell').classList.remove('open'); };
+
+window.handleAvatarPick = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement('canvas');
+            const size = 220;
+            c.width = size; c.height = size;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            draftAvatar = c.toDataURL('image/jpeg', 0.8);
+            document.getElementById('editAvatarImg').src = draftAvatar;
+        };
+        img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+};
+
+window.copyHandleLink = () => {
+    const h = normHandle(document.getElementById('editHandleInput').value || state.user);
+    navigator.clipboard?.writeText(`pulse.rotonmv/${h}`).catch(() => {});
+};
+
+window.saveProfileEdits = () => {
+    const dn = document.getElementById('editNameInput').value.trim() || 'Pulse User';
+    const h = normHandle(document.getElementById('editHandleInput').value || state.user);
+    const bio = document.getElementById('editBioInput').value.trim();
+    state.displayName = dn;
+    state.user = h;
+    state.bio = bio;
+    state.avatar = draftAvatar || 'logo.png';
+    saveState();
+    registerUserHandle(h);
+    closeEditProfile();
+    renderProfile();
+};
 
 window.toggleSearch = (open) => {
     document.getElementById('searchOverlay').classList.toggle('open', open);
@@ -394,15 +495,6 @@ window.toggleUploadBox = () => {
     const box = document.getElementById('publicUploadBox');
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
 };
-window.editAccountName = () => {
-    const next = prompt("Enter public handle (no Google login needed):", state.user);
-    if (next && next.trim()) {
-        state.user = normHandle(next);
-        saveState();
-        registerUserHandle(state.user);
-        renderProfile();
-    }
-};
 
 function isAdminPath() {
     const p = location.pathname.toLowerCase().replace(/\/+$/, "");
@@ -430,9 +522,7 @@ window.logoutAdmin = () => {
     document.getElementById('adminShell').classList.remove('open');
     if (isAdminPath()) history.replaceState(null, "", "/");
 };
-window.exitAdminShell = () => {
-    document.getElementById('adminShell').classList.remove('open');
-};
+window.exitAdminShell = () => { document.getElementById('adminShell').classList.remove('open'); };
 function openAdminShell() {
     document.getElementById('adminShell').classList.add('open');
     document.getElementById('adLabelInput').value = adConfig.label;
@@ -459,16 +549,14 @@ window.banUser = async (handle, reason = "Violation") => {
     const id = h.replace(/[^a-z0-9_]/g, '_');
     bannedMap[h] = { handle: h, reason, bannedAt: Date.now() };
     await setDoc(doc(db, "rotonmv_bans", id), bannedMap[h]).catch(() => {});
-    updateBanBanner();
-    renderAdminShell();
+    updateBanBanner(); renderAdminShell();
 };
 window.unbanUser = async (handle) => {
     const h = normHandle(handle);
     const id = h.replace(/[^a-z0-9_]/g, '_');
     delete bannedMap[h];
     await deleteDoc(doc(db, "rotonmv_bans", id)).catch(() => {});
-    updateBanBanner();
-    renderAdminShell();
+    updateBanBanner(); renderAdminShell();
 };
 window.banFromInput = () => {
     const h = document.getElementById('banHandleInput').value.trim();
@@ -485,8 +573,7 @@ window.saveAdConfig = () => {
         href: document.getElementById('adHrefInput').value.trim() || "#feed"
     };
     localStorage.setItem('rt_ad', JSON.stringify(adConfig));
-    renderFeed();
-    alert("Ad slot updated");
+    renderFeed(); alert("Ad slot updated");
 };
 window.clearActivityLogs = () => { state.activity = []; saveState(); renderAdminShell(); renderActivity(); };
 
@@ -502,8 +589,7 @@ async function load() {
         bannedMap = {};
         bSnap.docs.forEach(d => { const x = d.data(); if (x.handle) bannedMap[normHandle(x.handle)] = x; });
         registerUserHandle(state.user);
-        updateBanBanner();
-        renderFeed();
+        updateBanBanner(); renderFeed();
         if (isAdmin) renderAdminShell();
     } catch (_) {
         document.getElementById('feed').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No videos available</div>';
@@ -537,8 +623,7 @@ window.uploadMedia = async () => {
         });
         registerUserHandle(creator);
         state.activity.unshift(`${creator} uploaded "${t}"`);
-        saveState();
-        st.textContent = "Published";
+        saveState(); st.textContent = "Published";
         document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = '';
         document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
         load();
@@ -578,10 +663,7 @@ function renderComments() {
         ? list.map((c, i) => `<div class="c-item"><div><div class="c-user">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('')
         : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>';
 }
-window.delComment = (id, idx) => {
-    state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx);
-    saveState(); renderComments(); renderFeed();
-};
+window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => {
     e.preventDefault();
     if (isBanned(state.user)) return alert("Your account is banned.");
@@ -615,10 +697,7 @@ function getFilteredMedia() {
 
 window.renderFeed = () => {
     const feed = document.getElementById('feed'), list = getFilteredMedia();
-    if (!list.length) {
-        feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>';
-        return;
-    }
+    if (!list.length) { feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>'; return; }
     feed.innerHTML = list.map((m, idx) => {
         const creator = normHandle(m.creator || '@rotonmv');
         const liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
@@ -686,7 +765,10 @@ function renderActivity() {
 }
 function renderProfile() {
     updateBanBanner();
-    document.getElementById('meName').textContent = normHandle(state.user);
+    document.getElementById('meAvatar').src = state.avatar || 'logo.png';
+    document.getElementById('meDisplayName').textContent = state.displayName;
+    document.getElementById('meHandle').textContent = normHandle(state.user);
+    document.getElementById('meBio').textContent = state.bio || '';
     document.getElementById('meStats').textContent = `${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved`;
     const mine = allMedia.filter(m => state.saved.includes(m.id) || state.likes.includes(m.id));
     document.getElementById('meGrid').innerHTML = mine.length
