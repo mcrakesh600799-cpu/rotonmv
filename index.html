@@ -80,8 +80,9 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tile img,.tile .ph{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--surface-2)}
 .tile .ph{display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:12px;font-weight:700}
 .tile p{padding:8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
-.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer}
+.card-box{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
+.profile-gear{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-right:40px;cursor:pointer}
 .profile-top img{width:62px;height:62px;border-radius:18px;object-fit:cover;border:1.5px solid var(--purple)}
 .profile-bio{font-size:12px;color:var(--muted);line-height:1.45;white-space:pre-line;margin-bottom:12px}
 .pill-btn{background:var(--surface-2);color:#fff;border:1px solid var(--border);padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
@@ -130,6 +131,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:200;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.open{display:flex}
 .modal-card{position:relative;width:100%;max-width:420px;max-height:86dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--purple);border-radius:18px;padding:18px 18px 76px}
+.modal-card.compact{padding-bottom:18px}
 .modal-card h3{font-size:16px;margin-bottom:10px;color:var(--cyan)}
 .modal-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .fab-plus{position:sticky;bottom:6px;float:right;width:50px;height:50px;border-radius:50%;border:none;background:var(--grad);color:#fff;font-size:26px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(168,85,247,0.45)}
@@ -205,6 +207,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
   <div id="loggedInCard" style="display:none">
     <div class="card-box">
+      <button type="button" class="profile-gear" title="Settings" onclick="openSettingsModal()">⚙️</button>
       <div class="profile-top" onclick="openAccountSwitcherModal()" title="Switch accounts">
         <img id="meAvatar" src="logo.png" alt="Profile" onerror="this.src='logo.png'">
         <div>
@@ -216,7 +219,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       <div class="profile-bio" id="meBio">Anime shorts & creator account.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="pill-btn" onclick="openEditProfile()">Edit profile</button>
-        <button class="pill-btn primary" onclick="requireAuthThen(()=>toggleUploadBox())">+ Upload Short</button>
+        <button class="pill-btn primary" onclick="requireAuthThen(()=>toggleUploadBox(true))">+ Upload Short</button>
         <button class="pill-btn" onclick="openAccountSwitcherModal()">Accounts</button>
       </div>
     </div>
@@ -235,6 +238,23 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     <div class="grid-2" id="meGrid"></div>
   </div>
 </section>
+
+<!-- Settings Modal (Delete account lives here) -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-card compact">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">Settings</h3>
+      <button class="pill-btn" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="admin-row" style="margin-bottom:10px">
+      <div>
+        <div style="font-weight:800">Delete account</div>
+        <div style="color:var(--muted);font-size:11px">Remove current account from active slots (can recover from Vault).</div>
+      </div>
+      <button class="pill-btn danger" onclick="deleteCurrentAccountFromSettings()">Delete account</button>
+    </div>
+  </div>
+</div>
 
 <!-- Edit Profile Screen -->
 <section class="edit-shell" id="editProfileShell">
@@ -271,15 +291,14 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </div>
 </section>
 
-<!-- Auth Gate Modal (Signup = ONLY Name then Password) -->
+<!-- Auth Gate Modal -->
 <div class="modal-overlay" id="authGateModal">
-  <div class="modal-card" style="padding-bottom:18px">
+  <div class="modal-card compact">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <h3 id="authGateTitle" style="margin:0">Sign up</h3>
       <button class="pill-btn" onclick="closeAuthGate()">✕</button>
     </div>
 
-    <!-- Sign up: 1. Name, 2. Password -->
     <form id="signupForm" onsubmit="submitUserSignup(event)">
       <div class="fg"><label>Name</label><input type="text" id="signupName" placeholder="Your name" required></div>
       <div class="fg"><label>Password</label><input type="password" id="signupPass" placeholder="Create password" required></div>
@@ -290,7 +309,6 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       </div>
     </form>
 
-    <!-- Log in -->
     <form id="loginForm" style="display:none" onsubmit="submitUserLogin(event)">
       <div class="fg"><label>Username</label><input type="text" id="loginHandle" placeholder="@user123456" required></div>
       <div class="fg"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password" required></div>
@@ -302,7 +320,6 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       </div>
     </form>
 
-    <!-- Forgot password -->
     <form id="forgotForm" style="display:none" onsubmit="submitForgotPassword(event)">
       <div class="fg"><label>Username</label><input type="text" id="fpHandle" placeholder="@user123456" required></div>
       <div class="fg"><label>Recovery code</label><input type="text" id="fpCode" placeholder="Enter recovery code" required></div>
@@ -316,7 +333,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </div>
 </div>
 
-<!-- Account Switcher Modal -->
+<!-- Account Switcher Modal (Logout only + Round + FAB) -->
 <div class="modal-overlay" id="accountModal">
   <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -325,10 +342,6 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:8px" id="slotCounterText">Active slots: 0 / 10</div>
     <div id="activeAccountsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-      <button class="pill-btn" onclick="logoutAllAccounts()">Logout all</button>
-      <button class="pill-btn danger" onclick="deleteAllAccounts()">Delete all</button>
-    </div>
     <div style="font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:6px">Recover accounts</div>
     <div id="vaultAccountsList" style="display:flex;flex-direction:column;gap:6px"></div>
     <button type="button" class="fab-plus" title="Add another account" onclick="openAddAnotherFromFab()">+</button>
@@ -362,7 +375,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
 <!-- Admin Auth Modal -->
 <div class="modal-overlay" id="authModal">
-  <form class="modal-card" style="padding-bottom:18px" onsubmit="submitAdminAuth(event)">
+  <form class="modal-card compact" onsubmit="submitAdminAuth(event)">
     <h3>/admin Control Center</h3>
     <div class="fg"><label>Admin Password</label><input type="password" id="adminPassInput" required></div>
     <div id="authErr" style="font-size:12px;color:#fda4af"></div>
@@ -511,6 +524,22 @@ function updateBanBanner() {
     else el.style.display = 'none';
 }
 
+/* Settings Modal */
+window.openSettingsModal = () => { if (!state.loggedIn) return openAuthGate('signup'); document.getElementById('settingsModal').classList.add('open'); };
+window.closeSettingsModal = () => { document.getElementById('settingsModal').classList.remove('open'); };
+window.deleteCurrentAccountFromSettings = () => {
+    if (!state.loggedIn || !state.user) return;
+    if (!confirm(`Delete account ${state.user} from active slots?`)) return;
+    const h = normHandle(state.user);
+    const acc = activeAccounts.find(a => normHandle(a.handle) === h);
+    if (acc && !vaultAccounts.some(v => normHandle(v.handle) === h)) vaultAccounts.unshift(acc);
+    activeAccounts = activeAccounts.filter(a => normHandle(a.handle) !== h);
+    const next = activeAccounts[0];
+    if (next) { state.loggedIn = true; state.user = next.handle; state.displayName = next.displayName; state.bio = next.bio; state.avatar = next.avatar || 'logo.png'; }
+    else { state.loggedIn = false; state.user = ''; }
+    persistAccounts(); saveState(); closeSettingsModal(); renderProfile(); renderFeed();
+};
+
 /* Auth Gate */
 window.openAuthGate = (mode = 'signup') => {
     document.getElementById('authGateErr').textContent = '';
@@ -588,7 +617,7 @@ window.submitForgotPassword = (e) => {
     st.textContent = 'Password recovered. You can log in now.';
 };
 
-/* Account Switcher */
+/* Account Switcher (Logout only + Round + FAB) */
 window.openAccountSwitcherModal = () => { if (!state.loggedIn) return openAuthGate('signup'); renderAccountSwitcher(); document.getElementById('accountModal').classList.add('open'); };
 window.closeAccountModal = () => { document.getElementById('accountModal').classList.remove('open'); };
 window.openAddAnotherFromFab = () => { closeAccountModal(); openAuthGate('signup'); };
@@ -602,7 +631,6 @@ function renderAccountSwitcher() {
           <div style="display:flex;gap:5px">
             ${!isCur ? `<button class="pill-btn primary" onclick="switchToAccount('${a.handle}')">Use</button>` : ''}
             <button class="pill-btn" onclick="logoutOneAccount('${a.handle}')">Logout</button>
-            <button class="pill-btn danger" onclick="deleteOneAccount('${a.handle}')">Delete</button>
           </div>
         </div>`;
     }).join('') || '<div style="font-size:12px;color:var(--muted)">No active accounts. Tap + to add one.</div>';
@@ -623,9 +651,6 @@ window.logoutOneAccount = (handle) => {
     if (normHandle(state.user) === h) { const next = activeAccounts[0]; if (next) { state.user = next.handle; state.displayName = next.displayName; state.bio = next.bio; state.avatar = next.avatar; } else { state.loggedIn = false; state.user = ''; } }
     persistAccounts(); saveState(); renderAccountSwitcher(); renderProfile();
 };
-window.deleteOneAccount = (handle) => { logoutOneAccount(handle); };
-window.logoutAllAccounts = () => { activeAccounts.forEach(acc => { if (!vaultAccounts.some(v => normHandle(v.handle) === normHandle(acc.handle))) vaultAccounts.unshift(acc); }); activeAccounts = []; state.loggedIn = false; state.user = ''; persistAccounts(); saveState(); renderAccountSwitcher(); renderProfile(); };
-window.deleteAllAccounts = () => { if (!confirm("Remove all active accounts?")) return; logoutAllAccounts(); };
 window.recoverAccount = (handle) => {
     if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) return alert(`Max ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`);
     const h = normHandle(handle), acc = vaultAccounts.find(v => normHandle(v.handle) === h); if (!acc) return;
@@ -655,7 +680,7 @@ window.switchBottom = (nav) => {
     if (nav === 'feed') { feed.style.display = 'block'; topBar.style.display = 'flex'; }
     else { feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'explore') { document.getElementById('viewExplore').classList.add('open'); renderExplore(); } if (nav === 'activity') { document.getElementById('viewActivity').classList.add('open'); renderActivity(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } }
 };
-window.toggleUploadBox = () => { const box = document.getElementById('publicUploadBox'); box.style.display = box.style.display === 'none' ? 'block' : 'none'; };
+window.toggleUploadBox = (forceOpen = false) => { const box = document.getElementById('publicUploadBox'); box.style.display = forceOpen ? 'block' : (box.style.display === 'none' ? 'block' : 'none'); };
 function isAdminPath() { const p = location.pathname.toLowerCase().replace(/\/+$/, ""); return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin"; }
 function openAuthModal() { document.getElementById('authErr').textContent = ""; document.getElementById('adminPassInput').value = ""; document.getElementById('authModal').classList.add('open'); }
 window.closeAuthModal = () => { document.getElementById('authModal').classList.remove('open'); if (!isAdmin && isAdminPath()) history.replaceState(null, "", "/"); };
@@ -688,22 +713,41 @@ async function load() {
     } catch (_) { document.getElementById('feed').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No videos available</div>'; }
 }
 
+/* Fixed uploadMedia: supports URL or Cloudinary file upload + clear error display */
 window.uploadMedia = async () => {
     if (!state.loggedIn || !state.user) return openAuthGate('signup');
     if (isBanned(state.user)) return alert("Your account is banned.");
-    const t = document.getElementById('mTitle').value.trim(), link = document.getElementById('mLink').value.trim(), thumb = document.getElementById('mThumb').value.trim(), f = document.getElementById('mFile').files[0], btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
-    if (!t || (!link && !f)) return alert("Title and video/link required");
+    const t = document.getElementById('mTitle').value.trim();
+    const link = document.getElementById('mLink').value.trim();
+    const thumb = document.getElementById('mThumb').value.trim();
+    const f = document.getElementById('mFile').files?.[0];
+    const btn = document.getElementById('upBtn');
+    const st = document.getElementById('upStatus');
+    if (!t || (!link && !f)) { st.textContent = "Title and video link or file required."; return; }
     btn.disabled = true; st.textContent = "Uploading...";
     try {
         let finalUrl = normalizeUrl(link), thumbUrl = thumb;
-        if (!link && f) { const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", "rotonmv_upload"); const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd }); const d = await r.json(); if (!d.secure_url) throw new Error(d?.error?.message || "Upload failed"); finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg"); }
+        if (!finalUrl && f) {
+            const fd = new FormData();
+            fd.append("file", f);
+            fd.append("upload_preset", "rotonmv_upload");
+            const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Cloudinary upload failed");
+            finalUrl = d.secure_url;
+            if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
+        }
         const creator = normHandle(state.user);
         await addDoc(collection(db, "rotonmv_media"), { title: t, creator, creatorName: state.displayName, type: "short", url: finalUrl, thumb: thumbUrl, likes: 0, shares: 0, createdAt: Date.now() });
-        state.activity.unshift(`${state.displayName} uploaded "${t}"`); saveState(); st.textContent = "Published";
+        state.activity.unshift(`${state.displayName} uploaded "${t}"`); saveState();
+        st.textContent = "Published";
         document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = ''; document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
-        load();
-    } catch (e) { st.textContent = e?.message || "Error"; }
-    btn.disabled = false;
+        await load();
+    } catch (e) {
+        st.textContent = e?.message || "Upload error";
+    } finally {
+        btn.disabled = false;
+    }
 };
 
 window.toggleLike = (id) => requireAuthThen(async () => { const m = allMedia.find(x => x.id === id); if (!m) return; const liked = state.likes.includes(id); if (liked) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); } else { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); } saveState(); renderFeed(); });
