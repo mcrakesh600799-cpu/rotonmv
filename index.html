@@ -20,20 +20,18 @@
 }
 body{background:var(--bg);color:var(--text);padding-bottom:44px;min-height:100vh}
 
-/* Header (Compact) */
+/* Header */
 header{
   position:sticky;top:0;z-index:100;
-  background:rgba(11,13,30,0.92);
-  backdrop-filter:blur(12px);
+  background:#0b0d1e;
   border-bottom:1px solid var(--border);
   padding:8px 12px;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0}
 .brand img{
   width:32px;height:32px;border-radius:50%;object-fit:cover;
   border:1.5px solid var(--cyan);
-  box-shadow:0 0 10px rgba(56,189,248,0.4);
 }
 .brand-name{
   font-size:15px;font-weight:800;letter-spacing:0.5px;
@@ -56,30 +54,24 @@ header{
   display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
 }
 
-/* Side Drawer Menu */
+/* Drawer */
 .drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:200}
 .drawer-overlay.open{display:block}
 .drawer{
   position:fixed;top:0;right:-250px;width:230px;height:100%;
   background:var(--surface);border-left:1px solid var(--border);
-  z-index:210;padding:16px 12px;transition:right 0.22s ease;
+  z-index:210;padding:16px 12px;transition:right 0.2s ease;
   display:flex;flex-direction:column;gap:8px;
 }
 .drawer.open{right:0}
-.drawer-head{
-  display:flex;align-items:center;justify-content:space-between;
-  padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px;
-}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)}
 .drawer-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
 .drawer-item{
   width:100%;text-align:left;padding:10px 12px;border-radius:10px;
   border:1px solid transparent;background:transparent;color:var(--text);
   font-size:13px;font-weight:600;cursor:pointer;
 }
-.drawer-item.active{
-  background:linear-gradient(135deg,rgba(56,189,248,0.18),rgba(168,85,247,0.22));
-  border-color:rgba(56,189,248,0.45);
-}
+.drawer-item.active{background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45)}
 
 /* Container */
 .container{max-width:1120px;margin:auto;padding:14px}
@@ -93,51 +85,70 @@ header{
 }
 .media-box{width:100%;background:#000;position:relative;overflow:hidden}
 .popout-blocker{position:absolute;top:0;right:0;width:65px;height:65px;background:#000;z-index:20}
-video,iframe{width:100%;height:54vh;border:none;display:block;background:#000}
+iframe{width:100%;height:54vh;border:none;display:block;background:#000}
+
+/* Custom Video Player */
+.cvp-wrap{position:relative;width:100%;height:54vh;background:#000;user-select:none}
+.cvp-wrap video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.cvp-controls{
+  position:absolute;left:0;right:0;bottom:0;
+  background:linear-gradient(transparent,rgba(0,0,0,0.88));
+  padding:18px 10px 8px;display:flex;flex-direction:column;gap:6px;
+  opacity:1;transition:opacity 0.2s ease;
+}
+.cvp-wrap.paused .cvp-controls{opacity:1}
+.cvp-seek{
+  width:100%;height:4px;accent-color:var(--cyan);cursor:pointer;
+}
+.cvp-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+}
+.cvp-left,.cvp-right{display:flex;align-items:center;gap:6px}
+.cvp-btn{
+  background:rgba(20,23,48,0.82);color:#fff;border:1px solid rgba(255,255,255,0.16);
+  border-radius:8px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;
+}
+.cvp-btn:hover{border-color:var(--cyan)}
+.cvp-time{font-size:11px;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.cvp-speed{
+  background:rgba(20,23,48,0.88);color:#fff;border:1px solid rgba(255,255,255,0.16);
+  border-radius:8px;padding:3px 6px;font-size:11px;outline:none;
+}
+
 .player-info{
-  padding:10px 12px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
 .player-info h3{font-size:14px;font-weight:700;flex:1;min-width:160px}
 .player-actions{display:flex;gap:8px;align-items:center}
 .action-btn{
   background:var(--surface-hover);color:var(--text);border:1px solid var(--border);
-  padding:6px 11px;border-radius:14px;font-size:12px;font-weight:600;
-  cursor:pointer;white-space:nowrap;
+  padding:6px 11px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;
 }
 .btn-dl{background:var(--grad);color:#fff;border:none}
 
-/* Fullscreen landscape polish */
-#playerSection:fullscreen,
-#playerSection:-webkit-full-screen{
-  width:100vw;height:100vh;border-radius:0;border:none;
-  display:flex;flex-direction:column;background:#000;
+/* Fullscreen Landscape */
+#playerSection:fullscreen,#playerSection:-webkit-full-screen{
+  width:100vw;height:100vh;border-radius:0;border:none;display:flex;flex-direction:column;background:#000;
 }
 #playerSection:fullscreen .media-box,
-#playerSection:-webkit-full-screen .media-box{flex:1;height:100%}
-#playerSection:fullscreen video,
+#playerSection:fullscreen .cvp-wrap,
 #playerSection:fullscreen iframe,
-#playerSection:-webkit-full-screen video,
-#playerSection:-webkit-full-screen iframe{width:100%;height:100%}
-#playerSection:fullscreen .player-info,
-#playerSection:-webkit-full-screen .player-info{
-  background:rgba(11,13,30,0.88);
-}
+#playerSection:-webkit-full-screen .media-box,
+#playerSection:-webkit-full-screen .cvp-wrap,
+#playerSection:-webkit-full-screen iframe{flex:1;width:100%;height:100%}
+#playerSection:fullscreen .player-info,#playerSection:-webkit-full-screen .player-info{background:#0b0d1e}
 
-/* Grid & Cards */
+/* Grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{
   background:var(--surface);border:1px solid var(--border);
   border-radius:12px;overflow:hidden;cursor:pointer;position:relative;
-  transition:transform 0.2s,border-color 0.2s;
 }
-.card:hover{transform:translateY(-2px);border-color:var(--purple)}
+.card:hover{border-color:var(--purple)}
 .thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a1e3a;display:block}
 .thumb-placeholder{
-  width:100%;aspect-ratio:16/9;
-  background:linear-gradient(135deg,#171b38,#281c45);
-  display:flex;align-items:center;justify-content:center;
-  color:var(--cyan);font-size:13px;font-weight:700;
+  width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#171b38,#281c45);
+  display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:13px;font-weight:700;
 }
 .card-body{padding:10px 12px}
 .card-title{
@@ -146,33 +157,18 @@ video,iframe{width:100%;height:54vh;border:none;display:block;background:#000}
 }
 .del-btn{
   position:absolute;top:8px;right:8px;background:#ef4444;color:#fff;
-  border:none;padding:4px 8px;border-radius:7px;font-size:11px;
-  font-weight:bold;cursor:pointer;z-index:10;
+  border:none;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;z-index:10;
 }
 
-/* Custom Admin Auth Modal */
-.auth-overlay{
-  display:none;position:fixed;inset:0;
-  background:rgba(6,8,20,0.82);backdrop-filter:blur(8px);
-  z-index:300;align-items:center;justify-content:center;padding:16px;
-}
+/* Auth Modal */
+.auth-overlay{display:none;position:fixed;inset:0;background:rgba(6,8,20,0.85);z-index:300;align-items:center;justify-content:center;padding:16px}
 .auth-overlay.open{display:flex}
-.auth-card{
-  width:100%;max-width:360px;background:var(--surface);border:1px solid var(--purple);
-  border-radius:16px;padding:20px;
-}
-.auth-badge{
-  display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.7px;
-  padding:3px 9px;border-radius:999px;
-  background:rgba(56,189,248,0.14);color:var(--cyan);margin-bottom:8px;
-}
+.auth-card{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--purple);border-radius:16px;padding:20px}
+.auth-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.14);color:var(--cyan);margin-bottom:8px}
 .auth-card h3{font-size:17px;margin-bottom:4px}
 .auth-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
 .pass-box{position:relative;display:flex;align-items:center}
-.pass-box input{
-  width:100%;padding:10px 42px 10px 12px;border-radius:10px;
-  border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;outline:none;
-}
+.pass-box input{width:100%;padding:10px 42px 10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;outline:none}
 .eye-btn{position:absolute;right:8px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer}
 .auth-err{color:#fca5a5;font-size:12px;margin-top:6px;min-height:16px}
 .auth-actions{display:flex;gap:8px;margin-top:12px}
@@ -180,10 +176,7 @@ video,iframe{width:100%;height:54vh;border:none;display:block;background:#000}
 .auth-cancel{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-hover);color:var(--text);font-size:13px;cursor:pointer}
 
 /* Admin Panel */
-#adminPanel{
-  display:none;background:var(--surface);border:1px solid var(--purple);
-  padding:14px;border-radius:14px;margin-bottom:16px;
-}
+#adminPanel{display:none;background:var(--surface);border:1px solid var(--purple);padding:14px;border-radius:14px;margin-bottom:16px}
 .admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .fg{margin-bottom:9px}
 .fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
@@ -222,7 +215,6 @@ video,iframe{width:100%;height:54vh;border:none;display:block;background:#000}
   <button class="drawer-item" id="navHistory" onclick="setView('history')">🕒 হিস্ট্রি</button>
 </aside>
 
-<!-- Custom Admin Login Modal -->
 <div class="auth-overlay" id="authModal">
   <form class="auth-card" onsubmit="submitAdminAuth(event)">
     <div class="auth-badge">ROTONMV STUDIO</div>
@@ -247,14 +239,13 @@ video,iframe{width:100%;height:54vh;border:none;display:block;background:#000}
       <button class="action-btn" onclick="logoutAdmin()">লগআউট</button>
     </div>
     <div class="fg"><label>ভিডিওর নাম (শিরোনাম):</label><input type="text" id="mTitle" placeholder="যেমন: Mushoku Tensei Episode 1"></div>
-    <div class="fg"><label>বড় ভিডিওর ডাইরেক্ট লিংক (Drive / .mp4 / Pixeldrain):</label><input type="text" id="mLink" placeholder="লিংক এখানে পেস্ট করুন"></div>
+    <div class="fg"><label>ডাইরেক্ট লিংক (.mp4 / Pixeldrain) বা Google Drive লিংক:</label><input type="text" id="mLink" placeholder="লিংক এখানে পেস্ট করুন"></div>
     <div class="fg"><label>থাম্বনেইল লিংক (ঐচ্ছিক):</label><input type="text" id="mThumb" placeholder="ছবির লিংক থাকলে দিন"></div>
     <div class="fg"><label>অথবা সরাসরি ফাইল আপলোড করুন (১০০ এমবির কম):</label><input type="file" id="mFile" accept="video/*"></div>
     <button class="up-btn" id="upBtn" onclick="uploadMedia()">পাবলিশ করুন</button>
     <p id="upStatus" style="margin-top:8px;font-size:12px;color:var(--cyan)"></p>
   </div>
 
-  <!-- Player Section (Only 2 buttons: Fullscreen Landscape & Download) -->
   <div id="playerSection">
     <div class="media-box" id="mediaBox"></div>
     <div class="player-info">
@@ -294,6 +285,13 @@ const ADMIN_PASS = "roton123";
 
 let isAdmin = false, allMedia = [], curView = 'home', curMedia = null;
 
+function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
 function normalizeVideoUrl(rawUrl) {
     if (!rawUrl) return "";
     const url = rawUrl.trim();
@@ -320,77 +318,53 @@ function getDownloadUrl(media) {
 function openAuthModal() {
     document.getElementById('authErr').innerText = "";
     const inp = document.getElementById('adminPassInput');
-    inp.value = "";
-    inp.type = "password";
+    inp.value = ""; inp.type = "password";
     document.getElementById('eyeBtn').innerText = "Show";
     document.getElementById('authModal').classList.add('open');
     setTimeout(() => inp.focus(), 60);
 }
-
 window.closeAuthModal = () => {
     document.getElementById('authModal').classList.remove('open');
-    if (!isAdmin && window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
-        history.replaceState(null, "", "/");
-    }
+    if (!isAdmin && window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") history.replaceState(null, "", "/");
 };
-
 window.togglePassVisibility = () => {
-    const inp = document.getElementById('adminPassInput');
-    const btn = document.getElementById('eyeBtn');
+    const inp = document.getElementById('adminPassInput'), btn = document.getElementById('eyeBtn');
     const show = inp.type === "password";
-    inp.type = show ? "text" : "password";
-    btn.innerText = show ? "Hide" : "Show";
+    inp.type = show ? "text" : "password"; btn.innerText = show ? "Hide" : "Show";
 };
-
 window.submitAdminAuth = (e) => {
     e.preventDefault();
     if (document.getElementById('adminPassInput').value === ADMIN_PASS) {
-        isAdmin = true;
-        sessionStorage.setItem("rotonmv_admin_ok", "1");
+        isAdmin = true; sessionStorage.setItem("rotonmv_admin_ok", "1");
         document.getElementById('authModal').classList.remove('open');
         document.getElementById('adminPanel').style.display = 'block';
         render();
-    } else {
-        document.getElementById('authErr').innerText = "ভুল পাসওয়ার্ড!";
-    }
+    } else document.getElementById('authErr').innerText = "ভুল পাসওয়ার্ড!";
 };
-
 function checkAdminRoute() {
-    const path = window.location.pathname.toLowerCase().replace(/\/+$/, "");
-    if (path === "/admin") {
+    if (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
         if (sessionStorage.getItem("rotonmv_admin_ok") === "1") {
-            isAdmin = true;
-            document.getElementById('adminPanel').style.display = 'block';
-            render();
-        } else {
-            openAuthModal();
-        }
+            isAdmin = true; document.getElementById('adminPanel').style.display = 'block'; render();
+        } else openAuthModal();
     }
 }
-
 window.logoutAdmin = () => {
-    isAdmin = false;
-    sessionStorage.removeItem("rotonmv_admin_ok");
+    isAdmin = false; sessionStorage.removeItem("rotonmv_admin_ok");
     document.getElementById('adminPanel').style.display = 'none';
-    if (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
-        history.replaceState(null, "", "/");
-    }
+    if (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") history.replaceState(null, "", "/");
     render();
 };
-
 window.toggleDrawer = (open) => {
     document.getElementById('drawer').classList.toggle('open', open);
     document.getElementById('drawerOverlay').classList.toggle('open', open);
 };
-
 window.setView = (view) => {
     curView = view;
     document.getElementById('navHome').classList.toggle('active', view === 'home');
     document.getElementById('navHistory').classList.toggle('active', view === 'history');
     document.getElementById('sectionTitle').innerText = view === 'home' ? '🔥 সব ভিডিও' : '🕒 দেখার হিস্ট্রি';
     document.getElementById('clearHistBtn').style.display = view === 'history' ? 'inline-block' : 'none';
-    toggleDrawer(false);
-    render();
+    toggleDrawer(false); render();
 };
 
 async function load() {
@@ -398,7 +372,7 @@ async function load() {
         const s = await getDocs(query(collection(db, "rotonmv_media"), orderBy("createdAt", "desc")));
         allMedia = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.type !== 'photo');
         render();
-    } catch (e) {
+    } catch (_) {
         document.getElementById('grid').innerHTML = '<p class="empty-msg">কোনো ভিডিও পাওয়া যায়নি।</p>';
     }
 }
@@ -408,16 +382,14 @@ window.uploadMedia = async () => {
           link = document.getElementById('mLink').value.trim(),
           customThumb = document.getElementById('mThumb').value.trim(),
           f = document.getElementById('mFile').files[0],
-          btn = document.getElementById('upBtn'),
-          st = document.getElementById('upStatus');
+          btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
     if (!t || (!link && !f)) return alert("ভিডিওর নাম এবং লিংক অথবা ফাইল দিন!");
     btn.disabled = true; st.innerText = "সেভ হচ্ছে...";
     try {
         let finalUrl = normalizeVideoUrl(link), thumbUrl = customThumb;
         if (!link && f) {
             const fd = new FormData();
-            fd.append("file", f);
-            fd.append("upload_preset", "rotonmv_upload");
+            fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
             const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
             const d = await r.json();
             if (!d.secure_url) throw new Error(d?.error?.message || "Cloudinary আপলোড ব্যর্থ");
@@ -425,47 +397,34 @@ window.uploadMedia = async () => {
             if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
         }
         await addDoc(collection(db, "rotonmv_media"), {
-            title: t, type: "video", playlist: "General",
-            url: finalUrl, thumb: thumbUrl, createdAt: Date.now()
+            title: t, type: "video", playlist: "General", url: finalUrl, thumb: thumbUrl, createdAt: Date.now()
         });
         st.innerText = "✅ সফলভাবে পাবলিশ হয়েছে!";
-        document.getElementById('mTitle').value = '';
-        document.getElementById('mLink').value = '';
-        document.getElementById('mThumb').value = '';
-        document.getElementById('mFile').value = '';
+        document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = '';
+        document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
         load();
-    } catch (e) {
-        st.innerText = "❌ ব্যর্থ হয়েছে: " + (e?.message || e);
-    }
+    } catch (e) { st.innerText = "❌ ব্যর্থ হয়েছে: " + (e?.message || e); }
     btn.disabled = false;
 };
 
 window.delMedia = async (e, id) => {
     e.stopPropagation();
-    if (confirm("ভিডিওটি ডিলিট করবেন?")) {
-        await deleteDoc(doc(db, "rotonmv_media", id));
-        load();
-    }
+    if (confirm("ভিডিওটি ডিলিট করবেন?")) { await deleteDoc(doc(db, "rotonmv_media", id)); load(); }
 };
 
 window.render = () => {
     const g = document.getElementById('grid');
     const q = (document.getElementById('searchInput').value || "").trim().toLowerCase();
     let list = [...allMedia];
-
     if (curView === 'history') {
         const ids = JSON.parse(localStorage.getItem('rotonmv_hist') || '[]');
         list = ids.map(id => allMedia.find(m => m.id === id)).filter(Boolean);
     }
-    if (q) {
-        list = list.filter(m => (m.title || "").toLowerCase().includes(q));
-    }
-
+    if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q));
     if (!list.length) {
         g.innerHTML = `<p class="empty-msg">${q ? 'এই নামে কোনো ভিডিও পাওয়া যায়নি।' : 'কোনো ভিডিও পাওয়া যায়নি।'}</p>`;
         return;
     }
-
     g.innerHTML = list.map(m => {
         const dbn = isAdmin ? `<button class="del-btn" onclick="delMedia(event,'${m.id}')">ডিলিট</button>` : '';
         const safeThumb = (m.thumb && !m.thumb.includes("drive.google.com/thumbnail")) ? m.thumb : "";
@@ -475,6 +434,60 @@ window.render = () => {
         return `<div class="card" onclick="play('${m.id}')">${dbn}${mediaEl}<div class="card-body"><div class="card-title">${m.title}</div></div></div>`;
     }).join('');
 };
+
+function mountCustomVideoPlayer(box, videoUrl) {
+    box.innerHTML = `
+      <div class="cvp-wrap paused" id="cvpWrap">
+        <video id="activeMedia" src="${videoUrl}" autoplay playsinline preload="metadata"></video>
+        <div class="cvp-controls">
+          <input class="cvp-seek" id="cvpSeek" type="range" min="0" max="100" value="0" step="0.1">
+          <div class="cvp-row">
+            <div class="cvp-left">
+              <button class="cvp-btn" type="button" id="cvpPlay">▶</button>
+              <button class="cvp-btn" type="button" id="cvpBack">-10s</button>
+              <button class="cvp-btn" type="button" id="cvpFwd">+10s</button>
+              <span class="cvp-time" id="cvpTime">0:00 / 0:00</span>
+            </div>
+            <div class="cvp-right">
+              <button class="cvp-btn" type="button" id="cvpMute">🔊</button>
+              <select class="cvp-speed" id="cvpSpeed">
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    const v = document.getElementById('activeMedia');
+    const wrap = document.getElementById('cvpWrap');
+    const playBtn = document.getElementById('cvpPlay');
+    const seek = document.getElementById('cvpSeek');
+    const timeEl = document.getElementById('cvpTime');
+    const muteBtn = document.getElementById('cvpMute');
+    const speedSel = document.getElementById('cvpSpeed');
+
+    const syncPlay = () => {
+        const paused = v.paused;
+        wrap.classList.toggle('paused', paused);
+        playBtn.textContent = paused ? '▶' : '❚❚';
+    };
+
+    playBtn.onclick = () => (v.paused ? v.play() : v.pause());
+    v.onclick = () => (v.paused ? v.play() : v.pause());
+    v.addEventListener('play', syncPlay);
+    v.addEventListener('pause', syncPlay);
+    document.getElementById('cvpBack').onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
+    document.getElementById('cvpFwd').onclick = () => { v.currentTime = Math.min(v.duration || v.currentTime + 10, v.currentTime + 10); };
+    muteBtn.onclick = () => { v.muted = !v.muted; muteBtn.textContent = v.muted ? '🔇' : '🔊'; };
+    speedSel.onchange = () => { v.playbackRate = Number(speedSel.value); };
+    v.addEventListener('timeupdate', () => {
+        if (v.duration) seek.value = (v.currentTime / v.duration) * 100;
+        timeEl.textContent = `${fmtTime(v.currentTime)} / ${fmtTime(v.duration)}`;
+    });
+    seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 100) * v.duration; };
+}
 
 window.play = (id) => {
     const m = allMedia.find(x => x.id === id);
@@ -490,7 +503,7 @@ window.play = (id) => {
             box.innerHTML = `<div class="popout-blocker"></div><iframe id="activeMedia" src="${dBase}/file/d/${fileId[0]}/preview" allowfullscreen></iframe>`;
         }
     } else {
-        box.innerHTML = `<video id="activeMedia" src="${videoUrl}" controls autoplay playsinline preload="metadata"></video>`;
+        mountCustomVideoPlayer(box, videoUrl);
     }
 
     document.getElementById('pTitle').innerText = m.title;
@@ -502,14 +515,10 @@ window.play = (id) => {
 
 window.triggerDownload = () => {
     if (!curMedia) return;
-    const dlUrl = getDownloadUrl(curMedia);
     const a = document.createElement("a");
-    a.href = dlUrl;
-    a.download = "";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = getDownloadUrl(curMedia);
+    a.download = ""; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
 };
 
 window.goFullLandscape = async () => {
@@ -517,19 +526,16 @@ window.goFullLandscape = async () => {
     try {
         if (document.fullscreenElement) {
             await document.exitFullscreen();
-            if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+            if (screen.orientation?.unlock) screen.orientation.unlock();
             return;
         }
         const req = ps.requestFullscreen || ps.webkitRequestFullscreen;
         if (req) await req.call(ps);
-        if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock("landscape").catch(() => {});
-        }
+        if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
     } catch (_) {}
 };
 
 window.clearHist = () => { localStorage.removeItem('rotonmv_hist'); render(); };
-
 checkAdminRoute();
 load();
 </script>
