@@ -3,258 +3,307 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROTONMV TOK - Shorts Feed</title>
+<title>ROTONMV TOK</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
 :root{
-  --bg:#070814;
-  --surface:#141730;
-  --surface-hover:#1d2142;
-  --border:#2a2f5c;
-  --cyan:#38bdf8;
-  --purple:#a855f7;
-  --pink:#ec4899;
-  --text:#f8fafc;
-  --muted:#94a3b8;
-  --grad:linear-gradient(135deg,#38bdf8,#a855f7,#ec4899);
+  --bg:#000;
+  --surface:#12131a;
+  --surface-2:#1c1e29;
+  --border:#292c3d;
+  --accent:#fe2c55;
+  --cyan:#25f4ee;
+  --text:#fff;
+  --muted:#a1a5b7;
 }
-html,body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;user-select:none}
 
-/* Floating Top Header */
-header{
-  position:fixed;top:0;left:0;right:0;z-index:120;
-  background:linear-gradient(to bottom,rgba(7,8,20,0.92),rgba(7,8,20,0));
-  padding:10px 12px;
+/* Top Tabs */
+.top-bar{
+  position:fixed;top:0;left:0;right:0;z-index:80;
+  padding:10px 14px;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(to bottom,rgba(0,0,0,0.78),rgba(0,0,0,0));
 }
-.brand{display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0}
-.brand img{
-  width:32px;height:32px;border-radius:50%;object-fit:cover;
-  border:1.5px solid var(--cyan);
+.top-tabs{display:flex;align-items:center;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 auto}
+.top-tabs::-webkit-scrollbar{display:none}
+.tab-btn{
+  background:none;border:none;color:rgba(255,255,255,0.68);
+  font-size:15px;font-weight:700;cursor:pointer;position:relative;padding:4px 0;white-space:nowrap;
 }
-.brand-name{
-  font-size:14px;font-weight:800;letter-spacing:0.5px;
-  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+.tab-btn.active{color:#fff}
+.tab-btn.active::after{
+  content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:2.5px;border-radius:2px;background:#fff;
 }
-.search-wrap{flex:1;max-width:380px;position:relative}
-.search-wrap input{
-  width:100%;padding:7px 12px 7px 32px;
-  border-radius:20px;border:1px solid rgba(255,255,255,0.16);
-  background:rgba(20,23,48,0.82);color:var(--text);font-size:13px;outline:none;
+.dot-badge{
+  position:relative;
 }
-.search-wrap input:focus{border-color:var(--cyan)}
-.search-icon{
-  position:absolute;left:10px;top:50%;transform:translateY(-50%);
-  color:var(--muted);font-size:12px;pointer-events:none;
+.dot-badge.notify::before{
+  content:"";position:absolute;top:2px;right:-6px;width:6px;height:6px;border-radius:50%;background:var(--accent);
 }
-.menu-btn{
-  background:rgba(20,23,48,0.88);color:var(--text);border:1px solid rgba(255,255,255,0.16);
-  width:34px;height:34px;border-radius:9px;font-size:16px;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+.top-search-btn{
+  background:none;border:none;color:#fff;font-size:19px;cursor:pointer;padding:4px;flex-shrink:0;
 }
 
-/* Drawer */
-.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:200}
-.drawer-overlay.open{display:block}
-.drawer{
-  position:fixed;top:0;right:-250px;width:230px;height:100%;
-  background:var(--surface);border-left:1px solid var(--border);
-  z-index:210;padding:16px 12px;transition:right 0.2s ease;
-  display:flex;flex-direction:column;gap:8px;
+/* Search Bar Overlay */
+.search-overlay{
+  display:none;position:fixed;top:0;left:0;right:0;z-index:120;
+  background:#0d0e14;padding:10px 12px;border-bottom:1px solid var(--border);gap:8px;align-items:center;
 }
-.drawer.open{right:0}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.drawer-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
-.drawer-item{
-  width:100%;text-align:left;padding:10px 12px;border-radius:10px;
-  border:1px solid transparent;background:transparent;color:var(--text);
-  font-size:13px;font-weight:600;cursor:pointer;
+.search-overlay.open{display:flex}
+.search-overlay input{
+  flex:1;padding:8px 12px;border-radius:20px;border:1px solid var(--border);
+  background:var(--surface);color:#fff;font-size:13px;outline:none;
 }
-.drawer-item.active{background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45)}
 
-/* TikTok Snap Feed */
-.feed-shell{
-  height:100dvh;width:100%;
-  overflow-y:scroll;scroll-snap-type:y mandatory;
-  scrollbar-width:none;
+/* Feed */
+.feed{
+  height:calc(100dvh - 56px);
+  width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;
 }
-.feed-shell::-webkit-scrollbar{display:none}
-
+.feed::-webkit-scrollbar{display:none}
 .reel{
-  position:relative;height:100dvh;width:100%;
+  position:relative;height:100%;width:100%;
   scroll-snap-align:start;scroll-snap-stop:always;
-  display:flex;align-items:center;justify-content:center;
-  background:#05060f;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;
 }
-.reel-frame{
-  position:relative;width:100%;max-width:480px;height:100%;
-  background:#000;display:flex;align-items:center;justify-content:center;
-}
+.reel-box{position:relative;width:100%;max-width:480px;height:100%;background:#000;display:flex;align-items:center;justify-content:center}
 .reel video{width:100%;height:100%;object-fit:contain;background:#000}
 .reel iframe{width:100%;height:100%;border:none;background:#000}
-.popout-blocker{position:absolute;top:0;right:0;width:68px;height:68px;background:#000;z-index:20}
-
-/* Bottom Info Overlay */
-.reel-meta{
-  position:absolute;left:14px;right:74px;bottom:22px;z-index:25;
-  pointer-events:none;
+.popout-blocker{position:absolute;top:0;right:0;width:68px;height:68px;background:#000;z-index:15}
+.center-play{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:12;
 }
-.reel-badge{
-  display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;
-  border-radius:999px;background:rgba(236,72,153,0.22);color:#f9a8d4;
-  border:1px solid rgba(236,72,153,0.45);margin-bottom:6px;
+.reel.paused .center-play{opacity:1}
+.center-play span{
+  width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,0.45);
+  display:flex;align-items:center;justify-content:center;font-size:26px;
 }
-.reel-title{
-  font-size:15px;font-weight:700;line-height:1.35;color:#fff;
-  text-shadow:0 2px 10px rgba(0,0,0,0.85);
-}
-.reel-seek-wrap{
-  position:absolute;left:0;right:0;bottom:0;z-index:30;padding:0 6px;
-}
-.reel-seek{width:100%;height:3px;accent-color:var(--pink);cursor:pointer}
 
 /* Right Action Rail */
-.reel-actions{
-  position:absolute;right:10px;bottom:28px;z-index:30;
-  display:flex;flex-direction:column;align-items:center;gap:10px;
+.rail{
+  position:absolute;right:10px;bottom:86px;z-index:25;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
 }
+.avatar-wrap{position:relative;width:46px;height:46px;margin-bottom:4px}
+.avatar-wrap img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.follow-plus{
+  position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;
+  border:none;font-size:13px;font-weight:800;line-height:1;cursor:pointer;
+}
+.follow-plus.followed{background:#25f4ee;color:#000}
+.rail-item{display:flex;flex-direction:column;align-items:center;gap:3px}
 .rail-btn{
-  width:42px;height:42px;border-radius:50%;
-  border:1px solid rgba(255,255,255,0.2);
-  background:rgba(20,23,48,0.78);color:#fff;
-  font-size:13px;font-weight:700;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
+  background:none;border:none;color:#fff;font-size:27px;cursor:pointer;
+  text-shadow:0 2px 8px rgba(0,0,0,0.7);line-height:1;
 }
-.rail-btn.on{border-color:var(--cyan);color:var(--cyan)}
-.rail-btn.dl{background:var(--grad);border:none}
-.rail-label{font-size:10px;color:#e2e8f0;margin-top:-6px;text-shadow:0 1px 6px #000}
-
-/* Empty State */
-.empty-feed{
-  height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:10px;color:var(--muted);padding:20px;text-align:center;
+.rail-btn.liked{color:var(--accent)}
+.rail-btn.saved{color:#facc15}
+.rail-count{font-size:11px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,0.85)}
+.disc{
+  width:38px;height:38px;border-radius:50%;border:7px solid #1b1c24;
+  overflow:hidden;animation:spin 6s linear infinite;
 }
+.disc img{width:100%;height:100%;object-fit:cover}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-/* Below-feed panels (Admin + Safe Banner) */
-.below-section{max-width:760px;margin:0 auto;padding:18px 14px 48px}
-#adminPanel{display:none;background:var(--surface);border:1px solid var(--purple);padding:14px;border-radius:14px;margin-bottom:16px}
-.admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+/* Bottom Caption + Ad Strip */
+.meta{
+  position:absolute;left:12px;right:70px;bottom:14px;z-index:25;
+  display:flex;flex-direction:column;gap:6px;
+}
+.author{font-size:15px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,0.9)}
+.caption{font-size:13px;line-height:1.35;color:rgba(255,255,255,0.92);text-shadow:0 1px 6px rgba(0,0,0,0.9)}
+.ad-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(18,19,26,0.86);border:1px solid rgba(255,255,255,0.14);
+  border-radius:8px;padding:6px 9px;text-decoration:none;color:#fff;font-size:11px;
+}
+.ad-tag{background:var(--cyan);color:#000;font-weight:800;padding:1px 5px;border-radius:4px;font-size:9px;margin-right:5px}
+.seek-bar{
+  position:absolute;left:0;right:0;bottom:0;z-index:30;
+}
+.seek-bar input{width:100%;height:3px;accent-color:#fff;cursor:pointer;display:block}
+
+/* Explore / Inbox / Me Views */
+.sub-view{
+  display:none;height:calc(100dvh - 56px);overflow-y:auto;padding:56px 12px 24px;background:#090a0f;
+}
+.sub-view.open{display:block}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer}
+.tile img,.tile .ph{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#161822}
+.tile .ph{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.tile p{padding:7px 8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.profile-top img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan)}
+.pill-btn{background:var(--surface-2);color:#fff;border:1px solid var(--border);padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.pill-btn.primary{background:var(--accent);border:none}
 .fg{margin-bottom:9px}
-.fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
-.fg input{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px}
-.up-btn{width:100%;padding:10px;background:var(--grad);color:#fff;border:none;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}
-.action-btn{background:var(--surface-hover);color:var(--text);border:1px solid var(--border);padding:6px 10px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer}
+.fg label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.fg input{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:#090a0f;color:#fff;font-size:13px}
 
-.ad-slot-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
-.ad-slot-top{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:8px}
-.ad-slot-label{background:rgba(56,189,248,0.12);color:var(--cyan);padding:2px 7px;border-radius:999px;font-weight:700}
-.ad-banner-link{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;color:var(--text);background:linear-gradient(135deg,rgba(56,189,248,0.10),rgba(168,85,247,0.12));border:1px solid rgba(168,85,247,0.35);border-radius:10px;padding:10px 12px}
-.ad-banner-title{font-size:13px;font-weight:700;margin-bottom:2px}
-.ad-banner-sub{font-size:11px;color:var(--muted)}
-.ad-banner-cta{background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap}
+/* Bottom Nav */
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;height:56px;z-index:90;
+  background:#000;border-top:1px solid rgba(255,255,255,0.12);
+  display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
+}
+.b-btn{
+  background:none;border:none;color:rgba(255,255,255,0.62);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10px;font-weight:700;cursor:pointer;
+}
+.b-btn span.ic{font-size:19px;line-height:1}
+.b-btn.active{color:#fff}
+.create-pill{
+  width:42px;height:28px;border-radius:8px;
+  background:linear-gradient(90deg,var(--cyan) 0 22%,#fff 22% 78%,var(--accent) 78% 100%);
+  color:#000;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;
+}
+
+/* Comment Sheet */
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:150;align-items:flex-end}
+.sheet-overlay.open{display:flex}
+.sheet{
+  width:100%;max-height:72dvh;background:var(--surface);border-radius:16px 16px 0 0;
+  padding:14px;display:flex;flex-direction:column;gap:10px;
+}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800}
+.comment-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.c-item{background:var(--surface-2);padding:8px 10px;border-radius:9px;font-size:12px}
+.c-user{font-weight:800;color:var(--cyan);margin-bottom:2px}
+.comment-form{display:flex;gap:8px}
+.comment-form input{flex:1;padding:9px 12px;border-radius:20px;border:1px solid var(--border);background:#090a0f;color:#fff;font-size:13px;outline:none}
 
 /* Auth Modal */
-.auth-overlay{display:none;position:fixed;inset:0;background:rgba(6,8,20,0.88);z-index:300;align-items:center;justify-content:center;padding:16px}
-.auth-overlay.open{display:flex}
-.auth-card{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--purple);border-radius:16px;padding:20px}
-.auth-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.14);color:var(--cyan);margin-bottom:8px}
-.auth-card h3{font-size:17px;margin-bottom:4px}
-.auth-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
-.pass-box{position:relative;display:flex;align-items:center}
-.pass-box input{width:100%;padding:10px 42px 10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;outline:none}
-.eye-btn{position:absolute;right:8px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer}
-.auth-err{color:#fca5a5;font-size:12px;margin-top:6px;min-height:16px}
-.auth-actions{display:flex;gap:8px;margin-top:12px}
-.auth-submit{flex:1;padding:10px;border:none;border-radius:10px;background:var(--grad);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-.auth-cancel{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-hover);color:var(--text);font-size:13px;cursor:pointer}
-
-@media (max-width:520px){
-  .brand-name{display:none}
-  .reel-frame{max-width:100%}
-}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-card{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px}
+.modal-card h3{font-size:16px;margin-bottom:10px}
+.modal-actions{display:flex;gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand" onclick="setView('home')">
-    <img src="logo.png" alt="ROTONMV TOK" onerror="this.style.display='none'">
-    <span class="brand-name">ROTONMV TOK</span>
+<!-- Top Header -->
+<div class="top-bar" id="topBar">
+  <div class="top-tabs">
+    <button class="tab-btn" data-tab="stem" onclick="switchTab('stem')">STEM</button>
+    <button class="tab-btn" data-tab="following" onclick="switchTab('following')">Following</button>
+    <button class="tab-btn dot-badge notify" data-tab="friends" onclick="switchTab('friends')">Friends</button>
+    <button class="tab-btn active" data-tab="foryou" onclick="switchTab('foryou')">For You</button>
   </div>
-  <div class="search-wrap">
-    <span class="search-icon">🔍</span>
-    <input type="search" id="searchInput" placeholder="Search shorts..." oninput="renderFeed()">
-  </div>
-  <button class="menu-btn" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
-</header>
+  <button class="top-search-btn" onclick="toggleSearch(true)" aria-label="Search">🔍</button>
+</div>
 
-<div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
-<aside class="drawer" id="drawer">
-  <div class="drawer-head">
-    <span class="brand-name" style="display:inline-block;font-size:13px">ROTONMV TOK</span>
-    <button class="drawer-close" onclick="toggleDrawer(false)">✕</button>
-  </div>
-  <button class="drawer-item active" id="navHome" onclick="setView('home')">⚡ For You Feed</button>
-  <button class="drawer-item" id="navHistory" onclick="setView('history')">🕒 History</button>
-  <button class="drawer-item" onclick="toggleDrawer(false);document.getElementById('belowSection').scrollIntoView({behavior:'smooth'})">⚙️ Admin / Banner</button>
-</aside>
+<!-- Search Overlay -->
+<div class="search-overlay" id="searchOverlay">
+  <input type="search" id="searchInput" placeholder="Search anime shorts or creators..." oninput="renderFeed()">
+  <button class="pill-btn" onclick="toggleSearch(false)">Close</button>
+</div>
 
-<div class="auth-overlay" id="authModal">
-  <form class="auth-card" onsubmit="submitAdminAuth(event)">
-    <div class="auth-badge">ROTONMV STUDIO</div>
-    <h3>Admin Access</h3>
-    <p class="auth-sub">Enter the security key to manage content.</p>
-    <div class="pass-box">
-      <input type="password" id="adminPassInput" placeholder="Enter password" autocomplete="current-password" required>
-      <button type="button" class="eye-btn" id="eyeBtn" onclick="togglePassVisibility()">Show</button>
+<!-- Main Feed -->
+<main class="feed" id="feed"></main>
+
+<!-- Explore View -->
+<section class="sub-view" id="viewExplore">
+  <div class="card-box">
+    <div style="font-size:13px;font-weight:800;margin-bottom:8px">Sponsored</div>
+    <a class="ad-strip" id="exploreAd" href="#feed" rel="nofollow sponsored">
+      <span><span class="ad-tag">AD</span>ROTONMV Creator Spotlight</span>
+      <span>Open →</span>
+    </a>
+  </div>
+  <div class="grid-2" id="exploreGrid"></div>
+</section>
+
+<!-- Inbox View -->
+<section class="sub-view" id="viewInbox">
+  <div class="card-box">
+    <div style="font-size:14px;font-weight:800;margin-bottom:6px">Inbox</div>
+    <div id="inboxList" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted)"></div>
+  </div>
+</section>
+
+<!-- Me (Account) View -->
+<section class="sub-view" id="viewMe">
+  <div class="card-box">
+    <div class="profile-top">
+      <img src="logo.png" alt="Profile" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22><rect width=%2264%22 height=%2264%22 fill=%22%23292c3d%22/></svg>'">
+      <div>
+        <div style="font-size:16px;font-weight:800" id="meName">@rotonmv_user</div>
+        <div style="font-size:12px;color:var(--muted)" id="meStats">0 Following · 0 Likes · 0 Saved</div>
+      </div>
     </div>
-    <div class="auth-err" id="authErr"></div>
-    <div class="auth-actions">
-      <button type="button" class="auth-cancel" onclick="closeAuthModal()">Cancel</button>
-      <button type="submit" class="auth-submit">Sign In</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pill-btn" onclick="editAccountName()">Edit Account</button>
+      <button class="pill-btn primary" onclick="switchBottom('create')">Upload Short</button>
+    </div>
+  </div>
+
+  <div id="adminPanel" style="display:none" class="card-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong style="font-size:13px;color:var(--cyan)">Admin Upload</strong>
+      <button class="pill-btn" onclick="logoutAdmin()">Logout</button>
+    </div>
+    <div class="fg"><label>Title</label><input type="text" id="mTitle" placeholder="Short title"></div>
+    <div class="fg"><label>Direct .mp4 / Pixeldrain / Drive URL</label><input type="text" id="mLink" placeholder="Video URL"></div>
+    <div class="fg"><label>Thumbnail URL (Optional)</label><input type="text" id="mThumb" placeholder="Thumbnail URL"></div>
+    <div class="fg"><label>Or Upload Video File</label><input type="file" id="mFile" accept="video/*"></div>
+    <button class="pill-btn primary" style="width:100%" id="upBtn" onclick="uploadMedia()">Publish</button>
+    <div id="upStatus" style="font-size:12px;color:var(--cyan);margin-top:6px"></div>
+  </div>
+
+  <div style="font-size:13px;font-weight:800;margin:10px 0 8px">Saved & Liked</div>
+  <div class="grid-2" id="meGrid"></div>
+</section>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="b-btn active" data-nav="home" onclick="switchBottom('home')"><span class="ic">⌂</span>Home</button>
+  <button class="b-btn" data-nav="explore" onclick="switchBottom('explore')"><span class="ic">⊞</span>Explore</button>
+  <button class="b-btn" data-nav="create" onclick="switchBottom('create')"><span class="create-pill">+</span></button>
+  <button class="b-btn dot-badge notify" data-nav="inbox" onclick="switchBottom('inbox')"><span class="ic">✉</span>Inbox</button>
+  <button class="b-btn" data-nav="me" onclick="switchBottom('me')"><span class="ic">◯</span>Me</button>
+</nav>
+
+<!-- Comment Sheet -->
+<div class="sheet-overlay" id="commentSheet" onclick="if(event.target===this)closeComments()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span id="commentTitle">Comments</span>
+      <button class="pill-btn" onclick="closeComments()">✕</button>
+    </div>
+    <div class="comment-list" id="commentList"></div>
+    <form class="comment-form" onsubmit="submitComment(event)">
+      <input type="text" id="commentInput" placeholder="Add a comment..." required>
+      <button class="pill-btn primary" type="submit">Post</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Auth Modal -->
+<div class="modal-overlay" id="authModal">
+  <form class="modal-card" onsubmit="submitAdminAuth(event)">
+    <h3>Admin Access</h3>
+    <div class="fg"><label>Password</label><input type="password" id="adminPassInput" required></div>
+    <div id="authErr" style="font-size:12px;color:#fda4af"></div>
+    <div class="modal-actions">
+      <button type="button" class="pill-btn" onclick="closeAuthModal()">Cancel</button>
+      <button type="submit" class="pill-btn primary" style="flex:1">Unlock</button>
     </div>
   </form>
 </div>
-
-<!-- Instant TikTok-style Fullscreen Feed -->
-<main class="feed-shell" id="feedShell"></main>
-
-<section class="below-section" id="belowSection">
-  <div id="adminPanel">
-    <div class="admin-head">
-      <h3 style="color:var(--cyan);font-size:14px">📤 Admin Upload</h3>
-      <button class="action-btn" onclick="logoutAdmin()">Logout</button>
-    </div>
-    <div class="fg"><label>Video Title:</label><input type="text" id="mTitle" placeholder="e.g. Gojo Edit #1"></div>
-    <div class="fg"><label>Direct .mp4 / Pixeldrain or Drive Link:</label><input type="text" id="mLink" placeholder="Paste video URL here"></div>
-    <div class="fg"><label>Thumbnail URL (Optional):</label><input type="text" id="mThumb" placeholder="Paste thumbnail URL if available"></div>
-    <div class="fg"><label>Or Upload Short Clip Directly:</label><input type="file" id="mFile" accept="video/*"></div>
-    <button class="up-btn" id="upBtn" onclick="uploadMedia()">Publish</button>
-    <p id="upStatus" style="margin-top:8px;font-size:12px;color:var(--cyan)"></p>
-  </div>
-
-  <section class="ad-slot-wrap" id="customAdSlot" aria-label="Sponsored">
-    <div class="ad-slot-top">
-      <span class="ad-slot-label">SPONSORED</span>
-      <span>Safe Slot</span>
-    </div>
-    <div id="adSlotBody">
-      <a class="ad-banner-link" href="#feedShell" rel="nofollow sponsored">
-        <div>
-          <div class="ad-banner-title">RJK2G / ROTONMV TOK</div>
-          <div class="ad-banner-sub">Swipe through anime edits and short clips</div>
-        </div>
-        <span class="ad-banner-cta">Go to Top</span>
-      </a>
-    </div>
-  </section>
-</section>
 
 <script type="module">
 const p1 = "https://";
 const fBase = p1 + "www.gstatic" + ".com/firebasejs/10.8.0/";
 const { initializeApp } = await import(fBase + "firebase-app.js");
-const { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } = await import(fBase + "firebase-firestore.js");
+const { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, updateDoc, increment } = await import(fBase + "firebase-firestore.js");
 
 const app = initializeApp({
     apiKey: "AIzaSyAJBrt4U2cDFi1UgursSx2nU22IwubvhI",
@@ -268,43 +317,100 @@ const db = getFirestore(app);
 const dBase = p1 + "drive." + "google.com";
 const ADMIN_PASS = "roton123";
 
-let isAdmin = false, allMedia = [], curView = 'home', mutedGlobal = false, observer = null;
+let isAdmin = false, allMedia = [], activeTab = 'foryou', activeCommentId = null, observer = null;
+let adConfig = { label: "AD", text: "ROTONMV Creator Spotlight", href: "#feed" };
 
-function normalizeVideoUrl(rawUrl) {
-    if (!rawUrl) return "";
-    const url = rawUrl.trim();
-    const pdMatch = url.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i);
-    if (pdMatch) return `https://pixeldrain.com/api/file/${pdMatch[1]}`;
-    return url;
+const state = {
+    user: localStorage.getItem('rt_user') || '@rotonmv_user',
+    likes: JSON.parse(localStorage.getItem('rt_likes') || '[]'),
+    saved: JSON.parse(localStorage.getItem('rt_saved') || '[]'),
+    follows: JSON.parse(localStorage.getItem('rt_follows') || '[]'),
+    comments: JSON.parse(localStorage.getItem('rt_comments') || '{}'),
+    inbox: JSON.parse(localStorage.getItem('rt_inbox') || '["Welcome to ROTONMV TOK! Swipe to watch anime shorts."]')
+};
+function saveState() {
+    localStorage.setItem('rt_user', state.user);
+    localStorage.setItem('rt_likes', JSON.stringify(state.likes));
+    localStorage.setItem('rt_saved', JSON.stringify(state.saved));
+    localStorage.setItem('rt_follows', JSON.stringify(state.follows));
+    localStorage.setItem('rt_comments', JSON.stringify(state.comments));
+    localStorage.setItem('rt_inbox', JSON.stringify(state.inbox));
 }
 
-function getDownloadUrl(media) {
-    const u = normalizeVideoUrl(media.url);
-    if (u.includes("drive.google.com")) {
-        const fId = u.match(/[-\w]{25,}/);
-        if (fId) return `${dBase}/uc?export=download&confirm=t&id=${fId[0]}`;
+function fmtCount(n) {
+    n = Number(n || 0);
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return String(n);
+}
+
+function normalizeUrl(raw) {
+    if (!raw) return "";
+    const u = raw.trim();
+    const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i);
+    return pd ? `https://pixeldrain.com/api/file/${pd[1]}` : u;
+}
+
+window.setAdBanner = (cfg) => {
+    adConfig = { ...adConfig, ...cfg };
+    renderFeed();
+};
+
+window.toggleSearch = (open) => {
+    document.getElementById('searchOverlay').classList.toggle('open', open);
+    if (open) setTimeout(() => document.getElementById('searchInput').focus(), 50);
+};
+
+window.switchTab = (tab) => {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    switchBottom('home');
+    renderFeed();
+};
+
+window.switchBottom = (nav) => {
+    document.querySelectorAll('.b-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === nav));
+    const feed = document.getElementById('feed');
+    const topBar = document.getElementById('topBar');
+    document.getElementById('viewExplore').classList.remove('open');
+    document.getElementById('viewInbox').classList.remove('open');
+    document.getElementById('viewMe').classList.remove('open');
+
+    if (nav === 'home') {
+        feed.style.display = 'block';
+        topBar.style.display = 'flex';
+    } else if (nav === 'explore') {
+        feed.style.display = 'none';
+        topBar.style.display = 'none';
+        document.getElementById('viewExplore').classList.add('open');
+        renderExplore();
+    } else if (nav === 'inbox') {
+        feed.style.display = 'none';
+        topBar.style.display = 'none';
+        document.getElementById('viewInbox').classList.add('open');
+        renderInbox();
+    } else if (nav === 'me') {
+        feed.style.display = 'none';
+        topBar.style.display = 'none';
+        document.getElementById('viewMe').classList.add('open');
+        renderMe();
+    } else if (nav === 'create') {
+        feed.style.display = 'none';
+        topBar.style.display = 'none';
+        document.getElementById('viewMe').classList.add('open');
+        if (!isAdmin) openAuthModal();
+        renderMe();
     }
-    if (u.includes("res.cloudinary.com") && u.includes("/upload/")) return u.replace("/upload/", "/upload/fl_attachment/");
-    if (u.includes("pixeldrain.com/api/file/")) return u.includes("?download") ? u : `${u}?download`;
-    return u;
-}
+};
 
 function openAuthModal() {
-    document.getElementById('authErr').innerText = "";
-    const inp = document.getElementById('adminPassInput');
-    inp.value = ""; inp.type = "password";
-    document.getElementById('eyeBtn').innerText = "Show";
+    document.getElementById('authErr').textContent = "";
+    document.getElementById('adminPassInput').value = "";
     document.getElementById('authModal').classList.add('open');
-    setTimeout(() => inp.focus(), 60);
 }
 window.closeAuthModal = () => {
     document.getElementById('authModal').classList.remove('open');
-    if (!isAdmin && window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") history.replaceState(null, "", "/");
-};
-window.togglePassVisibility = () => {
-    const inp = document.getElementById('adminPassInput'), btn = document.getElementById('eyeBtn');
-    const show = inp.type === "password";
-    inp.type = show ? "text" : "password"; btn.innerText = show ? "Hide" : "Show";
+    if (!isAdmin && location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") history.replaceState(null, "", "/");
 };
 window.submitAdminAuth = (e) => {
     e.preventDefault();
@@ -313,149 +419,206 @@ window.submitAdminAuth = (e) => {
         document.getElementById('authModal').classList.remove('open');
         document.getElementById('adminPanel').style.display = 'block';
         renderFeed();
-    } else document.getElementById('authErr').innerText = "Incorrect password!";
+    } else document.getElementById('authErr').textContent = "Incorrect password";
 };
-function checkAdminRoute() {
-    if (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
-        if (sessionStorage.getItem("rotonmv_admin_ok") === "1") {
-            isAdmin = true; document.getElementById('adminPanel').style.display = 'block'; renderFeed();
-        } else openAuthModal();
-    }
-}
 window.logoutAdmin = () => {
     isAdmin = false; sessionStorage.removeItem("rotonmv_admin_ok");
     document.getElementById('adminPanel').style.display = 'none';
-    if (window.location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") history.replaceState(null, "", "/");
     renderFeed();
 };
-window.toggleDrawer = (open) => {
-    document.getElementById('drawer').classList.toggle('open', open);
-    document.getElementById('drawerOverlay').classList.toggle('open', open);
-};
-window.setView = (view) => {
-    curView = view;
-    document.getElementById('navHome').classList.toggle('active', view === 'home');
-    document.getElementById('navHistory').classList.toggle('active', view === 'history');
-    toggleDrawer(false); renderFeed();
+function checkAdminRoute() {
+    if (location.pathname.toLowerCase().replace(/\/+$/, "") === "/admin") {
+        if (sessionStorage.getItem("rotonmv_admin_ok") === "1") {
+            isAdmin = true; document.getElementById('adminPanel').style.display = 'block';
+        } else openAuthModal();
+    }
+}
+
+window.editAccountName = () => {
+    const next = prompt("Enter username:", state.user);
+    if (next && next.trim()) {
+        state.user = next.trim().startsWith('@') ? next.trim() : '@' + next.trim();
+        saveState(); renderMe();
+    }
 };
 
 async function load() {
     try {
         const s = await getDocs(query(collection(db, "rotonmv_media"), orderBy("createdAt", "desc")));
-        allMedia = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.type !== 'photo');
+        allMedia = s.docs.map(d => ({ id: d.id, likes: 0, shares: 0, ...d.data() })).filter(m => m.type !== 'photo');
         renderFeed();
     } catch (_) {
-        document.getElementById('feedShell').innerHTML = '<div class="empty-feed">Failed to load videos.</div>';
+        document.getElementById('feed').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No videos available</div>';
     }
 }
 
 window.uploadMedia = async () => {
     const t = document.getElementById('mTitle').value.trim(),
           link = document.getElementById('mLink').value.trim(),
-          customThumb = document.getElementById('mThumb').value.trim(),
+          thumb = document.getElementById('mThumb').value.trim(),
           f = document.getElementById('mFile').files[0],
           btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
-    if (!t || (!link && !f)) return alert("Please enter a title and a link or video file!");
-    btn.disabled = true; st.innerText = "Saving...";
+    if (!t || (!link && !f)) return alert("Title and video/link required");
+    btn.disabled = true; st.textContent = "Uploading...";
     try {
-        let finalUrl = normalizeVideoUrl(link), thumbUrl = customThumb;
+        let finalUrl = normalizeUrl(link), thumbUrl = thumb;
         if (!link && f) {
             const fd = new FormData();
             fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
             const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
             const d = await r.json();
-            if (!d.secure_url) throw new Error(d?.error?.message || "Cloudinary upload failed");
+            if (!d.secure_url) throw new Error(d?.error?.message || "Upload failed");
             finalUrl = d.secure_url;
             if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
         }
         await addDoc(collection(db, "rotonmv_media"), {
-            title: t, type: "short", playlist: "Tok", url: finalUrl, thumb: thumbUrl, createdAt: Date.now()
+            title: t, creator: "@rotonmv", type: "short", url: finalUrl, thumb: thumbUrl,
+            likes: 0, shares: 0, createdAt: Date.now()
         });
-        st.innerText = "✅ Published successfully!";
+        st.textContent = "Published";
         document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = '';
         document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
         load();
-    } catch (e) { st.innerText = "❌ Failed: " + (e?.message || e); }
+    } catch (e) { st.textContent = e?.message || "Error"; }
     btn.disabled = false;
 };
 
-window.delMedia = async (id) => {
-    if (confirm("Delete this video?")) {
-        await deleteDoc(doc(db, "rotonmv_media", id));
-        load();
-    }
-};
-
-function recordHist(id) {
-    let h = JSON.parse(localStorage.getItem('rotonmv_hist') || '[]').filter(x => x !== id);
-    h.unshift(id);
-    localStorage.setItem('rotonmv_hist', JSON.stringify(h));
-}
-
-window.stepReel = (dir) => {
-    const shell = document.getElementById('feedShell');
-    const h = shell.clientHeight || window.innerHeight;
-    shell.scrollBy({ top: dir * h, behavior: 'smooth' });
-};
-
-window.downloadById = (id) => {
+window.toggleLike = async (id) => {
     const m = allMedia.find(x => x.id === id);
     if (!m) return;
-    const a = document.createElement("a");
-    a.href = getDownloadUrl(m);
-    a.download = ""; a.rel = "noopener";
-    document.body.appendChild(a); a.click(); a.remove();
+    const liked = state.likes.includes(id);
+    if (liked) {
+        state.likes = state.likes.filter(x => x !== id);
+        m.likes = Math.max(0, (m.likes || 0) - 1);
+    } else {
+        state.likes.push(id);
+        m.likes = (m.likes || 0) + 1;
+        updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {});
+    }
+    saveState(); renderFeed();
 };
 
-window.toggleMuteAll = (btn) => {
-    mutedGlobal = !mutedGlobal;
-    document.querySelectorAll('.reel video').forEach(v => { v.muted = mutedGlobal; });
-    document.querySelectorAll('.mute-rail-btn').forEach(b => { b.textContent = mutedGlobal ? '🔇' : '🔊'; b.classList.toggle('on', mutedGlobal); });
-    if (btn) btn.classList.toggle('on', mutedGlobal);
+window.toggleSave = (id) => {
+    state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id];
+    saveState(); renderFeed();
 };
 
-window.renderFeed = () => {
-    const shell = document.getElementById('feedShell');
+window.toggleFollow = (creator) => {
+    state.follows = state.follows.includes(creator) ? state.follows.filter(x => x !== creator) : [...state.follows, creator];
+    saveState(); renderFeed();
+};
+
+window.openComments = (id) => {
+    activeCommentId = id;
+    const m = allMedia.find(x => x.id === id);
+    document.getElementById('commentTitle').textContent = m ? m.title : 'Comments';
+    renderComments();
+    document.getElementById('commentSheet').classList.add('open');
+};
+window.closeComments = () => { document.getElementById('commentSheet').classList.remove('open'); };
+function renderComments() {
+    const list = state.comments[activeCommentId] || [];
+    document.getElementById('commentList').innerHTML = list.length
+        ? list.map(c => `<div class="c-item"><div class="c-user">${c.user}</div><div>${c.text}</div></div>`).join('')
+        : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>';
+}
+window.submitComment = (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('commentInput');
+    const txt = inp.value.trim();
+    if (!txt || !activeCommentId) return;
+    state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { user: state.user, text: txt }];
+    state.inbox.unshift(`${state.user} commented on a short: "${txt}"`);
+    saveState(); inp.value = ''; renderComments(); renderFeed();
+};
+
+window.shareReel = (id) => {
+    const m = allMedia.find(x => x.id === id);
+    if (!m) return;
+    m.shares = (m.shares || 0) + 1;
+    navigator.clipboard?.writeText(location.href).catch(() => {});
+    updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {});
+    renderFeed();
+};
+
+window.delMedia = async (id) => {
+    if (!confirm("Delete?")) return;
+    await deleteDoc(doc(db, "rotonmv_media", id));
+    load();
+};
+
+function getFilteredMedia() {
     const q = (document.getElementById('searchInput').value || "").trim().toLowerCase();
     let list = [...allMedia];
-    if (curView === 'history') {
-        const ids = JSON.parse(localStorage.getItem('rotonmv_hist') || '[]');
-        list = ids.map(id => allMedia.find(m => m.id === id)).filter(Boolean);
-    }
-    if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q));
+    if (activeTab === 'following') list = list.filter(m => state.follows.includes(m.creator || '@rotonmv'));
+    if (activeTab === 'friends') list = list.filter(m => state.likes.includes(m.id) || state.follows.includes(m.creator || '@rotonmv'));
+    if (activeTab === 'stem') list = [...list].reverse();
+    if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.creator || "").toLowerCase().includes(q));
+    return list;
+}
+
+window.renderFeed = () => {
+    const feed = document.getElementById('feed');
+    const list = getFilteredMedia();
     if (!list.length) {
-        shell.innerHTML = `<div class="empty-feed">No videos found.</div>`;
+        feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>';
         return;
     }
 
-    shell.innerHTML = list.map((m, idx) => {
-        const videoUrl = normalizeVideoUrl(m.url);
+    feed.innerHTML = list.map((m, idx) => {
+        const creator = m.creator || '@rotonmv';
+        const liked = state.likes.includes(m.id);
+        const saved = state.saved.includes(m.id);
+        const followed = state.follows.includes(creator);
+        const cCount = (state.comments[m.id] || []).length;
+        const url = normalizeUrl(m.url);
         let mediaHtml = "";
         if (m.url.includes("drive.google.com")) {
-            const fId = m.url.match(/[-\w]{25,}/);
-            mediaHtml = fId ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${fId[0]}/preview" allowfullscreen></iframe>` : "";
+            const fid = m.url.match(/[-\w]{25,}/);
+            mediaHtml = fid ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${fid[0]}/preview" allowfullscreen></iframe>` : "";
         } else {
-            mediaHtml = `<video src="${videoUrl}" poster="${m.thumb || ''}" loop playsinline preload="${idx === 0 ? 'auto' : 'metadata'}" ${mutedGlobal ? 'muted' : ''}></video>`;
+            mediaHtml = `<video src="${url}" poster="${m.thumb || ''}" loop playsinline preload="${idx === 0 ? 'auto' : 'metadata'}"></video>`;
         }
-        const delHtml = isAdmin ? `<button class="rail-btn" style="background:#ef4444;border:none" onclick="delMedia('${m.id}')">✕</button><span class="rail-label">Del</span>` : '';
+        const delBtn = isAdmin ? `<div class="rail-item"><button class="rail-btn" style="font-size:18px" onclick="delMedia('${m.id}')">🗑</button><span class="rail-count">Del</span></div>` : '';
+
         return `
           <article class="reel" data-id="${m.id}">
-            <div class="reel-frame">
+            <div class="reel-box">
               ${mediaHtml}
-              <div class="reel-meta">
-                <div class="reel-badge">FOR YOU</div>
-                <div class="reel-title">${m.title}</div>
+              <div class="center-play"><span>▶</span></div>
+              <div class="rail">
+                <div class="avatar-wrap">
+                  <img src="${m.thumb || 'logo.png'}" alt="" onerror="this.src='logo.png'">
+                  <button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>
+                </div>
+                <div class="rail-item">
+                  <button class="rail-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button>
+                  <span class="rail-count">${fmtCount(m.likes || 0)}</span>
+                </div>
+                <div class="rail-item">
+                  <button class="rail-btn" onclick="openComments('${m.id}')">💬</button>
+                  <span class="rail-count">${fmtCount(cCount)}</span>
+                </div>
+                <div class="rail-item">
+                  <button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button>
+                  <span class="rail-count">${fmtCount(state.saved.includes(m.id) ? 1 : 0)}</span>
+                </div>
+                <div class="rail-item">
+                  <button class="rail-btn" onclick="shareReel('${m.id}')">↗</button>
+                  <span class="rail-count">${fmtCount(m.shares || 0)}</span>
+                </div>
+                ${delBtn}
+                <div class="disc"><img src="${m.thumb || 'logo.png'}" alt="" onerror="this.src='logo.png'"></div>
               </div>
-              <div class="reel-actions">
-                <button class="rail-btn" onclick="stepReel(-1)" title="Previous">▲</button>
-                <button class="rail-btn" onclick="stepReel(1)" title="Next">▼</button>
-                <button class="rail-btn mute-rail-btn ${mutedGlobal ? 'on' : ''}" onclick="toggleMuteAll(this)">${mutedGlobal ? '🔇' : '🔊'}</button>
-                <button class="rail-btn dl" onclick="downloadById('${m.id}')" title="Download">⬇</button>
-                ${delHtml}
+              <div class="meta">
+                <div class="author">${creator}</div>
+                <div class="caption">${m.title}</div>
+                <a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored">
+                  <span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span>
+                  <span>›</span>
+                </a>
               </div>
-              <div class="reel-seek-wrap">
-                <input class="reel-seek" type="range" min="0" max="100" value="0" step="0.2">
-              </div>
+              <div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div>
             </div>
           </article>`;
     }).join('');
@@ -465,37 +628,52 @@ window.renderFeed = () => {
         entries.forEach(entry => {
             const v = entry.target.querySelector('video');
             if (!v) return;
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-                v.muted = mutedGlobal;
-                v.play().catch(() => {});
-                recordHist(entry.target.dataset.id);
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
+                v.play().then(() => entry.target.classList.remove('paused')).catch(() => entry.target.classList.add('paused'));
             } else {
                 v.pause();
             }
         });
-    }, { root: shell, threshold: [0.65] });
+    }, { root: feed, threshold: [0.7] });
 
-    shell.querySelectorAll('.reel').forEach(reel => {
+    feed.querySelectorAll('.reel').forEach(reel => {
         observer.observe(reel);
         const v = reel.querySelector('video');
-        const seek = reel.querySelector('.reel-seek');
+        const seek = reel.querySelector('.seek-bar input');
         if (v) {
-            v.onclick = () => (v.paused ? v.play().catch(() => {}) : v.pause());
+            v.onclick = () => {
+                if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); }
+                else { v.pause(); reel.classList.add('paused'); }
+            };
             v.addEventListener('timeupdate', () => { if (v.duration) seek.value = (v.currentTime / v.duration) * 100; });
             seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 100) * v.duration; };
         }
     });
 
-    const firstVideo = shell.querySelector('.reel video');
-    if (firstVideo) firstVideo.play().catch(() => {});
+    const first = feed.querySelector('.reel video');
+    if (first) first.play().then(() => first.closest('.reel').classList.remove('paused')).catch(() => first.closest('.reel').classList.add('paused'));
 };
 
-window.setCustomBanner = ({ title, subtitle, href, imgSrc, cta = "View" }) => {
-    const body = document.getElementById("adSlotBody");
-    if (!body) return;
-    const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="" loading="lazy" style="width:76px;height:44px;object-fit:cover;border-radius:7px;flex-shrink:0">` : "";
-    body.innerHTML = `<a class="ad-banner-link" href="${href || "#"}" target="_blank" rel="nofollow sponsored noopener">${imgHtml}<div style="flex:1;min-width:0"><div class="ad-banner-title">${title || ""}</div><div class="ad-banner-sub">${subtitle || ""}</div></div><span class="ad-banner-cta">${cta}</span></a>`;
-};
+function renderExplore() {
+    document.getElementById('exploreGrid').innerHTML = allMedia.map(m => `
+      <div class="tile" onclick="switchBottom('home');setTimeout(()=>document.querySelector('[data-id=&quot;${m.id}&quot;]')?.scrollIntoView({behavior:'smooth'}),60)">
+        ${m.thumb ? `<img src="${m.thumb}" alt="" loading="lazy">` : `<div class="ph">SHORT</div>`}
+        <p>${m.title}</p>
+      </div>`).join('');
+}
+
+function renderInbox() {
+    document.getElementById('inboxList').innerHTML = state.inbox.map(x => `<div class="c-item">${x}</div>`).join('');
+}
+
+function renderMe() {
+    document.getElementById('meName').textContent = state.user;
+    document.getElementById('meStats').textContent = `${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved`;
+    const mine = allMedia.filter(m => state.saved.includes(m.id) || state.likes.includes(m.id));
+    document.getElementById('meGrid').innerHTML = mine.length
+        ? mine.map(m => `<div class="tile" onclick="switchBottom('home');setTimeout(()=>document.querySelector('[data-id=&quot;${m.id}&quot;]')?.scrollIntoView({behavior:'smooth'}),60)">${m.thumb ? `<img src="${m.thumb}" alt="" loading="lazy">` : `<div class="ph">SHORT</div>`}<p>${m.title}</p></div>`).join('')
+        : '<div style="color:var(--muted);font-size:12px">No saved or liked shorts yet.</div>';
+}
 
 checkAdminRoute();
 load();
