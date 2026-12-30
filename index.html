@@ -40,7 +40,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .search-overlay input{flex:1;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 
 /* Main Feed */
-.feed{height:calc(100dvh - 76px);width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed{height:calc(100dvh - 76px);width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .feed::-webkit-scrollbar{display:none}
 .reel{position:relative;height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#050712;overflow:hidden}
 .reel-box{position:relative;width:100%;max-width:480px;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(56,189,248,0.12);border-right:1px solid rgba(168,85,247,0.12)}
@@ -50,6 +50,12 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .center-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:12}
 .reel.paused .center-play{opacity:1}
 .center-play span{width:60px;height:60px;border-radius:18px;background:rgba(18,22,49,0.75);border:1px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:22px}
+.buf-badge{position:absolute;top:54px;left:12px;z-index:20;padding:4px 9px;border-radius:999px;background:rgba(9,11,26,0.78);border:1px solid var(--border);font-size:11px;color:var(--cyan);display:none}
+.reel.buffering .buf-badge{display:block}
+
+/* TikTok Double-Tap Heart */
+.tap-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.35);font-size:96px;color:var(--pink);text-shadow:0 10px 32px rgba(236,72,153,0.65);pointer-events:none;opacity:0;z-index:28;transition:transform 0.28s cubic-bezier(0.2,1.3,0.4,1),opacity 0.35s ease}
+.tap-heart.pop{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 
 /* Right Action Rail */
 .rail{position:absolute;right:10px;bottom:92px;z-index:25;display:flex;flex-direction:column;align-items:center;gap:11px}
@@ -58,7 +64,8 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .follow-plus{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:7px;background:var(--grad);color:#fff;border:1px solid var(--bg);font-size:12px;font-weight:900;line-height:1;cursor:pointer}
 .follow-plus.followed{background:#22c55e;color:#052e16}
 .rail-item{display:flex;flex-direction:column;align-items:center;gap:3px}
-.rail-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:rgba(18,22,49,0.82);color:#fff;font-size:19px;cursor:pointer;line-height:1}
+.rail-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:rgba(18,22,49,0.82);color:#fff;font-size:19px;cursor:pointer;line-height:1;transition:transform 0.14s}
+.rail-btn:active{transform:scale(0.88)}
 .rail-btn.liked{border-color:var(--pink);color:var(--pink);background:rgba(236,72,153,0.18)}
 .rail-btn.saved{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,0.18)}
 .rail-count{font-size:10px;font-weight:700;color:#e2e8f0;text-shadow:0 1px 6px rgba(0,0,0,0.9)}
@@ -517,7 +524,17 @@ function saveState() {
     }
 }
 function fmtCount(n) { n = Number(n || 0); if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'; return String(n); }
-function normalizeUrl(raw) { if (!raw) return ""; const u = raw.trim(); const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i); return pd ? `https://pixeldrain.com/api/file/${pd[1]}` : u; }
+function normalizeUrl(raw) {
+    if (!raw) return "";
+    const u = raw.trim();
+    const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i);
+    if (pd) return `https://pixeldrain.com/api/file/${pd[1]}`;
+    // Cloudinary smooth delivery hint (if standard upload URL)
+    if (u.includes("res.cloudinary.com") && u.includes("/video/upload/") && !u.includes("/q_auto")) {
+        return u.replace("/video/upload/", "/video/upload/q_auto:good,f_auto/");
+    }
+    return u;
+}
 function requireAuthThen(fn) {
     if (!state.loggedIn || !state.user) { pendingAuthAction = fn; openAuthGate('signup'); return; }
     if (isBanned(state.user)) { alert("Your account is banned."); return; }
@@ -692,20 +709,13 @@ window.toggleUploadBox = (forceOpen = false) => {
     const box = document.getElementById('publicUploadBox');
     if (!box) return;
     if (!state.loggedIn || !state.user) {
-        pendingAuthAction = () => {
-            box.style.display = 'block';
-            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-        openAuthGate('signup');
-        return;
+        pendingAuthAction = () => { box.style.display = 'block'; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+        openAuthGate('signup'); return;
     }
     if (isBanned(state.user)) { alert("Your account is banned."); return; }
     const shouldOpen = forceOpen ? true : box.style.display === 'none';
     box.style.display = shouldOpen ? 'block' : 'none';
-    if (shouldOpen) {
-        document.getElementById('upStatus').textContent = '';
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    if (shouldOpen) { document.getElementById('upStatus').textContent = ''; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 };
 
 function isAdminPath() { const p = location.pathname.toLowerCase().replace(/\/+$/, ""); return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin"; }
@@ -743,71 +753,68 @@ async function load() {
 window.uploadMedia = async () => {
     if (!state.loggedIn || !state.user) return openAuthGate('signup');
     if (isBanned(state.user)) return alert("Your account is banned.");
-
-    const titleEl = document.getElementById('mTitle');
-    const linkEl = document.getElementById('mLink');
-    const thumbEl = document.getElementById('mThumb');
-    const fileEl = document.getElementById('mFile');
-    const btn = document.getElementById('upBtn');
-    const st = document.getElementById('upStatus');
-
-    const t = (titleEl?.value || '').trim();
-    const rawLink = (linkEl?.value || '').trim();
-    const thumb = (thumbEl?.value || '').trim();
-    const f = fileEl?.files?.[0] || null;
-
+    const titleEl = document.getElementById('mTitle'), linkEl = document.getElementById('mLink'), thumbEl = document.getElementById('mThumb'), fileEl = document.getElementById('mFile'), btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
+    const t = (titleEl?.value || '').trim(), rawLink = (linkEl?.value || '').trim(), thumb = (thumbEl?.value || '').trim(), f = fileEl?.files?.[0] || null;
     if (!t) { st.textContent = "Title is required."; return; }
     if (!rawLink && !f) { st.textContent = "Video URL or file is required."; return; }
-
-    if (btn) btn.disabled = true;
-    if (st) st.textContent = "Uploading...";
-
+    btn.disabled = true; st.textContent = "Uploading...";
     try {
-        let finalUrl = normalizeUrl(rawLink);
-        let thumbUrl = thumb;
-
+        let finalUrl = normalizeUrl(rawLink), thumbUrl = thumb;
         if (!finalUrl && f) {
-            const fd = new FormData();
-            fd.append("file", f);
-            fd.append("upload_preset", "rotonmv_upload");
+            const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", "rotonmv_upload");
             const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
             const d = await r.json().catch(() => ({}));
             if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || `Cloudinary failed (${r.status})`);
-            finalUrl = d.secure_url;
+            finalUrl = normalizeUrl(d.secure_url);
             if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
         }
-
         const creator = normHandle(state.user);
-        await addDoc(collection(db, "rotonmv_media"), {
-            title: t,
-            creator,
-            creatorName: state.displayName || creator,
-            type: "short",
-            url: finalUrl,
-            thumb: thumbUrl,
-            likes: 0,
-            shares: 0,
-            createdAt: Date.now()
-        });
-
-        state.activity.unshift(`${state.displayName || creator} uploaded "${t}"`);
-        saveState();
-        if (st) st.textContent = "Published";
-        if (titleEl) titleEl.value = '';
-        if (linkEl) linkEl.value = '';
-        if (thumbEl) thumbEl.value = '';
-        if (fileEl) fileEl.value = '';
+        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, creatorName: state.displayName || creator, type: "short", url: finalUrl, thumb: thumbUrl, likes: 0, shares: 0, createdAt: Date.now() });
+        state.activity.unshift(`${state.displayName || creator} uploaded "${t}"`); saveState();
+        st.textContent = "Published";
+        titleEl.value = ''; linkEl.value = ''; thumbEl.value = ''; fileEl.value = '';
         await load();
-    } catch (e) {
-        if (st) st.textContent = e?.message || "Upload failed";
-    } finally {
-        if (btn) btn.disabled = false;
-    }
+    } catch (e) { st.textContent = e?.message || "Upload failed"; }
+    finally { btn.disabled = false; }
 };
 
-window.toggleLike = (id) => requireAuthThen(async () => { const m = allMedia.find(x => x.id === id); if (!m) return; const liked = state.likes.includes(id); if (liked) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); } else { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); } saveState(); renderFeed(); });
+function popTapHeart(reelEl) {
+    const h = reelEl?.querySelector('.tap-heart');
+    if (!h) return;
+    h.classList.remove('pop');
+    void h.offsetWidth;
+    h.classList.add('pop');
+    setTimeout(() => h.classList.remove('pop'), 550);
+}
+
+window.toggleLike = (id, forceLike = false) => requireAuthThen(async () => {
+    const m = allMedia.find(x => x.id === id); if (!m) return;
+    const liked = state.likes.includes(id);
+    if (liked && !forceLike) {
+        state.likes = state.likes.filter(x => x !== id);
+        m.likes = Math.max(0, (m.likes || 0) - 1);
+        updateDoc(doc(db, "rotonmv_media", id), { likes: increment(-1) }).catch(() => {});
+    } else if (!liked) {
+        state.likes.push(id);
+        m.likes = (m.likes || 0) + 1;
+        updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {});
+    }
+    saveState();
+    const reel = document.querySelector(`.reel[data-id="${id}"]`);
+    const btn = reel?.querySelector('.rail-btn.like-btn');
+    const cnt = reel?.querySelector('.rail-count.like-cnt');
+    const isNowLiked = state.likes.includes(id);
+    if (btn) btn.classList.toggle('liked', isNowLiked);
+    if (cnt) cnt.textContent = fmtCount(m.likes || 0);
+});
+
 window.toggleSave = (id) => requireAuthThen(() => { state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id]; saveState(); renderFeed(); });
-window.toggleFollow = (creator) => requireAuthThen(() => { const h = normHandle(creator); state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h]; saveState(); renderFeed(); });
+window.toggleFollow = (creator) => requireAuthThen(() => {
+    const h = normHandle(creator);
+    if (state.loggedIn && h === normHandle(state.user)) return;
+    state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h];
+    saveState(); renderFeed();
+});
 window.openComments = (id) => requireAuthThen(() => { activeCommentId = id; const m = allMedia.find(x => x.id === id); document.getElementById('commentTitle').textContent = m ? m.title : 'Comments'; renderComments(); document.getElementById('commentSheet').classList.add('open'); });
 window.closeComments = () => { document.getElementById('commentSheet').classList.remove('open'); };
 function renderComments() { const list = state.comments[activeCommentId] || []; document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => `<div class="c-item"><div><div class="c-user copyable-name">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('') : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>'; }
@@ -823,15 +830,63 @@ window.renderFeed = () => {
     if (!list.length) { feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>'; return; }
     feed.innerHTML = list.map((m, idx) => {
         const creator = normHandle(m.creator || '@user000000'), labelName = m.creatorName || creator;
+        const isSelf = state.loggedIn && creator === normHandle(state.user);
         const liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
-        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video src="${url}" poster="${m.thumb || ''}" loop playsinline preload="${idx === 0 ? 'auto' : 'metadata'}"></video>`;
-        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${m.thumb || 'logo.png'}" alt="" onerror="this.src='logo.png'"><button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button></div><div class="rail-item"><button class="rail-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author copyable-name">${labelName}</div><div class="caption">${m.title}</div><a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored"><span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span><span>›</span></a></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
+        const preloadMode = idx === 0 ? 'auto' : (idx === 1 ? 'metadata' : 'none');
+        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video src="${url}" poster="${m.thumb || ''}" loop playsinline webkit-playsinline preload="${preloadMode}"></video>`;
+        const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
+        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">⏳ Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${m.thumb || 'logo.png'}" alt="" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author copyable-name">${labelName}</div><div class="caption">${m.title}</div><a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored"><span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span><span>›</span></a></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
     }).join('');
+
     if (observer) observer.disconnect();
-    observer = new IntersectionObserver((entries) => { entries.forEach(entry => { const v = entry.target.querySelector('video'); if (!v) return; if (entry.isIntersecting && entry.intersectionRatio >= 0.7) v.play().then(() => entry.target.classList.remove('paused')).catch(() => entry.target.classList.add('paused')); else v.pause(); }); }, { root: feed, threshold: [0.7] });
-    feed.querySelectorAll('.reel').forEach(reel => { observer.observe(reel); const v = reel.querySelector('video'), seek = reel.querySelector('.seek-bar input'); if (v) { v.onclick = () => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }; v.addEventListener('timeupdate', () => { if (v.duration) seek.value = (v.currentTime / v.duration) * 100; }); seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 100) * v.duration; }; } });
-    const first = feed.querySelector('.reel video'); if (first) first.play().then(() => first.closest('.reel').classList.remove('paused')).catch(() => first.closest('.reel').classList.add('paused'));
+    const reels = Array.from(feed.querySelectorAll('.reel'));
+    observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const reel = entry.target, v = reel.querySelector('video');
+            const idx = reels.indexOf(reel);
+            if (!v) return;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                if (v.preload === 'none') v.preload = 'auto';
+                v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused'));
+                // Warm up next video only
+                const nextV = reels[idx + 1]?.querySelector('video');
+                if (nextV && nextV.preload === 'none') { nextV.preload = 'metadata'; nextV.load(); }
+            } else {
+                v.pause();
+            }
+        });
+    }, { root: feed, threshold: [0.5] });
+
+    reels.forEach(reel => {
+        observer.observe(reel);
+        const v = reel.querySelector('video'), seek = reel.querySelector('.seek-bar input'), id = reel.dataset.id;
+        if (v) {
+            let lastTap = 0, tapTimer = null;
+            v.addEventListener('waiting', () => reel.classList.add('buffering'));
+            v.addEventListener('canplay', () => reel.classList.remove('buffering'));
+            v.addEventListener('playing', () => reel.classList.remove('buffering'));
+            v.onclick = () => {
+                const now = Date.now();
+                if (now - lastTap < 280) {
+                    clearTimeout(tapTimer);
+                    popTapHeart(reel);
+                    toggleLike(id, true);
+                    lastTap = 0;
+                } else {
+                    lastTap = now;
+                    tapTimer = setTimeout(() => {
+                        if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); }
+                        else { v.pause(); reel.classList.add('paused'); }
+                    }, 280);
+                }
+            };
+            v.addEventListener('timeupdate', () => { if (v.duration) seek.value = (v.currentTime / v.duration) * 100; });
+            seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 100) * v.duration; };
+        }
+    });
+    const first = feed.querySelector('.reel video');
+    if (first) first.play().then(() => first.closest('.reel').classList.remove('paused')).catch(() => first.closest('.reel').classList.add('paused'));
 };
 
 function renderExplore() { document.getElementById('exploreGrid').innerHTML = allMedia.map(m => `<div class="tile" onclick="switchBottom('feed');setTimeout(()=>document.querySelector('[data-id=&quot;${m.id}&quot;]')?.scrollIntoView({behavior:'smooth'}),60)">${m.thumb ? `<img src="${m.thumb}" alt="" loading="lazy">` : `<div class="ph">PULSE</div>`}<p>${m.title}</p></div>`).join(''); }
