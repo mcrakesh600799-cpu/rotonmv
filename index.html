@@ -52,7 +52,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .ic-svg{width:20px;height:20px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Toast */
-.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:300;background:rgba(18,22,49,0.96);border:1px solid var(--cyan);color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.18s}
+.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:350;background:rgba(18,22,49,0.96);border:1px solid var(--cyan);color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.18s}
 .toast.show{opacity:1}
 
 /* Top Bar */
@@ -125,6 +125,14 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .seek-wrap{position:absolute;left:10px;right:10px;bottom:6px;z-index:30;display:flex;align-items:center;gap:8px;background:rgba(9,11,26,0.78);padding:4px 8px;border-radius:999px;border:1px solid rgba(56,189,248,0.24)}
 .seek-wrap input{flex:1;height:4px;accent-color:var(--cyan);cursor:pointer}
 .time-txt{font-size:10px;font-weight:700;color:#e2e8f0;white-space:nowrap}
+
+/* Separate TikTok-Style Video Modal */
+.vmodal-shell{display:none;position:fixed;inset:0;z-index:220;background:rgba(5,7,18,0.98);flex-direction:column}
+.vmodal-shell.open{display:flex}
+.vmodal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(18,22,49,0.95);border-bottom:1px solid var(--border)}
+.vmodal-body{position:relative;flex:1;width:100%;max-width:480px;margin:0 auto;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vmodal-body video{width:100%;height:100%;object-fit:contain;background:#000}
+.vmodal-nav{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:8px}
 
 /* Secondary Views */
 .sub-view{display:none;height:calc(100dvh - 76px);overflow-y:auto;padding:14px 12px 92px;background:var(--bg)}
@@ -209,7 +217,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .b-btn.active{color:#fff;background:rgba(56,189,248,0.14)}
 
 /* Comment Sheet */
-.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:150;align-items:flex-end}
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:260;align-items:flex-end}
 .sheet-overlay.open{display:flex}
 .sheet{width:100%;max-width:560px;margin:0 auto;max-height:76dvh;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800}
@@ -228,7 +236,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .sheet-action.danger{border-color:rgba(239,68,68,0.6);color:#fca5a5}
 
 /* Modals */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:250;align-items:center;justify-content:center;padding:16px}
 .modal-overlay.open{display:flex}
 .modal-card{position:relative;width:100%;max-width:420px;max-height:86dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--purple);border-radius:18px;padding:18px 18px 76px}
 .modal-card.compact{padding-bottom:18px}
@@ -237,7 +245,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .fab-plus{position:sticky;bottom:6px;float:right;width:50px;height:50px;border-radius:50%;border:none;background:var(--grad);color:#fff;font-size:26px;font-weight:900;line-height:1;cursor:pointer}
 
 /* Admin */
-.admin-shell{display:none;position:fixed;inset:0;z-index:240;background:var(--bg);overflow-y:auto;padding:16px}
+.admin-shell{display:none;position:fixed;inset:0;z-index:280;background:var(--bg);overflow-y:auto;padding:16px}
 .admin-shell.open{display:block}
 .admin-inner{max-width:960px;margin:0 auto}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
@@ -293,11 +301,24 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
 <main class="feed" id="feed"></main>
 
+<!-- Separate TikTok-Style Video Modal -->
+<section class="vmodal-shell" id="videoModal">
+  <div class="vmodal-head">
+    <button class="pill-btn" onclick="closeVideoModal()">← Back</button>
+    <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="vmodalTitle">Short</strong>
+    <div style="display:flex;gap:6px">
+      <button class="pill-btn" onclick="stepVideoModal(-1)">↑</button>
+      <button class="pill-btn" onclick="stepVideoModal(1)">↓</button>
+    </div>
+  </div>
+  <div class="vmodal-body" id="vmodalBody"></div>
+</section>
+
 <!-- Frame Vault -->
 <section class="sub-view" id="viewStudio">
   <div class="card-box">
     <div style="font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:4px">Frame Vault</div>
-    <div style="font-size:12px;color:var(--muted)">Saved chapter frames from reels. Tap any frame to jump straight to that moment.</div>
+    <div style="font-size:12px;color:var(--muted)">Saved chapter frames from reels. Tap any frame to open in separate player.</div>
   </div>
   <div class="grid-2" id="vaultGrid"></div>
 </section>
@@ -538,6 +559,7 @@ let activeTab = 'pulse', inboxTab = 'friends', activeProfileTab = 'videos', mana
 let observer = null, pendingAuthAction = null, frameExtractorVideo = null, capturedFrameDataUrl = "", capturedFrameTime = 0, uploadFilter = "normal";
 let activeAccounts = JSON.parse(localStorage.getItem('rt_active_accounts') || '[]');
 let vaultAccounts = JSON.parse(localStorage.getItem('rt_vault_accounts') || '[]');
+let modalQueue = [], modalIndex = 0;
 const viewedSet = new Set();
 const dropLoopMap = {};
 
@@ -641,6 +663,72 @@ async function deleteCreatorVideos(handle) {
     await Promise.all(localMatches.map(m => deleteDoc(doc(db, "rotonmv_media", m.id)).catch(() => {})));
 }
 
+/* Separate TikTok-Style Video Modal */
+function buildReelCardHtml(m, idx, isModal = false) {
+    const creator = normHandle(m.creator || '@user000000'), labelName = m.creatorName || creator;
+    const isSelf = isSelfCreator(m), liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
+    const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
+    const cover = m.thumb || videoFrameThumb(url) || "", creatorAvatar = getCreatorAvatar(m, isSelf);
+    const flt = FILTERS.includes(m.filter) ? m.filter : 'normal', preloadMode = idx < 2 ? 'auto' : 'metadata';
+    const dl = dropLoopMap[m.id];
+    let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video class="${flt !== 'normal' ? `flt-${flt}` : ''}" src="${url}" ${cover ? `poster="${cover}"` : ''} playsinline webkit-playsinline preload="${preloadMode}"></video>`;
+    const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
+    const capHtml = (m.caption && m.caption !== m.title) ? `<div class="caption">${linkMentions(m.caption)}</div>` : '';
+    return `<article class="reel" data-id="${m.id}" data-modal="${isModal ? '1' : '0'}"><div class="reel-box">${mediaHtml}<div class="buf-badge">Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${escapeHtml(labelName)}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')"><svg class="ic-svg"><use href="#ic-heart"/></svg></button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')"><svg class="ic-svg"><use href="#ic-comment"/></svg></button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')"><svg class="ic-svg"><use href="#ic-bookmark"/></svg></button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openShareSheet('${m.id}')"><svg class="ic-svg"><use href="#ic-share"/></svg></button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name" onclick="copyUsername('${creator}')">${escapeHtml(labelName)}${verifiedBadgeHtml(creator)}</span><span class="view-pill">${fmtCount(m.views || 0)} views</span><button type="button" class="flt-pill" data-flt="${flt}" onclick="cycleReelFilter('${m.id}')">Filter: ${flt}</button><button type="button" class="drop-pill ${dl?.enabled ? 'active' : ''}" onclick="toggleDropLoop('${m.id}')">${dl?.enabled ? `Loop ${fmtTime(dl.time)}` : 'Loop Drop'}</button></div><div class="video-title">${escapeHtml(m.title || '')}</div>${capHtml}</div><div class="seek-wrap"><span class="time-txt cur-t">00:00</span><input type="range" min="0" max="1000" value="0" step="1"><span class="time-txt dur-t">00:00</span></div></div></article>`;
+}
+
+function bindReelVideoEvents(reel) {
+    const v = reel.querySelector('video'), seek = reel.querySelector('.seek-wrap input'), curT = reel.querySelector('.cur-t'), durT = reel.querySelector('.dur-t'), id = reel.dataset.id;
+    if (!v) return;
+    let lastTap = 0, tapTimer = null, bufTimer = null, isScrubbing = false;
+    const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); };
+    v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 900); });
+    ['canplay','playing','pause','seeked'].forEach(ev => v.addEventListener(ev, clearBuf));
+    v.addEventListener('loadedmetadata', () => { durT.textContent = fmtTime(v.duration || 0); });
+    v.addEventListener('ended', () => { const dl = dropLoopMap[id]; v.currentTime = (dl?.enabled && dl.time < (v.duration || 0)) ? dl.time : 0; v.play().catch(() => {}); });
+    v.onclick = () => {
+        const now = Date.now();
+        if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; }
+        else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); }
+    };
+    v.addEventListener('timeupdate', () => { if (isScrubbing || !v.duration) return; seek.value = String(Math.round((v.currentTime / v.duration) * 1000)); curT.textContent = fmtTime(v.currentTime); });
+    const finishScrub = () => { if (!isScrubbing || !v.duration) return; isScrubbing = false; const dropSec = (Number(seek.value) / 1000) * v.duration; v.currentTime = dropSec; if (dropLoopMap[id]?.enabled) { dropLoopMap[id].time = dropSec; const btn = reel.querySelector('.drop-pill'); if (btn) btn.textContent = `Loop ${fmtTime(dropSec)}`; } v.play().catch(() => {}); };
+    seek.addEventListener('pointerdown', () => { isScrubbing = true; });
+    seek.addEventListener('pointerup', finishScrub);
+    seek.addEventListener('change', finishScrub);
+    seek.oninput = () => { if (!v.duration) return; const target = (Number(seek.value) / 1000) * v.duration; v.currentTime = target; curT.textContent = fmtTime(target); };
+}
+
+window.openVideoModal = (mediaId, sec = 0, queueIds = null) => {
+    pauseAllMedia();
+    const baseList = Array.isArray(queueIds) && queueIds.length ? queueIds.map(id => allMedia.find(x => x.id === id)).filter(Boolean) : allMedia.filter(m => !isBanned(m.creator || '@user000000'));
+    modalQueue = baseList.length ? baseList : allMedia.filter(m => m.id === mediaId);
+    modalIndex = Math.max(0, modalQueue.findIndex(m => m.id === mediaId));
+    const m = modalQueue[modalIndex];
+    if (!m) return;
+    document.getElementById('vmodalTitle').textContent = m.title || 'Short';
+    const body = document.getElementById('vmodalBody');
+    body.innerHTML = buildReelCardHtml(m, 0, true);
+    const reel = body.querySelector('.reel');
+    bindReelVideoEvents(reel);
+    const v = reel.querySelector('video');
+    if (v) {
+        v.preload = 'auto';
+        if (sec > 0) v.currentTime = Number(sec);
+        v.play().then(() => { reel.classList.remove('paused'); recordView(m); }).catch(() => reel.classList.add('paused'));
+    }
+    document.getElementById('videoModal').classList.add('open');
+};
+window.closeVideoModal = () => {
+    document.getElementById('videoModal').classList.remove('open');
+    document.getElementById('vmodalBody').innerHTML = '';
+};
+window.stepVideoModal = (delta) => {
+    if (!modalQueue.length) return;
+    modalIndex = (modalIndex + delta + modalQueue.length) % modalQueue.length;
+    openVideoModal(modalQueue[modalIndex].id, 0, modalQueue.map(x => x.id));
+};
+
 /* Inbox (Real Accounts Only) */
 window.switchInboxTab = (tab) => { inboxTab = tab; document.getElementById('itabFriends').classList.toggle('primary', tab === 'friends'); document.getElementById('itabRequests').classList.toggle('primary', tab === 'requests'); renderInboxThreads(); };
 window.followBackUser = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!isRealAccount(p)) return alert("Only real accounts can be followed."); if (!state.follows.includes(p)) state.follows.push(p); saveState(); renderInboxThreads(); });
@@ -679,7 +767,7 @@ window.clearCurrentChat = () => { if (!activeChatPeer || !confirm("Clear this ch
 /* Sheets & Filters */
 window.openShareSheet = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; document.getElementById('shareSheetTitle').textContent = `Share · ${m.title || 'Short'}`; const actions = [ `<button class="sheet-action" onclick="closeShareSheet();shareReel('${m.id}')"><span>Copy link</span><span>Link</span></button>`, `<button class="sheet-action" onclick="closeShareSheet();downloadReel('${m.id}')"><span>Download video</span><span>MP4</span></button>`, `<button class="sheet-action" onclick="closeShareSheet();saveReelChapter('${m.id}')"><span>Save frame to Vault</span><span>Frame</span></button>`, `<button class="sheet-action" onclick="closeShareSheet();openChatRoom('${normHandle(m.creator || '@user000000')}')"><span>Message creator</span><span>Mutual DM</span></button>` ]; if (isSelfCreator(m) || isAdmin) actions.push(`<button class="sheet-action danger" onclick="closeShareSheet();delMedia('${m.id}')"><span>Delete video</span><span>Owner</span></button>`); document.getElementById('shareSheetActions').innerHTML = actions.join(''); document.getElementById('shareSheet').classList.add('open'); };
 window.closeShareSheet = () => { document.getElementById('shareSheet').classList.remove('open'); };
-window.openVideoManageSheet = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; document.getElementById('videoManageTitle').textContent = m.title || 'Video'; const actions = [ `<button class="sheet-action" onclick="closeVideoManageSheet();jumpToChapter('${m.id}',0)"><span>Watch in Feed</span><span>Open</span></button>`, `<button class="sheet-action" onclick="closeVideoManageSheet();downloadReel('${m.id}')"><span>Download video</span><span>MP4</span></button>` ]; if (isSelfCreator(m) || isAdmin) actions.push(`<button class="sheet-action danger" onclick="closeVideoManageSheet();delMedia('${m.id}')"><span>Delete video</span><span>Owner</span></button>`); document.getElementById('videoManageActions').innerHTML = actions.join(''); document.getElementById('videoManageSheet').classList.add('open'); };
+window.openVideoManageSheet = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; document.getElementById('videoManageTitle').textContent = m.title || 'Video'; const actions = [ `<button class="sheet-action" onclick="closeVideoManageSheet();openVideoModal('${m.id}',0)"><span>Open in Separate Player</span><span>Modal</span></button>`, `<button class="sheet-action" onclick="closeVideoManageSheet();downloadReel('${m.id}')"><span>Download video</span><span>MP4</span></button>` ]; if (isSelfCreator(m) || isAdmin) actions.push(`<button class="sheet-action danger" onclick="closeVideoManageSheet();delMedia('${m.id}')"><span>Delete video</span><span>Owner</span></button>`); document.getElementById('videoManageActions').innerHTML = actions.join(''); document.getElementById('videoManageSheet').classList.add('open'); };
 window.closeVideoManageSheet = () => { document.getElementById('videoManageSheet').classList.remove('open'); };
 window.toggleManageMode = () => { manageMode = !manageMode; document.getElementById('manageToggleBtn').textContent = manageMode ? 'Done' : 'Manage'; renderProfileGrid(); };
 window.cycleReelFilter = (id) => { const reel = document.querySelector(`.reel[data-id="${id}"]`), v = reel?.querySelector('video'), badge = reel?.querySelector('.flt-pill'); if (!v || !badge) return; const next = FILTERS[(FILTERS.indexOf(badge.dataset.flt || 'normal') + 1) % FILTERS.length]; FILTERS.forEach(f => v.classList.remove(`flt-${f}`)); if (next !== 'normal') v.classList.add(`flt-${next}`); badge.dataset.flt = next; badge.textContent = `Filter: ${next}`; };
@@ -728,7 +816,6 @@ window.onVideoFilePicked = (e) => { const file = e.target.files?.[0]; if (!file)
 window.seekCoverFrame = (sec) => { const t = Number(sec || 0); capturedFrameTime = t; document.getElementById('frameTimeLabel').textContent = `${t.toFixed(1)}s`; if (!frameExtractorVideo) return; frameExtractorVideo.currentTime = t; frameExtractorVideo.onseeked = () => captureFrameCover(); };
 window.captureFrameCover = () => { if (!frameExtractorVideo) return; const v = frameExtractorVideo, c = document.createElement('canvas'); const ratio = (v.videoWidth && v.videoHeight) ? Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight)) : 0.5; c.width = Math.max(160, Math.round((v.videoWidth || 320) * ratio)); c.height = Math.max(240, Math.round((v.videoHeight || 560) * ratio)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); capturedFrameDataUrl = c.toDataURL('image/jpeg', 0.68); const img = document.getElementById('coverPreviewImg'); img.src = capturedFrameDataUrl; img.classList.add('ready'); document.getElementById('coverPlaceholder').style.display = 'none'; };
 window.saveReelChapter = (id) => { const m = allMedia.find(x => x.id === id), v = document.querySelector(`.reel[data-id="${id}"] video`); if (!m || !v) return; const sec = Math.floor(v.currentTime || 0); let snap = m.thumb || videoFrameThumb(m.url) || ""; try { if (v.videoWidth && v.videoHeight) { const c = document.createElement('canvas'); c.width = 240; c.height = 320; c.getContext('2d').drawImage(v, 0, 0, 240, 320); snap = c.toDataURL('image/jpeg', 0.6); } } catch (_) {} state.frameVault.unshift({ id: `${id}_${Date.now()}`, mediaId: id, title: m.title, sec, snap }); state.frameVault = state.frameVault.slice(0, 24); saveState(); showToast(`Saved ${sec}s frame`); };
-window.jumpToChapter = (mediaId, sec) => { switchBottom('feed'); setTimeout(() => { const r = document.querySelector(`.reel[data-id="${mediaId}"]`); if (!r) return; r.scrollIntoView({ behavior: 'instant' }); const v = r.querySelector('video'); if (v) { v.currentTime = Number(sec || 0); v.play().catch(() => {}); } }, 80); };
 window.downloadReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; const a = document.createElement('a'); a.href = normalizeUrl(m.url); a.download = `${(m.title || 'rotonmv-short').replace(/[^a-z0-9_-]/gi, '_')}.mp4`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
 
 window.uploadMedia = async () => {
@@ -845,7 +932,7 @@ window.recoverAccount = (h) => { if (activeAccounts.length >= MAX_ACTIVE_ACCOUNT
 /* Nav & Admin */
 window.toggleSearch = (o) => { document.getElementById('searchOverlay').classList.toggle('open', o); if (o) setTimeout(() => document.getElementById('searchInput').focus(), 50); };
 window.switchTab = (t) => { activeTab = t; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); switchBottom('feed'); renderFeed(); };
-window.switchBottom = (nav) => { document.querySelectorAll('.b-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === nav)); const feed = document.getElementById('feed'), topBar = document.getElementById('topBar'); ['viewStudio','viewInbox','viewProfile'].forEach(id => document.getElementById(id).classList.remove('open')); if (nav === 'feed') { feed.style.display = 'block'; topBar.style.display = 'flex'; renderFeed(); } else { pauseAllMedia(); feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'studio') { document.getElementById('viewStudio').classList.add('open'); renderVault(); } if (nav === 'inbox') { document.getElementById('viewInbox').classList.add('open'); renderInboxThreads(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } } };
+window.switchBottom = (nav) => { closeVideoModal(); document.querySelectorAll('.b-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === nav)); const feed = document.getElementById('feed'), topBar = document.getElementById('topBar'); ['viewStudio','viewInbox','viewProfile'].forEach(id => document.getElementById(id).classList.remove('open')); if (nav === 'feed') { feed.style.display = 'block'; topBar.style.display = 'flex'; renderFeed(); } else { pauseAllMedia(); feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'studio') { document.getElementById('viewStudio').classList.add('open'); renderVault(); } if (nav === 'inbox') { document.getElementById('viewInbox').classList.add('open'); renderInboxThreads(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } } };
 window.switchProfileTab = (ptab) => { activeProfileTab = ptab; document.querySelectorAll('.ps-btn').forEach(b => b.classList.toggle('active', b.dataset.ptab === ptab)); renderProfileGrid(); };
 function isAdminPath() { const p = location.pathname.toLowerCase().replace(/\/+$/, ""); return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin"; }
 function openAuthModal() { document.getElementById('authErr').textContent = ""; document.getElementById('adminPassInput').value = ""; document.getElementById('authModal').classList.add('open'); }
@@ -892,8 +979,8 @@ async function load() {
 }
 
 function popTapHeart(reelEl) { const h = reelEl?.querySelector('.tap-heart'); if (!h) return; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); setTimeout(() => h.classList.remove('pop'), 520); }
-window.toggleLike = (id, forceLike = false) => requireAuthThen(async () => { const m = allMedia.find(x => x.id === id); if (!m) return; const liked = state.likes.includes(id); if (liked && !forceLike) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); updateDoc(doc(db, "rotonmv_media", id), { likes: increment(-1) }).catch(() => {}); } else if (!liked) { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); } saveState(); const reel = document.querySelector(`.reel[data-id="${id}"]`); reel?.querySelector('.rail-btn.like-btn')?.classList.toggle('liked', state.likes.includes(id)); const cnt = reel?.querySelector('.rail-count.like-cnt'); if (cnt) cnt.textContent = fmtCount(m.likes || 0); });
-window.toggleSave = (id) => requireAuthThen(() => { state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id]; saveState(); renderFeed(); });
+window.toggleLike = (id, forceLike = false) => requireAuthThen(async () => { const m = allMedia.find(x => x.id === id); if (!m) return; const liked = state.likes.includes(id); if (liked && !forceLike) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); updateDoc(doc(db, "rotonmv_media", id), { likes: increment(-1) }).catch(() => {}); } else if (!liked) { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); } saveState(); document.querySelectorAll(`.reel[data-id="${id}"]`).forEach(reel => { reel.querySelector('.rail-btn.like-btn')?.classList.toggle('liked', state.likes.includes(id)); const cnt = reel.querySelector('.rail-count.like-cnt'); if (cnt) cnt.textContent = fmtCount(m.likes || 0); }); });
+window.toggleSave = (id) => requireAuthThen(() => { state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id]; saveState(); renderFeed(); if (document.getElementById('videoModal').classList.contains('open')) openVideoModal(id, 0, modalQueue.map(x => x.id)); });
 window.toggleFollow = (creator) => requireAuthThen(() => { const h = normHandle(creator), m = allMedia.find(x => normHandle(x.creator || '') === h); if ((m && isSelfCreator(m)) || (state.loggedIn && h === normHandle(state.user))) return; state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h]; saveState(); renderFeed(); });
 
 /* Comments & @mention */
@@ -907,7 +994,7 @@ function renderComments() { const list = state.comments[activeCommentId] || []; 
 window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => { e.preventDefault(); if (!state.loggedIn || !state.user) return openAuthGate('signup'); if (isBanned(state.user)) return alert("Your account is banned."); const inp = document.getElementById('commentInput'), txt = inp.value.trim(); if (!txt || !activeCommentId) return; state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { id: `c_${Date.now()}`, user: state.displayName, handle: normHandle(state.user), text: txt, likes: 0 }]; state.activity.unshift(`${state.displayName} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed(); };
 window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); showToast("Link copied"); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
-window.delMedia = async (id) => { const m = allMedia.find(x => x.id === id); if (!m || (!isSelfCreator(m) && !isAdmin)) return alert("Only the video owner can delete this video."); if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); load(); };
+window.delMedia = async (id) => { const m = allMedia.find(x => x.id === id); if (!m || (!isSelfCreator(m) && !isAdmin)) return alert("Only the video owner can delete this video."); if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); closeVideoModal(); load(); };
 
 function getFilteredMedia() { const q = (document.getElementById('searchInput').value || "").trim().toLowerCase(); let list = allMedia.filter(m => !isBanned(m.creator || '@user000000')); if (activeTab === 'circle') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@user000000'))); if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.caption || "").toLowerCase().includes(q) || (m.creatorName || m.creator || "").toLowerCase().includes(q)); return list; }
 
@@ -915,26 +1002,14 @@ function recordView(m) {
     if (!m || viewedSet.has(m.id)) return;
     viewedSet.add(m.id);
     m.views = (m.views || 0) + 1;
-    const el = document.querySelector(`.reel[data-id="${m.id}"] .view-pill`);
-    if (el) el.textContent = `${fmtCount(m.views)} views`;
+    document.querySelectorAll(`.reel[data-id="${m.id}"] .view-pill`).forEach(el => { el.textContent = `${fmtCount(m.views)} views`; });
     updateDoc(doc(db, "rotonmv_media", m.id), { views: increment(1) }).catch(() => {});
 }
 
 window.renderFeed = () => {
     const feed = document.getElementById('feed'), list = getFilteredMedia();
     if (!list.length) { feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>'; return; }
-    feed.innerHTML = list.map((m, idx) => {
-        const creator = normHandle(m.creator || '@user000000'), labelName = m.creatorName || creator;
-        const isSelf = isSelfCreator(m), liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
-        const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
-        const cover = m.thumb || videoFrameThumb(url) || "", creatorAvatar = getCreatorAvatar(m, isSelf);
-        const flt = FILTERS.includes(m.filter) ? m.filter : 'normal', preloadMode = idx < 2 ? 'auto' : 'metadata';
-        const dl = dropLoopMap[m.id];
-        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video class="${flt !== 'normal' ? `flt-${flt}` : ''}" src="${url}" ${cover ? `poster="${cover}"` : ''} playsinline webkit-playsinline preload="${preloadMode}"></video>`;
-        const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
-        const capHtml = (m.caption && m.caption !== m.title) ? `<div class="caption">${linkMentions(m.caption)}</div>` : '';
-        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${escapeHtml(labelName)}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')"><svg class="ic-svg"><use href="#ic-heart"/></svg></button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')"><svg class="ic-svg"><use href="#ic-comment"/></svg></button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')"><svg class="ic-svg"><use href="#ic-bookmark"/></svg></button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openShareSheet('${m.id}')"><svg class="ic-svg"><use href="#ic-share"/></svg></button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name" onclick="copyUsername('${creator}')">${escapeHtml(labelName)}${verifiedBadgeHtml(creator)}</span><span class="view-pill">${fmtCount(m.views || 0)} views</span><button type="button" class="flt-pill" data-flt="${flt}" onclick="cycleReelFilter('${m.id}')">Filter: ${flt}</button><button type="button" class="drop-pill ${dl?.enabled ? 'active' : ''}" onclick="toggleDropLoop('${m.id}')">${dl?.enabled ? `Loop ${fmtTime(dl.time)}` : 'Loop Drop'}</button></div><div class="video-title">${escapeHtml(m.title || '')}</div>${capHtml}</div><div class="seek-wrap"><span class="time-txt cur-t">00:00</span><input type="range" min="0" max="1000" value="0" step="1"><span class="time-txt dur-t">00:00</span></div></div></article>`;
-    }).join('');
+    feed.innerHTML = list.map((m, idx) => buildReelCardHtml(m, idx, false)).join('');
     if (observer) observer.disconnect();
     const reels = Array.from(feed.querySelectorAll('.reel'));
     observer = new IntersectionObserver((entries) => {
@@ -943,7 +1018,7 @@ window.renderFeed = () => {
             const m = allMedia.find(x => x.id === id);
             const idx = reels.indexOf(reel);
             if (!v) return;
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !document.hidden) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !document.hidden && !document.getElementById('videoModal').classList.contains('open')) {
                 v.preload = 'auto';
                 v.play().then(() => { reel.classList.remove('paused'); if (m) recordView(m); }).catch(() => reel.classList.add('paused'));
                 const nextVideo = reels[idx + 1]?.querySelector('video');
@@ -954,38 +1029,41 @@ window.renderFeed = () => {
             }
         });
     }, { root: feed, threshold: [0.65] });
-    reels.forEach(reel => {
-        observer.observe(reel);
-        const v = reel.querySelector('video'), seek = reel.querySelector('.seek-wrap input'), curT = reel.querySelector('.cur-t'), durT = reel.querySelector('.dur-t'), id = reel.dataset.id;
-        if (!v) return;
-        let lastTap = 0, tapTimer = null, bufTimer = null, isScrubbing = false;
-        const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); };
-        v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 900); });
-        ['canplay','playing','pause','seeked'].forEach(ev => v.addEventListener(ev, clearBuf));
-        v.addEventListener('loadedmetadata', () => { durT.textContent = fmtTime(v.duration || 0); });
-        v.addEventListener('ended', () => { const dl = dropLoopMap[id]; v.currentTime = (dl?.enabled && dl.time < (v.duration || 0)) ? dl.time : 0; v.play().catch(() => {}); });
-        v.onclick = () => {
-            const now = Date.now();
-            if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; }
-            else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); }
-        };
-        v.addEventListener('timeupdate', () => { if (isScrubbing || !v.duration) return; seek.value = String(Math.round((v.currentTime / v.duration) * 1000)); curT.textContent = fmtTime(v.currentTime); });
-        const finishScrub = () => { if (!isScrubbing || !v.duration) return; isScrubbing = false; const dropSec = (Number(seek.value) / 1000) * v.duration; v.currentTime = dropSec; if (dropLoopMap[id]?.enabled) { dropLoopMap[id].time = dropSec; const btn = reel.querySelector('.drop-pill'); if (btn) btn.textContent = `Loop ${fmtTime(dropSec)}`; } v.play().catch(() => {}); };
-        seek.addEventListener('pointerdown', () => { isScrubbing = true; });
-        seek.addEventListener('pointerup', finishScrub);
-        seek.addEventListener('change', finishScrub);
-        seek.oninput = () => { if (!v.duration) return; const target = (Number(seek.value) / 1000) * v.duration; v.currentTime = target; curT.textContent = fmtTime(target); };
-    });
+    reels.forEach(reel => { observer.observe(reel); bindReelVideoEvents(reel); });
     const first = feed.querySelector('.reel video');
-    if (first && !document.hidden) {
+    if (first && !document.hidden && !document.getElementById('videoModal').classList.contains('open')) {
         const m = allMedia.find(x => x.id === first.closest('.reel')?.dataset.id);
         first.play().then(() => { first.closest('.reel').classList.remove('paused'); if (m) recordView(m); }).catch(() => first.closest('.reel').classList.add('paused'));
     }
 };
 
-function tileHtml(m, showManage = false) { const cover = m.thumb || videoFrameThumb(m.url) || ""; const media = cover ? `<img src="${cover}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<video src="${normalizeUrl(m.url)}#t=0.5" preload="metadata" muted playsinline></video>`; const delBtn = (showManage && manageMode && isSelfCreator(m)) ? `<button type="button" class="pill-btn danger" style="position:absolute;top:6px;right:6px;padding:4px 8px;font-size:10px" onclick="event.stopPropagation();delMedia('${m.id}')">Delete</button>` : ''; const onClick = showManage ? `openVideoManageSheet('${m.id}')` : `jumpToChapter('${m.id}',0)`; return `<div class="tile" onclick="${onClick}">${delBtn}${media}<p>${escapeHtml(m.title)}</p></div>`; }
-function renderVault() { const grid = document.getElementById('vaultGrid'); grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${escapeHtml(item.title)}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open Share → Save frame to Vault.</div>'; }
-function renderProfileGrid() { const mBar = document.getElementById('manageBar'); mBar.classList.toggle('open', activeProfileTab === 'videos'); if (activeProfileTab === 'vault') { document.getElementById('meGrid').innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${escapeHtml(item.title)}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No vault frames yet.</div>'; return; } let items = [], showManage = false; if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showManage = true; } else if (activeProfileTab === 'liked') items = allMedia.filter(m => state.likes.includes(m.id)); else items = allMedia.filter(m => state.saved.includes(m.id)); document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showManage)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`; }
+function tileHtml(m, showManage = false, queueIds = []) {
+    const cover = m.thumb || videoFrameThumb(m.url) || "";
+    const media = cover ? `<img src="${cover}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<video src="${normalizeUrl(m.url)}#t=0.5" preload="metadata" muted playsinline></video>`;
+    const delBtn = (showManage && manageMode && isSelfCreator(m)) ? `<button type="button" class="pill-btn danger" style="position:absolute;top:6px;right:6px;padding:4px 8px;font-size:10px" onclick="event.stopPropagation();delMedia('${m.id}')">Delete</button>` : '';
+    const qAttr = JSON.stringify(queueIds).replace(/"/g, '&quot;');
+    const onClick = showManage ? `openVideoManageSheet('${m.id}')` : `openVideoModal('${m.id}',0,${qAttr})`;
+    return `<div class="tile" onclick="${onClick}">${delBtn}${media}<p>${escapeHtml(m.title)}</p></div>`;
+}
+function renderVault() {
+    const grid = document.getElementById('vaultGrid');
+    const ids = state.frameVault.map(x => x.mediaId).filter(Boolean);
+    grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="openVideoModal('${item.mediaId}',${item.sec},${JSON.stringify(ids).replace(/"/g,'&quot;')})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${escapeHtml(item.title)}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open Share → Save frame to Vault.</div>';
+}
+function renderProfileGrid() {
+    const mBar = document.getElementById('manageBar'); mBar.classList.toggle('open', activeProfileTab === 'videos');
+    if (activeProfileTab === 'vault') {
+        const ids = state.frameVault.map(x => x.mediaId).filter(Boolean);
+        document.getElementById('meGrid').innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="openVideoModal('${item.mediaId}',${item.sec},${JSON.stringify(ids).replace(/"/g,'&quot;')})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${escapeHtml(item.title)}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No vault frames yet.</div>';
+        return;
+    }
+    let items = [], showManage = false;
+    if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showManage = true; }
+    else if (activeProfileTab === 'liked') items = allMedia.filter(m => state.likes.includes(m.id));
+    else items = allMedia.filter(m => state.saved.includes(m.id));
+    const qIds = items.map(x => x.id);
+    document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showManage, qIds)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`;
+}
 function renderProfile() { updateBanBanner(); const outCard = document.getElementById('loggedOutCard'), inCard = document.getElementById('loggedInCard'); if (!state.loggedIn || !state.user) { outCard.style.display = 'block'; inCard.style.display = 'none'; return; } outCard.style.display = 'none'; inCard.style.display = 'block'; document.getElementById('meAvatar').src = state.avatar || 'logo.png'; document.getElementById('meDisplayName').innerHTML = `${escapeHtml(state.displayName)}${verifiedBadgeHtml(state.user)}`; document.getElementById('meHandle').textContent = state.user; document.getElementById('meBio').textContent = state.bio || ''; const myCount = allMedia.filter(m => isSelfCreator(m)).length; document.getElementById('meStats').textContent = `${myCount} Videos · ${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved`; renderProfileGrid(); }
 function renderAdminShell() { const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@user000000'))])).filter(Boolean); const banCount = Object.keys(bannedMap).length, verCount = Object.keys(verifiedMap).length; document.getElementById('adminStats').textContent = `${handles.length} Accounts · ${verCount} Verified · ${banCount} Banned · ${allMedia.length} Videos`; document.getElementById('adminUsersList').innerHTML = handles.map(h => { const banned = isBanned(h), ver = isVerified(h); return `<div class="admin-row"><div><strong>${h}</strong>${verifiedBadgeHtml(h)} <span class="${banned ? 'badge-ban' : 'badge-ok'}">${banned ? 'BANNED' : 'ACTIVE'}</span>${banned ? `<div style="color:#fca5a5;margin-top:2px">${escapeHtml(bannedMap[h].reason || '')}</div>` : ''}</div><div style="display:flex;gap:6px"><button class="pill-btn ${ver ? '' : 'verified'}" onclick="toggleVerify('${h}')">${ver ? 'Unverify' : 'Verify ✓'}</button><button class="pill-btn danger" onclick="banUser('${h}')">Instant Ban</button></div></div>`; }).join('') || '<div style="color:var(--muted)">No accounts yet.</div>'; document.getElementById('adminTabVideos').innerHTML = allMedia.map(m => { const creator = normHandle(m.creator || '@user000000'); return `<div class="admin-row"><div><strong>${escapeHtml(m.title)}</strong> <span style="color:var(--muted)">by ${escapeHtml(m.creatorName || creator)} · ${fmtCount(m.views || 0)} views</span></div><div style="display:flex;gap:6px"><button class="pill-btn verified" onclick="toggleVerify('${creator}')">${isVerified(creator) ? 'Unverify' : 'Verify'}</button><button class="pill-btn danger" onclick="banUser('${creator}','Video violation')">Ban & Wipe</button><button class="pill-btn danger" onclick="delMedia('${m.id}')">Delete</button></div></div>`; }).join('') || '<div style="color:var(--muted)">No videos.</div>'; document.getElementById('adminLogsList').innerHTML = state.activity.map(x => `<div class="c-item">${escapeHtml(x)}</div>`).join('') || '<div style="color:var(--muted)">No logs.</div>'; }
 
