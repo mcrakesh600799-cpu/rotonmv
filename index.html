@@ -23,6 +23,8 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .no-copy-handle{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .copyable-name{user-select:text;-webkit-user-select:text;cursor:pointer}
 
+.ic-svg{width:20px;height:20px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 /* Top Bar */
 .top-bar{position:fixed;top:0;left:0;right:0;z-index:80;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(to bottom,rgba(9,11,26,0.92),rgba(9,11,26,0))}
 .brand-chip{display:flex;align-items:center;gap:7px;flex-shrink:0}
@@ -31,19 +33,22 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .top-tabs{display:flex;align-items:center;gap:6px;background:#121631;border:1px solid var(--border);padding:3px;border-radius:999px}
 .tab-btn{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:5px 12px;border-radius:999px;white-space:nowrap}
 .tab-btn.active{background:var(--grad);color:#fff}
-.top-search-btn{width:34px;height:34px;border-radius:10px;background:#121631;border:1px solid var(--border);color:#fff;font-size:15px;cursor:pointer;flex-shrink:0}
+.top-search-btn{width:34px;height:34px;border-radius:10px;background:#121631;border:1px solid var(--border);color:#fff;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 
 /* Search Overlay */
 .search-overlay{display:none;position:fixed;top:0;left:0;right:0;z-index:120;background:var(--surface);padding:10px 12px;border-bottom:1px solid var(--border);gap:8px;align-items:center}
 .search-overlay.open{display:flex}
 .search-overlay input{flex:1;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 
-/* Main Feed */
-.feed{height:calc(100dvh - 76px);width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;contain:layout style paint;transform:translateZ(0)}
+/* Main Feed: strict 1-by-1 snap */
+.feed{height:calc(100dvh - 76px);width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;contain:layout style paint;transform:translateZ(0)}
 .feed::-webkit-scrollbar{display:none}
 .reel{position:relative;height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#050712;overflow:hidden;contain:strict}
 .reel-box{position:relative;width:100%;max-width:480px;height:100%;background:#000;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(56,189,248,0.12);border-right:1px solid rgba(168,85,247,0.12)}
-.reel video{width:100%;height:100%;object-fit:contain;background:#000;transform:translateZ(0)}
+.reel video{width:100%;height:100%;object-fit:contain;background:#000;transform:translateZ(0);transition:filter 0.2s ease}
+.reel video.flt-vivid{filter:saturate(1.45) contrast(1.12)}
+.reel video.flt-cinema{filter:contrast(1.18) brightness(0.94) sepia(0.16)}
+.reel video.flt-noir{filter:grayscale(1) contrast(1.28)}
 .reel iframe{width:100%;height:100%;border:none;background:#000}
 .popout-blocker{position:absolute;top:0;right:0;width:68px;height:68px;background:#000;z-index:15}
 .center-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 0.14s;z-index:12}
@@ -56,25 +61,26 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tap-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.35);font-size:96px;color:var(--pink);pointer-events:none;opacity:0;z-index:28;transition:transform 0.24s cubic-bezier(0.2,1.3,0.4,1),opacity 0.3s ease}
 .tap-heart.pop{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 
-/* Clean TikTok-like Right Rail (4 core items + More inside sheet) */
+/* Clean Right Rail (Avatar, Like, Comment, Save, Share) */
 .rail{position:absolute;right:10px;bottom:86px;z-index:25;display:flex;flex-direction:column;align-items:center;gap:12px}
 .avatar-wrap{position:relative;width:48px;height:48px;margin-bottom:4px}
 .avatar-wrap img{width:48px;height:48px;border-radius:15px;object-fit:cover;border:1.5px solid var(--cyan);background:#121631}
 .follow-plus{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:7px;background:var(--grad);color:#fff;border:1px solid var(--bg);font-size:12px;font-weight:900;line-height:1;cursor:pointer}
 .follow-plus.followed{background:#22c55e;color:#052e16}
 .rail-item{display:flex;flex-direction:column;align-items:center;gap:2px}
-.rail-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--border);background:rgba(18,22,49,0.88);color:#fff;font-size:19px;cursor:pointer;line-height:1;transition:transform 0.12s}
+.rail-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--border);background:rgba(18,22,49,0.88);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.12s}
 .rail-btn:active{transform:scale(0.88)}
 .rail-btn.liked{border-color:var(--pink);color:var(--pink);background:rgba(236,72,153,0.2)}
 .rail-btn.saved{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,0.2)}
 .rail-count{font-size:10px;font-weight:700;color:#e2e8f0}
 
-/* Bottom Meta */
-.meta{position:absolute;left:12px;right:70px;bottom:16px;z-index:25;display:flex;flex-direction:column;gap:5px}
+/* Bottom Meta (Clear Title + Caption separation) */
+.meta{position:absolute;left:12px;right:70px;bottom:16px;z-index:25;display:flex;flex-direction:column;gap:4px}
 .author-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .author{font-size:13px;font-weight:800;color:var(--cyan)}
-.more-pill{background:rgba(18,22,49,0.88);border:1px solid var(--border);color:#e2e8f0;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;cursor:pointer}
-.caption{font-size:13px;line-height:1.35;color:#fff}
+.flt-pill{background:rgba(18,22,49,0.88);border:1px solid var(--border);color:#e2e8f0;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;cursor:pointer}
+.video-title{font-size:14px;font-weight:800;color:#fff;line-height:1.25}
+.caption{font-size:12px;line-height:1.35;color:#cbd5e1}
 .seek-bar{position:absolute;left:0;right:0;bottom:0;z-index:30}
 .seek-bar input{width:100%;height:3px;accent-color:var(--cyan);cursor:pointer;display:block}
 
@@ -87,12 +93,14 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tile p{padding:8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Profile Sub-Tabs */
-.profile-subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin:10px 0 10px}
+.profile-subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin:10px 0 8px}
 .ps-btn{background:none;border:none;color:var(--muted);font-size:11px;font-weight:800;padding:8px 4px;border-radius:9px;cursor:pointer}
 .ps-btn.active{background:var(--surface-2);color:#fff;border:1px solid rgba(56,189,248,0.35)}
+.manage-bar{display:none;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.manage-bar.open{display:flex}
 
 .card-box{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
-.profile-gear{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.profile-gear{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .profile-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-right:40px;cursor:pointer}
 .profile-top img{width:62px;height:62px;border-radius:18px;object-fit:cover;border:1.5px solid var(--purple)}
 .profile-bio{font-size:12px;color:var(--muted);line-height:1.45;white-space:pre-line;margin-bottom:12px}
@@ -134,6 +142,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .cover-chip{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(9,11,26,0.9);border:1px solid var(--border);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;cursor:pointer}
 .pick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .pick-card{background:var(--surface-2);border:1px dashed var(--cyan);border-radius:12px;padding:12px;text-align:center;font-size:12px;font-weight:700;color:#fff;cursor:pointer}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 
 /* Edit Profile */
 .edit-shell{display:none;position:fixed;inset:0;z-index:170;background:var(--bg);overflow-y:auto;padding:14px}
@@ -149,14 +158,13 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .edit-row:last-child{border-bottom:none;padding-bottom:0}
 .edit-label{font-size:11px;color:var(--muted);margin-bottom:5px}
 
-/* Bottom Dock (4 items: Feed, Vault, Inbox, Profile) */
+/* Bottom Dock */
 .dock-wrap{position:fixed;left:12px;right:12px;bottom:10px;z-index:90;display:flex;justify-content:center;pointer-events:none}
 .bottom-nav{pointer-events:auto;width:100%;max-width:460px;height:56px;background:rgba(18,22,49,0.96);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 6px}
 .b-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;cursor:pointer;padding:6px;border-radius:12px}
-.b-btn span.ic{font-size:17px;line-height:1}
 .b-btn.active{color:#fff;background:rgba(56,189,248,0.14)}
 
-/* Comment & More Sheets */
+/* Sheets */
 .sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:150;align-items:flex-end}
 .sheet-overlay.open{display:flex}
 .sheet{width:100%;max-width:560px;margin:0 auto;max-height:72dvh;background:var(--surface);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -192,6 +200,19 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 </head>
 <body>
 
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7-4.6-9.2-9.2C1.2 7.8 3.6 4.5 7 4.5c2 0 3.6 1 5 2.6 1.4-1.6 3-2.6 5-2.6 3.4 0 5.8 3.3 4.2 6.8-2.2 4.6-9.2 9.2-9.2 9.2z"/></symbol>
+  <symbol id="ic-comment" viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></symbol>
+  <symbol id="ic-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+  <symbol id="ic-share" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6"/><path d="M21 11H10a7 7 0 0 0-7 7v1"/></symbol>
+  <symbol id="ic-feed" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="ic-vault" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14"/></symbol>
+  <symbol id="ic-inbox" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="ic-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+</svg>
+
 <div class="top-bar" id="topBar">
   <div class="brand-chip">
     <img src="logo.png" alt="rotonmv" onerror="this.style.display='none'">
@@ -201,11 +222,11 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     <button class="tab-btn" data-tab="following" onclick="switchTab('following')">Following</button>
     <button class="tab-btn active" data-tab="foryou" onclick="switchTab('foryou')">For You</button>
   </div>
-  <button class="top-search-btn" onclick="toggleSearch(true)" aria-label="Search">🔍</button>
+  <button class="top-search-btn" onclick="toggleSearch(true)" aria-label="Search"><svg class="ic-svg"><use href="#ic-search"/></svg></button>
 </div>
 
 <div class="search-overlay" id="searchOverlay">
-  <input type="search" id="searchInput" placeholder="Search shorts or creators..." oninput="renderFeed()">
+  <input type="search" id="searchInput" placeholder="Search title, caption or creator..." oninput="renderFeed()">
   <button class="pill-btn" onclick="toggleSearch(false)">Close</button>
 </div>
 
@@ -215,7 +236,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 <section class="sub-view" id="viewStudio">
   <div class="card-box">
     <div style="font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:4px">Frame Vault</div>
-    <div style="font-size:12px;color:var(--muted)">Save highlight frames from any reel as quick-jump chapters.</div>
+    <div style="font-size:12px;color:var(--muted)">Saved chapter frames from reels. Tap any frame to jump straight to that moment.</div>
   </div>
   <div class="grid-2" id="vaultGrid"></div>
 </section>
@@ -225,7 +246,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
     <div>
       <div style="font-size:15px;font-weight:800;color:var(--cyan)">Inbox</div>
-      <div style="font-size:11px;color:var(--muted)">Direct messages, reactions & creator rooms</div>
+      <div style="font-size:11px;color:var(--muted)">Direct messages, emoji reactions & replies</div>
     </div>
     <button class="pill-btn primary" onclick="openNewChatPrompt()">+ Chat</button>
   </div>
@@ -247,7 +268,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
   <div id="loggedInCard" style="display:none">
     <div class="card-box">
-      <button type="button" class="profile-gear" title="Settings" onclick="openSettingsModal()">⚙️</button>
+      <button type="button" class="profile-gear" title="Settings" onclick="openSettingsModal()"><svg class="ic-svg"><use href="#ic-gear"/></svg></button>
       <div class="profile-top" onclick="openAccountSwitcherModal()" title="Switch accounts">
         <img id="meAvatar" src="logo.png" alt="Profile" onerror="this.src='logo.png'">
         <div>
@@ -269,6 +290,10 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       <button type="button" class="ps-btn" data-ptab="liked" onclick="switchProfileTab('liked')">Liked</button>
       <button type="button" class="ps-btn" data-ptab="saved" onclick="switchProfileTab('saved')">Saved</button>
       <button type="button" class="ps-btn" data-ptab="vault" onclick="switchProfileTab('vault')">Vault</button>
+    </div>
+    <div class="manage-bar" id="manageBar">
+      <span>Manage your videos</span>
+      <button type="button" class="pill-btn" id="manageToggleBtn" onclick="toggleManageMode()">Manage</button>
     </div>
     <div class="grid-2" id="meGrid"></div>
   </div>
@@ -298,11 +323,19 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </form>
 </section>
 
-<!-- More Options Sheet (TikTok-style clean menu) -->
-<div class="sheet-overlay" id="moreSheet" onclick="if(event.target===this)closeMoreSheet()">
+<!-- TikTok-style Share Sheet (Copy Link, Download, Vault, Inbox, Owner Delete) -->
+<div class="sheet-overlay" id="shareSheet" onclick="if(event.target===this)closeShareSheet()">
   <div class="sheet">
-    <div class="sheet-head"><span id="moreSheetTitle">Options</span><button class="pill-btn" onclick="closeMoreSheet()">✕</button></div>
-    <div style="display:flex;flex-direction:column;gap:8px" id="moreSheetActions"></div>
+    <div class="sheet-head"><span id="shareSheetTitle">Share</span><button class="pill-btn" onclick="closeShareSheet()">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:8px" id="shareSheetActions"></div>
+  </div>
+</div>
+
+<!-- Profile Video Manage Sheet -->
+<div class="sheet-overlay" id="videoManageSheet" onclick="if(event.target===this)closeVideoManageSheet()">
+  <div class="sheet">
+    <div class="sheet-head"><span id="videoManageTitle">Video</span><button class="pill-btn" onclick="closeVideoManageSheet()">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:8px" id="videoManageActions"></div>
   </div>
 </div>
 
@@ -329,14 +362,23 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
         <input type="range" id="frameScrub" min="0" max="10" step="0.2" value="0.5" style="width:100%;accent-color:var(--pink)" oninput="seekCoverFrame(this.value)">
       </div>
       <div class="pick-row">
-        <label class="pick-card" for="mFile">🎬 Gallery Video<input type="file" id="mFile" accept="video/*" style="display:none" onchange="onVideoFilePicked(event)"></label>
-        <button type="button" class="pick-card" style="border-style:solid;border-color:var(--border)" onclick="toggleUrlRow()">🔗 Paste URL</button>
+        <label class="pick-card" for="mFile">Gallery Video<input type="file" id="mFile" accept="video/*" style="display:none" onchange="onVideoFilePicked(event)"></label>
+        <button type="button" class="pick-card" style="border-style:solid;border-color:var(--border)" onclick="toggleUrlRow()">Paste URL</button>
       </div>
       <div id="pickedFileName" style="font-size:11px;color:var(--cyan);word-break:break-all"></div>
     </div>
 
     <div class="card-box" style="margin:0">
-      <div class="fg"><label>Describe your video</label><textarea id="mTitle" rows="3" placeholder="Describe your short, #tags..."></textarea></div>
+      <div class="fg"><label>Video Title</label><input type="text" id="mTitle" placeholder="Short title..."></div>
+      <div class="fg"><label>Caption & Tags</label><textarea id="mCaption" rows="2" placeholder="Describe your short, #tags..."></textarea></div>
+      <div class="fg"><label>Filter Preset</label>
+        <div class="filter-row" id="uploadFilterRow">
+          <button type="button" class="pill-btn primary" data-flt="normal" onclick="pickUploadFilter('normal')">Normal</button>
+          <button type="button" class="pill-btn" data-flt="vivid" onclick="pickUploadFilter('vivid')">Vivid</button>
+          <button type="button" class="pill-btn" data-flt="cinema" onclick="pickUploadFilter('cinema')">Cinema</button>
+          <button type="button" class="pill-btn" data-flt="noir" onclick="pickUploadFilter('noir')">Noir</button>
+        </div>
+      </div>
       <div class="fg" id="urlRow" style="display:none"><label>Direct .mp4 / Pixeldrain / Drive URL</label><input type="text" id="mLink" placeholder="https://..."></div>
       <div id="upStatus" style="font-size:12px;color:var(--cyan)"></div>
     </div>
@@ -432,10 +474,10 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 <!-- Bottom Dock -->
 <div class="dock-wrap">
   <nav class="bottom-nav">
-    <button class="b-btn active" data-nav="feed" onclick="switchBottom('feed')"><span class="ic">⚡</span>Feed</button>
-    <button class="b-btn" data-nav="studio" onclick="switchBottom('studio')"><span class="ic">🎞</span>Vault</button>
-    <button class="b-btn" data-nav="inbox" onclick="switchBottom('inbox')"><span class="ic">✉</span>Inbox</button>
-    <button class="b-btn" data-nav="profile" onclick="switchBottom('profile')"><span class="ic">◉</span>Profile</button>
+    <button class="b-btn active" data-nav="feed" onclick="switchBottom('feed')"><svg class="ic-svg"><use href="#ic-feed"/></svg>Feed</button>
+    <button class="b-btn" data-nav="studio" onclick="switchBottom('studio')"><svg class="ic-svg"><use href="#ic-vault"/></svg>Vault</button>
+    <button class="b-btn" data-nav="inbox" onclick="switchBottom('inbox')"><svg class="ic-svg"><use href="#ic-inbox"/></svg>Inbox</button>
+    <button class="b-btn" data-nav="profile" onclick="switchBottom('profile')"><svg class="ic-svg"><use href="#ic-profile"/></svg>Profile</button>
   </nav>
 </div>
 
@@ -496,10 +538,11 @@ const dBase = p1 + "drive." + "google.com";
 const ADMIN_PASS = "roton123";
 const MAX_ACTIVE_ACCOUNTS = 10;
 const EMOJIS = ["🔥","😂","❤️","😮","👏","🎶","⚡","🫡","💯","🫶","😎","✨"];
+const FILTERS = ["normal", "vivid", "cinema", "noir"];
 
 let isAdmin = false, allMedia = [], allUsers = [], bannedMap = {}, verifiedMap = {}, draftAvatar = "";
-let activeTab = 'foryou', activeProfileTab = 'videos', activeCommentId = null, activeChatPeer = null, replyTarget = null;
-let observer = null, pendingAuthAction = null, frameExtractorVideo = null, capturedFrameDataUrl = "", capturedFrameTime = 0;
+let activeTab = 'foryou', activeProfileTab = 'videos', manageMode = false, activeCommentId = null, activeChatPeer = null, replyTarget = null;
+let observer = null, pendingAuthAction = null, frameExtractorVideo = null, capturedFrameDataUrl = "", capturedFrameTime = 0, uploadFilter = "normal";
 let activeAccounts = JSON.parse(localStorage.getItem('rt_active_accounts') || '[]');
 let vaultAccounts = JSON.parse(localStorage.getItem('rt_vault_accounts') || '[]');
 
@@ -557,91 +600,95 @@ function videoFrameThumb(url) { return (url && url.includes("res.cloudinary.com"
 function requireAuthThen(fn) { if (!state.loggedIn || !state.user) { pendingAuthAction = fn; openAuthGate('signup'); return; } if (isBanned(state.user)) { alert("Your account is banned."); return; } fn(); }
 function updateBanBanner() { const el = document.getElementById('banBanner'), info = state.loggedIn ? bannedMap[normHandle(state.user)] : null; if (info) { el.style.display = 'block'; el.textContent = `Account Banned (${normHandle(state.user)}): ${info.reason || 'Policy violation'}.`; } else el.style.display = 'none'; }
 
-/* TikTok-style More Options Sheet */
-window.openMoreSheet = (id) => {
+/* TikTok-style Share Sheet */
+window.openShareSheet = (id) => {
     const m = allMedia.find(x => x.id === id);
     if (!m) return;
-    document.getElementById('moreSheetTitle').textContent = m.title || 'Options';
+    document.getElementById('shareSheetTitle').textContent = `Share · ${m.title || 'Short'}`;
     const actions = [
-        `<button class="sheet-action" onclick="closeMoreSheet();downloadReel('${m.id}')"><span>⬇ Download video</span><span>MP4</span></button>`,
-        `<button class="sheet-action" onclick="closeMoreSheet();saveReelChapter('${m.id}')"><span>🎞 Save frame to Vault</span><span>Chapter</span></button>`,
-        `<button class="sheet-action" onclick="closeMoreSheet();shareReel('${m.id}')"><span>🔗 Copy link</span><span>Share</span></button>`,
-        `<button class="sheet-action" onclick="closeMoreSheet();openChatRoom('${normHandle(m.creator || '@user000000')}')"><span>✉ Message creator</span><span>DM</span></button>`
+        `<button class="sheet-action" onclick="closeShareSheet();shareReel('${m.id}')"><span>Copy link</span><span>Link</span></button>`,
+        `<button class="sheet-action" onclick="closeShareSheet();downloadReel('${m.id}')"><span>Download video</span><span>MP4</span></button>`,
+        `<button class="sheet-action" onclick="closeShareSheet();saveReelChapter('${m.id}')"><span>Save frame to Vault</span><span>Frame</span></button>`,
+        `<button class="sheet-action" onclick="closeShareSheet();openChatRoom('${normHandle(m.creator || '@user000000')}')"><span>Send in Inbox</span><span>DM</span></button>`
     ];
     if (isSelfCreator(m) || isAdmin) {
-        actions.push(`<button class="sheet-action danger" onclick="closeMoreSheet();delMedia('${m.id}')"><span>🗑 Delete video</span><span>Owner only</span></button>`);
+        actions.push(`<button class="sheet-action danger" onclick="closeShareSheet();delMedia('${m.id}')"><span>Delete video</span><span>Owner</span></button>`);
     }
-    document.getElementById('moreSheetActions').innerHTML = actions.join('');
-    document.getElementById('moreSheet').classList.add('open');
+    document.getElementById('shareSheetActions').innerHTML = actions.join('');
+    document.getElementById('shareSheet').classList.add('open');
 };
-window.closeMoreSheet = () => { document.getElementById('moreSheet').classList.remove('open'); };
+window.closeShareSheet = () => { document.getElementById('shareSheet').classList.remove('open'); };
+
+/* Profile Video Manage Sheet */
+window.openVideoManageSheet = (id) => {
+    const m = allMedia.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('videoManageTitle').textContent = m.title || 'Video';
+    const actions = [
+        `<button class="sheet-action" onclick="closeVideoManageSheet();jumpToChapter('${m.id}',0)"><span>Watch in Feed</span><span>Open</span></button>`,
+        `<button class="sheet-action" onclick="closeVideoManageSheet();downloadReel('${m.id}')"><span>Download video</span><span>MP4</span></button>`
+    ];
+    if (isSelfCreator(m) || isAdmin) {
+        actions.push(`<button class="sheet-action danger" onclick="closeVideoManageSheet();delMedia('${m.id}')"><span>Delete video</span><span>Owner</span></button>`);
+    }
+    document.getElementById('videoManageActions').innerHTML = actions.join('');
+    document.getElementById('videoManageSheet').classList.add('open');
+};
+window.closeVideoManageSheet = () => { document.getElementById('videoManageSheet').classList.remove('open'); };
+window.toggleManageMode = () => { manageMode = !manageMode; document.getElementById('manageToggleBtn').textContent = manageMode ? 'Done' : 'Manage'; renderProfileGrid(); };
+
+/* Video Filter Cycle on Reel */
+window.cycleReelFilter = (id) => {
+    const reel = document.querySelector(`.reel[data-id="${id}"]`);
+    const v = reel?.querySelector('video');
+    const badge = reel?.querySelector('.flt-pill');
+    if (!v || !badge) return;
+    const cur = badge.dataset.flt || 'normal';
+    const next = FILTERS[(FILTERS.indexOf(cur) + 1) % FILTERS.length];
+    FILTERS.forEach(f => v.classList.remove(`flt-${f}`));
+    if (next !== 'normal') v.classList.add(`flt-${next}`);
+    badge.dataset.flt = next;
+    badge.textContent = `Filter: ${next}`;
+};
+window.pickUploadFilter = (flt) => {
+    uploadFilter = flt;
+    document.querySelectorAll('#uploadFilterRow .pill-btn').forEach(b => b.classList.toggle('primary', b.dataset.flt === flt));
+    const img = document.getElementById('coverPreviewImg');
+    img.classList.remove('flt-vivid','flt-cinema','flt-noir');
+    if (flt !== 'normal') img.classList.add(`flt-${flt}`);
+};
 
 /* Inbox / Chat */
-function renderEmojiBar() {
-    document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join('');
-}
+function renderEmojiBar() { document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join(''); }
 window.insertEmoji = (e) => { const inp = document.getElementById('chatInput'); inp.value += e; inp.focus(); };
-window.openNewChatPrompt = () => requireAuthThen(() => {
-    const raw = prompt("Enter creator username (e.g. @user123456):");
-    const h = normHandle(raw || '');
-    if (!h) return;
-    if (!state.chats[h]) state.chats[h] = [];
-    saveState();
-    openChatRoom(h);
-});
+window.openNewChatPrompt = () => requireAuthThen(() => { const h = normHandle(prompt("Enter creator username (e.g. @user123456):") || ''); if (!h) return; if (!state.chats[h]) state.chats[h] = []; saveState(); openChatRoom(h); });
 function renderInboxThreads() {
     const peers = Object.keys(state.chats);
     document.getElementById('chatThreadsList').innerHTML = peers.length ? peers.map(peer => {
-        const list = state.chats[peer] || [];
-        const last = list[list.length - 1];
-        const found = allUsers.find(u => normHandle(u.handle) === peer);
-        return `<div class="chat-thread" onclick="openChatRoom('${peer}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${found?.displayName || peer}</div><div style="font-size:11px;color:var(--muted)">${last ? last.text : 'Start chatting...'}</div></div></div><span style="font-size:11px;color:var(--cyan)">Open ›</span></div>`;
+        const list = state.chats[peer] || [], last = list[list.length - 1], found = allUsers.find(u => normHandle(u.handle) === peer);
+        return `<div class="chat-thread" onclick="openChatRoom('${peer}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${found?.displayName || peer}</div><div style="font-size:11px;color:var(--muted)">${last ? last.text : 'Start chatting...'}</div></div></div><span style="font-size:11px;color:var(--cyan)">Open</span></div>`;
     }).join('') : '<div style="color:var(--muted);font-size:12px">No chats yet.</div>';
 }
 window.openChatRoom = (peer) => requireAuthThen(() => {
-    activeChatPeer = normHandle(peer);
-    if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = [];
+    activeChatPeer = normHandle(peer); if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = [];
     (state.chats[activeChatPeer] || []).forEach(msg => { if (msg.from !== normHandle(state.user)) msg.seen = true; });
-    saveState();
-    const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer);
+    saveState(); const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer);
     document.getElementById('chatPeerName').textContent = found?.displayName || activeChatPeer;
     document.getElementById('chatPeerStatus').textContent = `${activeChatPeer} · Active`;
-    renderEmojiBar();
-    renderChatMessages();
-    document.getElementById('chatShell').classList.add('open');
+    renderEmojiBar(); renderChatMessages(); document.getElementById('chatShell').classList.add('open');
 });
 window.closeChatRoom = () => { activeChatPeer = null; cancelReply(); document.getElementById('chatShell').classList.remove('open'); renderInboxThreads(); };
 window.cancelReply = () => { replyTarget = null; document.getElementById('replyBar').style.display = 'none'; };
 function renderChatMessages() {
-    const me = normHandle(state.user);
-    const list = state.chats[activeChatPeer] || [];
-    const box = document.getElementById('chatMsgs');
-    box.innerHTML = list.map((m, idx) => {
-        const isMe = m.from === me;
-        const quote = m.replyTo ? `<div class="msg-reply-quote">${m.replyTo}</div>` : '';
-        return `<div class="msg ${isMe ? 'me' : 'them'}" onclick="setReplyTarget(${idx})">${quote}<div>${m.text}</div><div class="msg-meta"><span>${m.time || ''}</span><span>${isMe ? (m.seen ? 'Seen' : 'Sent') : ''}</span></div></div>`;
-    }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">Say hi with an emoji 👋</div>';
+    const me = normHandle(state.user), list = state.chats[activeChatPeer] || [], box = document.getElementById('chatMsgs');
+    box.innerHTML = list.map((m, idx) => { const isMe = m.from === me, quote = m.replyTo ? `<div class="msg-reply-quote">${m.replyTo}</div>` : ''; return `<div class="msg ${isMe ? 'me' : 'them'}" onclick="setReplyTarget(${idx})">${quote}<div>${m.text}</div><div class="msg-meta"><span>${m.time || ''}</span><span>${isMe ? (m.seen ? 'Seen' : 'Sent') : ''}</span></div></div>`; }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">Say hi with an emoji</div>';
     box.scrollTop = box.scrollHeight;
 }
-window.setReplyTarget = (idx) => {
-    const m = (state.chats[activeChatPeer] || [])[idx];
-    if (!m) return;
-    replyTarget = m.text;
-    document.getElementById('replyText').textContent = `Reply: ${m.text}`;
-    document.getElementById('replyBar').style.display = 'flex';
-};
+window.setReplyTarget = (idx) => { const m = (state.chats[activeChatPeer] || [])[idx]; if (!m) return; replyTarget = m.text; document.getElementById('replyText').textContent = `Reply: ${m.text}`; document.getElementById('replyBar').style.display = 'flex'; };
 window.sendChatMessage = async (e) => {
-    e.preventDefault();
-    if (!activeChatPeer) return;
-    const inp = document.getElementById('chatInput'), txt = inp.value.trim();
-    if (!txt) return;
-    const me = normHandle(state.user);
-    const msg = { id: `m_${Date.now()}`, from: me, text: txt, replyTo: replyTarget || '', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), seen: false };
-    state.chats[activeChatPeer] = [...(state.chats[activeChatPeer] || []), msg];
-    inp.value = '';
-    cancelReply();
-    saveState();
-    renderChatMessages();
+    e.preventDefault(); if (!activeChatPeer) return; const inp = document.getElementById('chatInput'), txt = inp.value.trim(); if (!txt) return;
+    const me = normHandle(state.user), msg = { id: `m_${Date.now()}`, from: me, text: txt, replyTo: replyTarget || '', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), seen: false };
+    state.chats[activeChatPeer] = [...(state.chats[activeChatPeer] || []), msg]; inp.value = ''; cancelReply(); saveState(); renderChatMessages();
     const roomId = [handleDocId(me), handleDocId(activeChatPeer)].sort().join('__');
     await addDoc(collection(db, "rotonmv_chats", roomId, "messages"), { ...msg, createdAt: Date.now() }).catch(() => {});
 };
@@ -793,9 +840,9 @@ async function load() {
 window.uploadMedia = async () => {
     if (!state.loggedIn || !state.user) return openAuthGate('signup');
     if (isBanned(state.user)) return alert("Your account is banned.");
-    const titleEl = document.getElementById('mTitle'), linkEl = document.getElementById('mLink'), fileEl = document.getElementById('mFile'), btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
-    const t = (titleEl?.value || '').trim(), rawLink = (linkEl?.value || '').trim(), f = fileEl?.files?.[0] || null;
-    if (!t) { st.textContent = "Describe your video first."; return; }
+    const titleEl = document.getElementById('mTitle'), capEl = document.getElementById('mCaption'), linkEl = document.getElementById('mLink'), fileEl = document.getElementById('mFile'), btn = document.getElementById('upBtn'), st = document.getElementById('upStatus');
+    const title = (titleEl?.value || '').trim(), caption = (capEl?.value || '').trim(), rawLink = (linkEl?.value || '').trim(), f = fileEl?.files?.[0] || null;
+    if (!title && !caption) { st.textContent = "Add a title or caption first."; return; }
     if (!rawLink && !f) { st.textContent = "Pick a video or paste a URL."; return; }
     btn.disabled = true; st.textContent = "Uploading...";
     try {
@@ -808,9 +855,9 @@ window.uploadMedia = async () => {
             finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = videoFrameThumb(d.secure_url);
         }
         const creator = normHandle(state.user);
-        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, creatorName: state.displayName || creator, creatorAvatar: state.avatar || "logo.png", type: "short", url: finalUrl, thumb: thumbUrl, coverSec: capturedFrameTime || 0, likes: 0, shares: 0, createdAt: Date.now() });
-        state.activity.unshift(`${state.displayName || creator} uploaded "${t}"`); saveState();
-        st.textContent = "Published"; titleEl.value = ''; linkEl.value = ''; fileEl.value = ''; capturedFrameDataUrl = ''; capturedFrameTime = 0;
+        await addDoc(collection(db, "rotonmv_media"), { title: title || caption, caption, filter: uploadFilter, creator, creatorName: state.displayName || creator, creatorAvatar: state.avatar || "logo.png", type: "short", url: finalUrl, thumb: thumbUrl, coverSec: capturedFrameTime || 0, likes: 0, shares: 0, createdAt: Date.now() });
+        state.activity.unshift(`${state.displayName || creator} uploaded "${title || caption}"`); saveState();
+        st.textContent = "Published"; titleEl.value = ''; capEl.value = ''; linkEl.value = ''; fileEl.value = ''; capturedFrameDataUrl = ''; capturedFrameTime = 0; pickUploadFilter('normal');
         document.getElementById('pickedFileName').textContent = ''; document.getElementById('coverPreviewImg').classList.remove('ready'); document.getElementById('coverPlaceholder').style.display = 'block'; document.getElementById('frameScrubWrap').style.display = 'none';
         toggleUploadBox(false); await load();
     } catch (e) { st.textContent = e?.message || "Upload failed"; } finally { btn.disabled = false; }
@@ -831,10 +878,10 @@ window.closeComments = () => { document.getElementById('commentSheet').classList
 function renderComments() { const list = state.comments[activeCommentId] || []; document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => `<div class="c-item"><div><div class="c-user copyable-name">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('') : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>'; }
 window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => { e.preventDefault(); if (!state.loggedIn || !state.user) return openAuthGate('signup'); if (isBanned(state.user)) return alert("Your account is banned."); const inp = document.getElementById('commentInput'), txt = inp.value.trim(); if (!txt || !activeCommentId) return; state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { user: state.displayName, text: txt }]; state.activity.unshift(`${state.displayName} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed(); };
-window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); };
+window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
 window.delMedia = async (id) => { const m = allMedia.find(x => x.id === id); if (!m || (!isSelfCreator(m) && !isAdmin)) return alert("Only the video owner can delete this video."); if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); load(); };
 
-function getFilteredMedia() { const q = (document.getElementById('searchInput').value || "").trim().toLowerCase(); let list = allMedia.filter(m => !isBanned(m.creator || '@user000000')); if (activeTab === 'following') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@user000000'))); if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.creatorName || m.creator || "").toLowerCase().includes(q)); return list; }
+function getFilteredMedia() { const q = (document.getElementById('searchInput').value || "").trim().toLowerCase(); let list = allMedia.filter(m => !isBanned(m.creator || '@user000000')); if (activeTab === 'following') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@user000000'))); if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.caption || "").toLowerCase().includes(q) || (m.creatorName || m.creator || "").toLowerCase().includes(q)); return list; }
 
 window.renderFeed = () => {
     const feed = document.getElementById('feed'), list = getFilteredMedia();
@@ -844,27 +891,29 @@ window.renderFeed = () => {
         const isSelf = isSelfCreator(m), liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
         const cover = m.thumb || videoFrameThumb(url) || "", creatorAvatar = getCreatorAvatar(m, isSelf);
+        const flt = FILTERS.includes(m.filter) ? m.filter : 'normal';
         const preloadMode = idx === 0 ? 'auto' : 'none';
-        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video src="${url}" ${cover ? `poster="${cover}"` : ''} loop playsinline webkit-playsinline preload="${preloadMode}"></video>`;
+        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video class="${flt !== 'normal' ? `flt-${flt}` : ''}" src="${url}" ${cover ? `poster="${cover}"` : ''} loop playsinline webkit-playsinline preload="${preloadMode}"></video>`;
         const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
-        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">⏳ Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${labelName}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name">${labelName}</span><button type="button" class="more-pill" onclick="openMoreSheet('${m.id}')">⋯ More</button></div><div class="caption">${m.title}</div></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
+        const capHtml = (m.caption && m.caption !== m.title) ? `<div class="caption">${m.caption}</div>` : '';
+        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${labelName}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')"><svg class="ic-svg"><use href="#ic-heart"/></svg></button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')"><svg class="ic-svg"><use href="#ic-comment"/></svg></button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')"><svg class="ic-svg"><use href="#ic-bookmark"/></svg></button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openShareSheet('${m.id}')"><svg class="ic-svg"><use href="#ic-share"/></svg></button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name">${labelName}</span><button type="button" class="flt-pill" data-flt="${flt}" onclick="cycleReelFilter('${m.id}')">Filter: ${flt}</button></div><div class="video-title">${m.title || ''}</div>${capHtml}</div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
     }).join('');
     if (observer) observer.disconnect();
     const reels = Array.from(feed.querySelectorAll('.reel'));
     observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             const reel = entry.target, v = reel.querySelector('video'); if (!v) return;
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.6 && !document.hidden) { v.preload = 'auto'; v.currentTime = 0; v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused')); }
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !document.hidden) { v.preload = 'auto'; v.currentTime = 0; v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused')); }
             else { v.pause(); v.currentTime = 0; v.preload = 'none'; reel.classList.remove('buffering'); }
         });
-    }, { root: feed, threshold: [0.6] });
+    }, { root: feed, threshold: [0.65] });
     reels.forEach(reel => {
         observer.observe(reel);
         const v = reel.querySelector('video'), seek = reel.querySelector('.seek-bar input'), id = reel.dataset.id;
         if (v) {
             let lastTap = 0, tapTimer = null, bufTimer = null;
             const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); };
-            v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 1200); });
+            v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 1400); });
             ['canplay','playing','pause'].forEach(ev => v.addEventListener(ev, clearBuf));
             v.onclick = () => { const now = Date.now(); if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; } else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); } };
             v.addEventListener('timeupdate', () => { if (v.duration) seek.value = (v.currentTime / v.duration) * 100; });
@@ -875,26 +924,29 @@ window.renderFeed = () => {
     if (first && !document.hidden) { first.currentTime = 0; first.play().then(() => first.closest('.reel').classList.remove('paused')).catch(() => first.closest('.reel').classList.add('paused')); }
 };
 
-function tileHtml(m, showOwnerDelete = false) {
+function tileHtml(m, showManage = false) {
     const cover = m.thumb || videoFrameThumb(m.url) || "";
     const media = cover ? `<img src="${cover}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<video src="${normalizeUrl(m.url)}#t=0.5" preload="metadata" muted playsinline></video>`;
-    const delBtn = (showOwnerDelete && isSelfCreator(m)) ? `<button type="button" class="pill-btn danger" style="position:absolute;top:6px;right:6px;padding:4px 8px;font-size:10px" onclick="event.stopPropagation();delMedia('${m.id}')">Delete</button>` : '';
-    return `<div class="tile" onclick="switchBottom('feed');setTimeout(()=>document.querySelector('[data-id=&quot;${m.id}&quot;]')?.scrollIntoView({behavior:'instant'}),60)">${delBtn}${media}<p>${m.title}</p></div>`;
+    const delBtn = (showManage && manageMode && isSelfCreator(m)) ? `<button type="button" class="pill-btn danger" style="position:absolute;top:6px;right:6px;padding:4px 8px;font-size:10px" onclick="event.stopPropagation();delMedia('${m.id}')">Delete</button>` : '';
+    const onClick = showManage ? `openVideoManageSheet('${m.id}')` : `jumpToChapter('${m.id}',0)`;
+    return `<div class="tile" onclick="${onClick}">${delBtn}${media}<p>${m.title}</p></div>`;
 }
 function renderVault() {
     const grid = document.getElementById('vaultGrid');
-    grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open ⋯ More on any reel.</div>';
+    grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open Share → Save frame to Vault.</div>';
 }
 function renderProfileGrid() {
+    const mBar = document.getElementById('manageBar');
+    mBar.classList.toggle('open', activeProfileTab === 'videos');
     if (activeProfileTab === 'vault') {
         document.getElementById('meGrid').innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No vault frames yet.</div>';
         return;
     }
-    let items = [], showDel = false;
-    if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showDel = true; }
+    let items = [], showManage = false;
+    if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showManage = true; }
     else if (activeProfileTab === 'liked') items = allMedia.filter(m => state.likes.includes(m.id));
     else items = allMedia.filter(m => state.saved.includes(m.id));
-    document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showDel)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`;
+    document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showManage)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`;
 }
 function renderProfile() {
     updateBanBanner(); const outCard = document.getElementById('loggedOutCard'), inCard = document.getElementById('loggedInCard');
