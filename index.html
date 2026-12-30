@@ -73,7 +73,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .seek-bar input{width:100%;height:3px;accent-color:var(--cyan);cursor:pointer;display:block}
 
 /* Secondary Views */
-.sub-view{display:none;height:calc(100dvh - 76px);overflow-y:auto;padding:14px 12px 24px;background:var(--bg)}
+.sub-view{display:none;height:calc(100dvh - 76px);overflow-y:auto;padding:14px 12px 92px;background:var(--bg)}
 .sub-view.open{display:block}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer}
@@ -219,18 +219,21 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       <div class="profile-bio" id="meBio">Anime shorts & creator account.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="pill-btn" onclick="openEditProfile()">Edit profile</button>
-        <button class="pill-btn primary" onclick="requireAuthThen(()=>toggleUploadBox(true))">+ Upload Short</button>
+        <button type="button" class="pill-btn primary" onclick="toggleUploadBox(true)">+ Upload Short</button>
         <button class="pill-btn" onclick="openAccountSwitcherModal()">Accounts</button>
       </div>
     </div>
 
     <div id="publicUploadBox" style="display:none" class="card-box">
-      <div style="font-size:13px;font-weight:800;color:var(--cyan);margin-bottom:8px">Creator Upload</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:800;color:var(--cyan)">Creator Upload</div>
+        <button type="button" class="pill-btn" onclick="toggleUploadBox(false)">✕</button>
+      </div>
       <div class="fg"><label>Title</label><input type="text" id="mTitle" placeholder="Short title"></div>
       <div class="fg"><label>Direct .mp4 / Pixeldrain / Drive URL</label><input type="text" id="mLink" placeholder="Video URL"></div>
       <div class="fg"><label>Thumbnail URL (Optional)</label><input type="text" id="mThumb" placeholder="Thumbnail URL"></div>
       <div class="fg"><label>Or Upload Video File</label><input type="file" id="mFile" accept="video/*"></div>
-      <button class="pill-btn primary" style="width:100%" id="upBtn" onclick="uploadMedia()">Publish</button>
+      <button type="button" class="pill-btn primary" style="width:100%" id="upBtn" onclick="uploadMedia()">Publish</button>
       <div id="upStatus" style="font-size:12px;color:var(--cyan);margin-top:6px"></div>
     </div>
 
@@ -515,7 +518,11 @@ function saveState() {
 }
 function fmtCount(n) { n = Number(n || 0); if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'; return String(n); }
 function normalizeUrl(raw) { if (!raw) return ""; const u = raw.trim(); const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i); return pd ? `https://pixeldrain.com/api/file/${pd[1]}` : u; }
-function requireAuthThen(fn) { if (!state.loggedIn || !state.user) { pendingAuthAction = fn; openAuthGate('signup'); return; } if (isBanned(state.user)) return alert("Your account is banned."); fn(); }
+function requireAuthThen(fn) {
+    if (!state.loggedIn || !state.user) { pendingAuthAction = fn; openAuthGate('signup'); return; }
+    if (isBanned(state.user)) { alert("Your account is banned."); return; }
+    fn();
+}
 
 function updateBanBanner() {
     const el = document.getElementById('banBanner');
@@ -680,7 +687,27 @@ window.switchBottom = (nav) => {
     if (nav === 'feed') { feed.style.display = 'block'; topBar.style.display = 'flex'; }
     else { feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'explore') { document.getElementById('viewExplore').classList.add('open'); renderExplore(); } if (nav === 'activity') { document.getElementById('viewActivity').classList.add('open'); renderActivity(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } }
 };
-window.toggleUploadBox = (forceOpen = false) => { const box = document.getElementById('publicUploadBox'); box.style.display = forceOpen ? 'block' : (box.style.display === 'none' ? 'block' : 'none'); };
+
+window.toggleUploadBox = (forceOpen = false) => {
+    const box = document.getElementById('publicUploadBox');
+    if (!box) return;
+    if (!state.loggedIn || !state.user) {
+        pendingAuthAction = () => {
+            box.style.display = 'block';
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+        openAuthGate('signup');
+        return;
+    }
+    if (isBanned(state.user)) { alert("Your account is banned."); return; }
+    const shouldOpen = forceOpen ? true : box.style.display === 'none';
+    box.style.display = shouldOpen ? 'block' : 'none';
+    if (shouldOpen) {
+        document.getElementById('upStatus').textContent = '';
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+};
+
 function isAdminPath() { const p = location.pathname.toLowerCase().replace(/\/+$/, ""); return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin"; }
 function openAuthModal() { document.getElementById('authErr').textContent = ""; document.getElementById('adminPassInput').value = ""; document.getElementById('authModal').classList.add('open'); }
 window.closeAuthModal = () => { document.getElementById('authModal').classList.remove('open'); if (!isAdmin && isAdminPath()) history.replaceState(null, "", "/"); };
@@ -713,40 +740,68 @@ async function load() {
     } catch (_) { document.getElementById('feed').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No videos available</div>'; }
 }
 
-/* Fixed uploadMedia: supports URL or Cloudinary file upload + clear error display */
 window.uploadMedia = async () => {
     if (!state.loggedIn || !state.user) return openAuthGate('signup');
     if (isBanned(state.user)) return alert("Your account is banned.");
-    const t = document.getElementById('mTitle').value.trim();
-    const link = document.getElementById('mLink').value.trim();
-    const thumb = document.getElementById('mThumb').value.trim();
-    const f = document.getElementById('mFile').files?.[0];
+
+    const titleEl = document.getElementById('mTitle');
+    const linkEl = document.getElementById('mLink');
+    const thumbEl = document.getElementById('mThumb');
+    const fileEl = document.getElementById('mFile');
     const btn = document.getElementById('upBtn');
     const st = document.getElementById('upStatus');
-    if (!t || (!link && !f)) { st.textContent = "Title and video link or file required."; return; }
-    btn.disabled = true; st.textContent = "Uploading...";
+
+    const t = (titleEl?.value || '').trim();
+    const rawLink = (linkEl?.value || '').trim();
+    const thumb = (thumbEl?.value || '').trim();
+    const f = fileEl?.files?.[0] || null;
+
+    if (!t) { st.textContent = "Title is required."; return; }
+    if (!rawLink && !f) { st.textContent = "Video URL or file is required."; return; }
+
+    if (btn) btn.disabled = true;
+    if (st) st.textContent = "Uploading...";
+
     try {
-        let finalUrl = normalizeUrl(link), thumbUrl = thumb;
+        let finalUrl = normalizeUrl(rawLink);
+        let thumbUrl = thumb;
+
         if (!finalUrl && f) {
             const fd = new FormData();
             fd.append("file", f);
             fd.append("upload_preset", "rotonmv_upload");
             const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
             const d = await r.json().catch(() => ({}));
-            if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Cloudinary upload failed");
+            if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || `Cloudinary failed (${r.status})`);
             finalUrl = d.secure_url;
             if (!thumbUrl) thumbUrl = d.secure_url.replace(/\.[^/.]+$/, ".jpg");
         }
+
         const creator = normHandle(state.user);
-        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, creatorName: state.displayName, type: "short", url: finalUrl, thumb: thumbUrl, likes: 0, shares: 0, createdAt: Date.now() });
-        state.activity.unshift(`${state.displayName} uploaded "${t}"`); saveState();
-        st.textContent = "Published";
-        document.getElementById('mTitle').value = ''; document.getElementById('mLink').value = ''; document.getElementById('mThumb').value = ''; document.getElementById('mFile').value = '';
+        await addDoc(collection(db, "rotonmv_media"), {
+            title: t,
+            creator,
+            creatorName: state.displayName || creator,
+            type: "short",
+            url: finalUrl,
+            thumb: thumbUrl,
+            likes: 0,
+            shares: 0,
+            createdAt: Date.now()
+        });
+
+        state.activity.unshift(`${state.displayName || creator} uploaded "${t}"`);
+        saveState();
+        if (st) st.textContent = "Published";
+        if (titleEl) titleEl.value = '';
+        if (linkEl) linkEl.value = '';
+        if (thumbEl) thumbEl.value = '';
+        if (fileEl) fileEl.value = '';
         await load();
     } catch (e) {
-        st.textContent = e?.message || "Upload error";
+        if (st) st.textContent = e?.message || "Upload failed";
     } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
     }
 };
 
