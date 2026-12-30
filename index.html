@@ -282,12 +282,15 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 <!-- Inbox -->
 <section class="sub-view" id="viewInbox">
   <div class="card-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
       <div>
         <div style="font-size:15px;font-weight:800;color:var(--cyan)">Inbox</div>
-        <div style="font-size:11px;color:var(--muted)">Mutual follow required to chat</div>
+        <div style="font-size:11px;color:var(--muted)">Real accounts only · Mutual follow required</div>
       </div>
-      <button class="pill-btn primary" onclick="openNewChatPrompt()">+ Chat</button>
+      <div style="display:flex;gap:6px">
+        <button class="pill-btn" onclick="cleanFakeChats()">Clean Fake</button>
+        <button class="pill-btn primary" onclick="openNewChatPrompt()">+ Chat</button>
+      </div>
     </div>
     <div class="inbox-tabs">
       <button class="pill-btn primary" id="itabFriends" onclick="switchInboxTab('friends')">Mutual Chats</button>
@@ -426,7 +429,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     <div class="edit-head">
       <button class="pill-btn" onclick="closeEditProfile()">←</button>
       <strong style="font-size:16px">Edit profile</strong>
-      <button class="pill-btn primary" onclick="saveProfileEdits()">Save</button>
+      <button class="pill-btn primary" id="saveProfileBtn" onclick="saveProfileEdits()">Save</button>
     </div>
     <div class="edit-avatar-box">
       <div class="edit-avatar-wrap"><img id="editAvatarImg" src="logo.png" alt="Avatar" onerror="this.src='logo.png'"><label class="cam-badge" for="avatarFileInput">📷</label><input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarPick(event)"></div>
@@ -434,12 +437,12 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     </div>
     <div class="edit-card">
       <div class="edit-row">
-        <div class="edit-label">Name (copyable · 7-day cooldown)</div>
+        <div class="edit-label">Name (copyable)</div>
         <input type="text" id="editNameInput" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px">
         <div id="nameCooldownNote" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
       </div>
       <div class="edit-row">
-        <div class="edit-label">Username (tap to copy · 30-day cooldown)</div>
+        <div class="edit-label">Username (tap to copy · instant save)</div>
         <input type="text" id="editHandleInput" placeholder="@rotonmv" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--cyan);font-size:14px;font-weight:700">
         <div id="handleCooldownNote" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
       </div>
@@ -504,8 +507,6 @@ const db = getFirestore(app);
 const dBase = p1 + "drive." + "google.com";
 const ADMIN_PASS = "roton123";
 const MAX_ACTIVE_ACCOUNTS = 10;
-const NAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
-const HANDLE_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 const EMOJIS = ["🔥","😂","❤️","😮","👏","🎶","⚡","🫡","💯","🫶","😎","✨"];
 const FILTERS = ["normal", "vivid", "cinema", "noir"];
 
@@ -515,7 +516,7 @@ let observer = null, pendingAuthAction = null, frameExtractorVideo = null, captu
 let activeAccounts = JSON.parse(localStorage.getItem('rt_active_accounts') || '[]');
 let vaultAccounts = JSON.parse(localStorage.getItem('rt_vault_accounts') || '[]');
 const viewedSet = new Set();
-const dropLoopMap = {}; // { [mediaId]: { time: number, enabled: boolean } }
+const dropLoopMap = {};
 
 const state = {
     loggedIn: localStorage.getItem('rt_logged_in') === '1',
@@ -524,8 +525,6 @@ const state = {
     bio: localStorage.getItem('rt_bio') || 'Anime shorts & creator account.',
     avatar: localStorage.getItem('rt_avatar') || 'logo.png',
     logoSize: Number(localStorage.getItem('rt_logo_size') || '28'),
-    lastNameChange: Number(localStorage.getItem('rt_last_name_change') || '0'),
-    lastHandleChange: Number(localStorage.getItem('rt_last_handle_change') || '0'),
     likes: JSON.parse(localStorage.getItem('rt_likes') || '[]'),
     saved: JSON.parse(localStorage.getItem('rt_saved') || '[]'),
     follows: JSON.parse(localStorage.getItem('rt_follows') || '[]'),
@@ -566,6 +565,15 @@ function verifiedBadgeHtml(handle, title = "Verified") { return isVerified(handl
 function generateAutoHandle() { return `@user${Math.floor(100000 + Math.random() * 900000)}`; }
 function generateRecoveryCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
 function isMutualFollow(peer) { const p = normHandle(peer); return state.follows.includes(p) && state.followers.includes(p); }
+function isRealAccount(peer) {
+    const p = normHandle(peer);
+    if (!p || isBanned(p)) return false;
+    if (isVerified(p)) return true;
+    if (allUsers.some(u => normHandle(u.handle) === p)) return true;
+    if (activeAccounts.some(a => normHandle(a.handle) === p)) return true;
+    if (allMedia.some(m => normHandle(m.creator || '') === p)) return true;
+    return false;
+}
 function isSelfCreator(m) {
     if (!state.loggedIn) return false;
     const mh = normHandle(state.user), ch = normHandle(m.creator || '');
@@ -582,12 +590,11 @@ function persistAccounts() { localStorage.setItem('rt_active_accounts', JSON.str
 function saveState() {
     localStorage.setItem('rt_logged_in', state.loggedIn ? '1' : '0'); localStorage.setItem('rt_display_name', state.displayName); localStorage.setItem('rt_user', state.user);
     localStorage.setItem('rt_bio', state.bio); localStorage.setItem('rt_avatar', state.avatar); localStorage.setItem('rt_logo_size', String(state.logoSize || 28));
-    localStorage.setItem('rt_last_name_change', String(state.lastNameChange || 0)); localStorage.setItem('rt_last_handle_change', String(state.lastHandleChange || 0));
     localStorage.setItem('rt_likes', JSON.stringify(state.likes)); localStorage.setItem('rt_saved', JSON.stringify(state.saved));
     localStorage.setItem('rt_follows', JSON.stringify(state.follows)); localStorage.setItem('rt_followers', JSON.stringify(state.followers));
     localStorage.setItem('rt_comments', JSON.stringify(state.comments)); localStorage.setItem('rt_comment_likes', JSON.stringify(state.commentLikes));
     localStorage.setItem('rt_frame_vault', JSON.stringify(state.frameVault)); localStorage.setItem('rt_chats', JSON.stringify(state.chats)); localStorage.setItem('rt_activity', JSON.stringify(state.activity));
-    if (state.loggedIn && state.user) { const i = activeAccounts.findIndex(a => normHandle(a.handle) === normHandle(state.user)); if (i >= 0) { activeAccounts[i] = { ...activeAccounts[i], displayName: state.displayName, bio: state.bio, avatar: state.avatar }; persistAccounts(); } }
+    if (state.loggedIn && state.user) { const i = activeAccounts.findIndex(a => normHandle(a.handle) === normHandle(state.user)); if (i >= 0) { activeAccounts[i] = { ...activeAccounts[i], handle: state.user, displayName: state.displayName, bio: state.bio, avatar: state.avatar }; persistAccounts(); } }
 }
 function fmtCount(n) { n = Number(n || 0); if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'; return String(n); }
 function normalizeUrl(raw) { if (!raw) return ""; const u = raw.trim(); const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i); return pd ? `https://pixeldrain.com/api/file/${pd[1]}` : u; }
@@ -599,15 +606,8 @@ async function isHandleTaken(handle, ignoreHandle = '') {
     const nh = normHandle(handle), ig = normHandle(ignoreHandle);
     if (!nh || nh === ig) return false;
     const inActive = activeAccounts.some(a => normHandle(a.handle) === nh);
-    const inVault = vaultAccounts.some(v => normHandle(v.handle) === nh);
     const inUsers = allUsers.some(u => normHandle(u.handle) === nh);
-    const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(nh))).catch(() => null);
-    return inActive || inVault || inUsers || Boolean(snap?.exists());
-}
-function suggestAvailableHandle(baseHandle) {
-    const base = normHandle(baseHandle) || '@rotonmv';
-    for (let i = 1; i <= 20; i++) { const cand = `${base}_${i}`; if (!allUsers.some(u => normHandle(u.handle) === cand) && !activeAccounts.some(a => normHandle(a.handle) === cand)) return cand; }
-    return `${base}_${Math.floor(10 + Math.random() * 89)}`;
+    return inActive || inUsers;
 }
 
 async function deleteCreatorVideos(handle) {
@@ -618,26 +618,38 @@ async function deleteCreatorVideos(handle) {
     await Promise.all(localMatches.map(m => deleteDoc(doc(db, "rotonmv_media", m.id)).catch(() => {})));
 }
 
-/* Inbox */
+/* Inbox (Real Accounts Only) */
 window.switchInboxTab = (tab) => { inboxTab = tab; document.getElementById('itabFriends').classList.toggle('primary', tab === 'friends'); document.getElementById('itabRequests').classList.toggle('primary', tab === 'requests'); renderInboxThreads(); };
-window.followBackUser = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!state.follows.includes(p)) state.follows.push(p); saveState(); renderInboxThreads(); });
+window.followBackUser = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!isRealAccount(p)) return alert("Only real accounts can be followed."); if (!state.follows.includes(p)) state.follows.push(p); saveState(); renderInboxThreads(); });
+window.cleanFakeChats = () => {
+    const next = {};
+    Object.keys(state.chats || {}).forEach(p => { const np = normHandle(p); if (isRealAccount(np)) next[np] = state.chats[p]; });
+    state.chats = next;
+    state.follows = state.follows.filter(isRealAccount);
+    state.followers = state.followers.filter(isRealAccount);
+    saveState();
+    renderInboxThreads();
+    showToast("Fake accounts removed");
+};
 function renderInboxThreads() {
     const listBox = document.getElementById('chatThreadsList');
     if (inboxTab === 'requests') {
-        const pending = state.followers.filter(f => !state.follows.includes(normHandle(f)));
-        listBox.innerHTML = pending.length ? pending.map(peer => { const p = normHandle(peer), found = allUsers.find(u => normHandle(u.handle) === p); return `<div class="chat-thread locked"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${escapeHtml(found?.displayName || p)}${verifiedBadgeHtml(p)}</div><div style="font-size:11px;color:var(--muted)">Follows you · Follow back to unlock DM</div></div></div><button class="pill-btn primary" onclick="event.stopPropagation();followBackUser('${p}')">Follow back</button></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No pending follow-back requests.</div>';
+        const pending = state.followers.map(normHandle).filter(f => isRealAccount(f) && !state.follows.includes(f));
+        listBox.innerHTML = pending.length ? pending.map(peer => { const found = allUsers.find(u => normHandle(u.handle) === peer); return `<div class="chat-thread locked"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${escapeHtml(found?.displayName || peer)}${verifiedBadgeHtml(peer)}</div><div style="font-size:11px;color:var(--muted)">Follows you · Follow back to unlock DM</div></div></div><button class="pill-btn primary" onclick="event.stopPropagation();followBackUser('${peer}')">Follow back</button></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No pending follow-back requests.</div>';
         return;
     }
-    const peers = Array.from(new Set([...Object.keys(state.chats), ...state.follows.filter(f => state.followers.includes(f))]));
-    listBox.innerHTML = peers.length ? peers.map(peer => { const p = normHandle(peer), mutual = isMutualFollow(p), list = state.chats[p] || [], last = list[list.length - 1], found = allUsers.find(u => normHandle(u.handle) === p); return `<div class="chat-thread ${mutual ? '' : 'locked'}" onclick="openChatRoom('${p}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${escapeHtml(found?.displayName || p)}${verifiedBadgeHtml(p)}</div><div style="font-size:11px;color:${mutual ? 'var(--muted)' : '#fca5a5'}">${mutual ? (last ? escapeHtml(last.text) : 'Mutual follow · Say hi') : 'Locked · Follow each other to chat'}</div></div></div><span style="font-size:11px;color:${mutual ? 'var(--cyan)' : '#fca5a5'}">${mutual ? 'Chat' : 'Locked'}</span></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No mutual chats yet.</div>';
+    const peers = Array.from(new Set([...Object.keys(state.chats), ...state.follows.filter(f => state.followers.includes(f))]))
+        .map(normHandle)
+        .filter(p => p && p !== normHandle(state.user) && isRealAccount(p));
+    listBox.innerHTML = peers.length ? peers.map(peer => { const mutual = isMutualFollow(peer), list = state.chats[peer] || [], last = list[list.length - 1], found = allUsers.find(u => normHandle(u.handle) === peer); return `<div class="chat-thread ${mutual ? '' : 'locked'}" onclick="openChatRoom('${peer}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${escapeHtml(found?.displayName || peer)}${verifiedBadgeHtml(peer)}</div><div style="font-size:11px;color:${mutual ? 'var(--muted)' : '#fca5a5'}">${mutual ? (last ? escapeHtml(last.text) : 'Mutual follow · Say hi') : 'Locked · Follow each other to chat'}</div></div></div><span style="font-size:11px;color:${mutual ? 'var(--cyan)' : '#fca5a5'}">${mutual ? 'Chat' : 'Locked'}</span></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No real mutual chats yet.</div>';
 }
-window.openChatRoom = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!isMutualFollow(p)) { if (state.followers.includes(p) && confirm(`${p} follows you. Follow back now to unlock chat?`)) followBackUser(p); else { alert("Mutual follow required: both users must follow each other to chat."); return; } } activeChatPeer = p; if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = []; (state.chats[activeChatPeer] || []).forEach(msg => { if (msg.from !== normHandle(state.user)) msg.seen = true; }); saveState(); const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer); document.getElementById('chatPeerName').innerHTML = `${escapeHtml(found?.displayName || activeChatPeer)}${verifiedBadgeHtml(activeChatPeer)}`; document.getElementById('chatPeerStatus').textContent = `${activeChatPeer} · Mutual`; document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join(''); renderChatMessages(); document.getElementById('chatShell').classList.add('open'); });
+window.openChatRoom = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!isRealAccount(p)) return alert("Only real accounts can be messaged."); if (!isMutualFollow(p)) { if (state.followers.includes(p) && confirm(`${p} follows you. Follow back now to unlock chat?`)) followBackUser(p); else { alert("Mutual follow required: both users must follow each other to chat."); return; } } activeChatPeer = p; if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = []; (state.chats[activeChatPeer] || []).forEach(msg => { if (msg.from !== normHandle(state.user)) msg.seen = true; }); saveState(); const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer); document.getElementById('chatPeerName').innerHTML = `${escapeHtml(found?.displayName || activeChatPeer)}${verifiedBadgeHtml(activeChatPeer)}`; document.getElementById('chatPeerStatus').textContent = `${activeChatPeer} · Mutual`; document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join(''); renderChatMessages(); document.getElementById('chatShell').classList.add('open'); });
 window.closeChatRoom = () => { activeChatPeer = null; cancelReply(); document.getElementById('chatShell').classList.remove('open'); renderInboxThreads(); };
 window.cancelReply = () => { replyTarget = null; document.getElementById('replyBar').style.display = 'none'; };
 function renderChatMessages() { const me = normHandle(state.user), list = state.chats[activeChatPeer] || [], box = document.getElementById('chatMsgs'); box.innerHTML = list.map((m, idx) => { const isMe = m.from === me, quote = m.replyTo ? `<div class="msg-reply-quote">${escapeHtml(m.replyTo)}</div>` : ''; return `<div class="msg ${isMe ? 'me' : 'them'}" onclick="setReplyTarget(${idx})">${quote}<div>${linkMentions(m.text)}</div><div class="msg-meta"><span>${escapeHtml(m.time || '')}</span><span>${isMe ? (m.seen ? 'Seen' : 'Sent') : ''}</span></div></div>`; }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">Say hi with an emoji</div>'; box.scrollTop = box.scrollHeight; }
 window.setReplyTarget = (idx) => { const m = (state.chats[activeChatPeer] || [])[idx]; if (!m) return; replyTarget = m.text; document.getElementById('replyText').textContent = `Reply: ${m.text}`; document.getElementById('replyBar').style.display = 'flex'; };
 window.insertEmoji = (e) => { const inp = document.getElementById('chatInput'); inp.value += e; inp.focus(); };
-window.openNewChatPrompt = () => requireAuthThen(() => { const p = normHandle(prompt("Enter username (e.g. @rotonmv):") || ''); if (!p) return; if (!isMutualFollow(p)) return alert("Both users must follow each other to start a chat."); openChatRoom(p); });
+window.openNewChatPrompt = () => requireAuthThen(() => { const p = normHandle(prompt("Enter real account username (e.g. @rotonmv):") || ''); if (!p) return; if (!isRealAccount(p)) return alert("Account not found in real accounts."); if (!isMutualFollow(p)) return alert("Both users must follow each other to start a chat."); openChatRoom(p); });
 window.sendChatMessage = async (e) => { e.preventDefault(); if (!activeChatPeer || !isMutualFollow(activeChatPeer)) return; const inp = document.getElementById('chatInput'), txt = inp.value.trim(); if (!txt) return; const me = normHandle(state.user), msg = { id: `m_${Date.now()}`, from: me, text: txt, replyTo: replyTarget || '', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), seen: false }; state.chats[activeChatPeer] = [...(state.chats[activeChatPeer] || []), msg]; inp.value = ''; cancelReply(); saveState(); renderChatMessages(); const roomId = [handleDocId(me), handleDocId(activeChatPeer)].sort().join('__'); await addDoc(collection(db, "rotonmv_chats", roomId, "messages"), { ...msg, createdAt: Date.now() }).catch(() => {}); };
 window.clearCurrentChat = () => { if (!activeChatPeer || !confirm("Clear this chat?")) return; state.chats[activeChatPeer] = []; saveState(); renderChatMessages(); };
 
@@ -652,9 +664,7 @@ window.pickUploadFilter = (flt) => { uploadFilter = flt; document.querySelectorA
 
 /* Drop-Point Replay Toggle */
 window.toggleDropLoop = (id) => {
-    const reel = document.querySelector(`.reel[data-id="${id}"]`);
-    const v = reel?.querySelector('video');
-    const btn = reel?.querySelector('.drop-pill');
+    const reel = document.querySelector(`.reel[data-id="${id}"]`), v = reel?.querySelector('video'), btn = reel?.querySelector('.drop-pill');
     if (!v || !btn) return;
     const cur = dropLoopMap[id] || { time: Math.max(0, v.currentTime || 0), enabled: false };
     const nextEnabled = !cur.enabled;
@@ -697,46 +707,61 @@ window.uploadMedia = async () => {
     })();
 };
 
-/* Profile Edit */
+/* Profile Edit (Instant Save Fix) */
 window.openEditProfile = () => {
     draftAvatar = state.avatar || 'logo.png';
     document.getElementById('editAvatarImg').src = draftAvatar;
-    document.getElementById('editNameInput').value = state.displayName;
-    document.getElementById('editHandleInput').value = state.user;
-    document.getElementById('editBioInput').value = state.bio;
-    const now = Date.now();
-    const nameLeft = Math.max(0, NAME_COOLDOWN_MS - (now - (state.lastNameChange || 0)));
-    const handleLeft = Math.max(0, HANDLE_COOLDOWN_MS - (now - (state.lastHandleChange || 0)));
-    document.getElementById('nameCooldownNote').textContent = nameLeft ? `Next name change in ${Math.ceil(nameLeft / 86400000)} day(s)` : 'Available now (7-day limit after change)';
-    document.getElementById('handleCooldownNote').textContent = handleLeft ? `Next username change in ${Math.ceil(handleLeft / 86400000)} day(s)` : 'Available now (30-day limit after change)';
+    document.getElementById('editNameInput').value = state.displayName || '';
+    document.getElementById('editHandleInput').value = state.user || '';
+    document.getElementById('editBioInput').value = state.bio || '';
+    document.getElementById('nameCooldownNote').textContent = 'Ready to update';
+    document.getElementById('handleCooldownNote').textContent = 'Letters, numbers, . and _ supported';
     document.getElementById('editProfileShell').classList.add('open');
 };
 window.closeEditProfile = () => { document.getElementById('editProfileShell').classList.remove('open'); };
 window.handleAvatarPick = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = 220; c.height = 220; c.getContext('2d').drawImage(img, 0, 0, 220, 220); draftAvatar = c.toDataURL('image/jpeg', 0.8); document.getElementById('editAvatarImg').src = draftAvatar; }; img.src = r.result; }; r.readAsDataURL(f); };
 window.saveProfileEdits = async () => {
-    const now = Date.now();
+    const btn = document.getElementById('saveProfileBtn');
     const nextName = document.getElementById('editNameInput').value.trim() || 'Player';
-    const nextHandle = normHandle(document.getElementById('editHandleInput').value) || state.user;
+    const rawHandle = document.getElementById('editHandleInput').value.trim();
+    const nextHandle = normHandle(rawHandle) || state.user || generateAutoHandle();
     const nextBio = document.getElementById('editBioInput').value.trim();
 
-    if (nextName !== state.displayName) {
-        const left = NAME_COOLDOWN_MS - (now - (state.lastNameChange || 0));
-        if (state.lastNameChange && left > 0) return alert(`You can change your name again in ${Math.ceil(left / 86400000)} day(s).`);
-        state.lastNameChange = now;
+    if (isBanned(nextHandle)) return alert(`${nextHandle} is banned.`);
+    if (nextHandle !== normHandle(state.user) && (await isHandleTaken(nextHandle, state.user))) {
+        if (!confirm(`${nextHandle} is already in use. Keep it anyway?`)) return;
     }
-    if (nextHandle !== normHandle(state.user)) {
-        const left = HANDLE_COOLDOWN_MS - (now - (state.lastHandleChange || 0));
-        if (state.lastHandleChange && left > 0) return alert(`You can change your username again in ${Math.ceil(left / 86400000)} day(s).`);
-        if (await isHandleTaken(nextHandle, state.user)) return alert(`${nextHandle} is already taken. Try ${suggestAvailableHandle(nextHandle)}`);
-        const oldHandle = state.user;
-        activeAccounts = activeAccounts.map(a => normHandle(a.handle) === normHandle(oldHandle) ? { ...a, handle: nextHandle } : a);
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+        const oldHandle = normHandle(state.user);
+        if (oldHandle && oldHandle !== nextHandle) {
+            activeAccounts = activeAccounts.map(a => normHandle(a.handle) === oldHandle ? { ...a, handle: nextHandle } : a);
+        }
+        state.loggedIn = true;
+        state.displayName = nextName;
         state.user = nextHandle;
-        state.lastHandleChange = now;
+        state.bio = nextBio;
+        state.avatar = draftAvatar || 'logo.png';
+        if (!activeAccounts.some(a => normHandle(a.handle) === nextHandle)) {
+            activeAccounts.push({ handle: nextHandle, displayName: nextName, bio: nextBio, avatar: state.avatar, password: '', recoveryCode: generateRecoveryCode() });
+        }
+        persistAccounts();
+        saveState();
+        renderProfile();
+        renderFeed();
+        closeEditProfile();
+        showToast(`Saved ${nextHandle}`);
+        setDoc(doc(db, "rotonmv_users", handleDocId(nextHandle)), {
+            handle: nextHandle,
+            displayName: nextName,
+            avatar: state.avatar,
+            verified: isVerified(nextHandle),
+            lastActive: Date.now()
+        }, { merge: true }).catch(() => {});
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
     }
-    state.displayName = nextName; state.bio = nextBio; state.avatar = draftAvatar || 'logo.png';
-    saveState();
-    await setDoc(doc(db, "rotonmv_users", handleDocId(state.user)), { handle: state.user, displayName: state.displayName, avatar: state.avatar, verified: isVerified(state.user), lastActive: Date.now() }, { merge: true }).catch(() => {});
-    closeEditProfile(); renderProfile(); renderFeed();
 };
 
 /* Settings & Auth */
@@ -878,42 +903,18 @@ window.renderFeed = () => {
         v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 900); });
         ['canplay','playing','pause','seeked'].forEach(ev => v.addEventListener(ev, clearBuf));
         v.addEventListener('loadedmetadata', () => { durT.textContent = fmtTime(v.duration || 0); });
-        v.addEventListener('ended', () => {
-            const dl = dropLoopMap[id];
-            v.currentTime = (dl?.enabled && dl.time < (v.duration || 0)) ? dl.time : 0;
-            v.play().catch(() => {});
-        });
+        v.addEventListener('ended', () => { const dl = dropLoopMap[id]; v.currentTime = (dl?.enabled && dl.time < (v.duration || 0)) ? dl.time : 0; v.play().catch(() => {}); });
         v.onclick = () => {
             const now = Date.now();
             if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; }
             else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); }
         };
-        v.addEventListener('timeupdate', () => {
-            if (isScrubbing || !v.duration) return;
-            seek.value = String(Math.round((v.currentTime / v.duration) * 1000));
-            curT.textContent = fmtTime(v.currentTime);
-        });
-        const finishScrub = () => {
-            if (!isScrubbing || !v.duration) return;
-            isScrubbing = false;
-            const dropSec = (Number(seek.value) / 1000) * v.duration;
-            v.currentTime = dropSec;
-            if (dropLoopMap[id]?.enabled) {
-                dropLoopMap[id].time = dropSec;
-                const btn = reel.querySelector('.drop-pill');
-                if (btn) btn.textContent = `Loop ${fmtTime(dropSec)}`;
-            }
-            v.play().catch(() => {});
-        };
+        v.addEventListener('timeupdate', () => { if (isScrubbing || !v.duration) return; seek.value = String(Math.round((v.currentTime / v.duration) * 1000)); curT.textContent = fmtTime(v.currentTime); });
+        const finishScrub = () => { if (!isScrubbing || !v.duration) return; isScrubbing = false; const dropSec = (Number(seek.value) / 1000) * v.duration; v.currentTime = dropSec; if (dropLoopMap[id]?.enabled) { dropLoopMap[id].time = dropSec; const btn = reel.querySelector('.drop-pill'); if (btn) btn.textContent = `Loop ${fmtTime(dropSec)}`; } v.play().catch(() => {}); };
         seek.addEventListener('pointerdown', () => { isScrubbing = true; });
         seek.addEventListener('pointerup', finishScrub);
         seek.addEventListener('change', finishScrub);
-        seek.oninput = () => {
-            if (!v.duration) return;
-            const target = (Number(seek.value) / 1000) * v.duration;
-            v.currentTime = target;
-            curT.textContent = fmtTime(target);
-        };
+        seek.oninput = () => { if (!v.duration) return; const target = (Number(seek.value) / 1000) * v.duration; v.currentTime = target; curT.textContent = fmtTime(target); };
     });
     const first = feed.querySelector('.reel video');
     if (first && !document.hidden) {
