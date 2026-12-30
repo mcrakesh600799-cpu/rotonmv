@@ -503,6 +503,16 @@ function isVerified(handle) { return Boolean(verifiedMap[normHandle(handle)]); }
 function generateAutoHandle() { return `@user${Math.floor(100000 + Math.random() * 900000)}`; }
 function generateRecoveryCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
 
+function isSelfCreator(m) {
+    if (!state.loggedIn) return false;
+    const meHandle = normHandle(state.user);
+    const creatorHandle = normHandle(m.creator || '');
+    const meName = (state.displayName || '').trim().toLowerCase();
+    const creatorName = (m.creatorName || '').trim().toLowerCase();
+    return (meHandle && creatorHandle && meHandle === creatorHandle) ||
+           (meName && creatorName && meName === creatorName);
+}
+
 function persistAccounts() {
     localStorage.setItem('rt_active_accounts', JSON.stringify(activeAccounts.slice(0, MAX_ACTIVE_ACCOUNTS)));
     localStorage.setItem('rt_vault_accounts', JSON.stringify(vaultAccounts));
@@ -529,10 +539,6 @@ function normalizeUrl(raw) {
     const u = raw.trim();
     const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i);
     if (pd) return `https://pixeldrain.com/api/file/${pd[1]}`;
-    // Cloudinary smooth delivery hint (if standard upload URL)
-    if (u.includes("res.cloudinary.com") && u.includes("/video/upload/") && !u.includes("/q_auto")) {
-        return u.replace("/video/upload/", "/video/upload/q_auto:good,f_auto/");
-    }
     return u;
 }
 function requireAuthThen(fn) {
@@ -811,6 +817,8 @@ window.toggleLike = (id, forceLike = false) => requireAuthThen(async () => {
 window.toggleSave = (id) => requireAuthThen(() => { state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id]; saveState(); renderFeed(); });
 window.toggleFollow = (creator) => requireAuthThen(() => {
     const h = normHandle(creator);
+    const m = allMedia.find(x => normHandle(x.creator || '') === h);
+    if (m && isSelfCreator(m)) return;
     if (state.loggedIn && h === normHandle(state.user)) return;
     state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h];
     saveState(); renderFeed();
@@ -830,7 +838,7 @@ window.renderFeed = () => {
     if (!list.length) { feed.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No shorts in this feed</div>'; return; }
     feed.innerHTML = list.map((m, idx) => {
         const creator = normHandle(m.creator || '@user000000'), labelName = m.creatorName || creator;
-        const isSelf = state.loggedIn && creator === normHandle(state.user);
+        const isSelf = isSelfCreator(m);
         const liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
         const preloadMode = idx === 0 ? 'auto' : (idx === 1 ? 'metadata' : 'none');
@@ -849,11 +857,11 @@ window.renderFeed = () => {
             if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
                 if (v.preload === 'none') v.preload = 'auto';
                 v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused'));
-                // Warm up next video only
                 const nextV = reels[idx + 1]?.querySelector('video');
                 if (nextV && nextV.preload === 'none') { nextV.preload = 'metadata'; nextV.load(); }
             } else {
                 v.pause();
+                reel.classList.remove('buffering');
             }
         });
     }, { root: feed, threshold: [0.5] });
@@ -862,10 +870,15 @@ window.renderFeed = () => {
         observer.observe(reel);
         const v = reel.querySelector('video'), seek = reel.querySelector('.seek-bar input'), id = reel.dataset.id;
         if (v) {
-            let lastTap = 0, tapTimer = null;
-            v.addEventListener('waiting', () => reel.classList.add('buffering'));
-            v.addEventListener('canplay', () => reel.classList.remove('buffering'));
-            v.addEventListener('playing', () => reel.classList.remove('buffering'));
+            let lastTap = 0, tapTimer = null, bufTimer = null;
+            const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); };
+            v.addEventListener('waiting', () => {
+                clearTimeout(bufTimer);
+                bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 600);
+            });
+            v.addEventListener('canplay', clearBuf);
+            v.addEventListener('playing', clearBuf);
+            v.addEventListener('pause', clearBuf);
             v.onclick = () => {
                 const now = Date.now();
                 if (now - lastTap < 280) {
