@@ -17,11 +17,11 @@
   --text:#f8fafc;
   --muted:#94a3b8;
   --grad:linear-gradient(135deg,#38bdf8,#a855f7,#ec4899);
+  --logo-size:28px;
 }
 html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;user-select:none}
 
-.no-copy-handle{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.copyable-name{user-select:text;-webkit-user-select:text;cursor:pointer}
+.copyable-name,.copy-handle{user-select:text;-webkit-user-select:text;cursor:pointer}
 
 .v-badge{
   display:inline-flex;align-items:center;justify-content:center;
@@ -33,12 +33,17 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 }
 .v-badge::before{content:"✓";}
 
+.mention{color:var(--cyan);font-weight:700}
 .ic-svg{width:20px;height:20px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Toast */
+.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:300;background:rgba(18,22,49,0.96);border:1px solid var(--cyan);color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.18s}
+.toast.show{opacity:1}
 
 /* Top Bar */
 .top-bar{position:fixed;top:0;left:0;right:0;z-index:80;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(to bottom,rgba(9,11,26,0.92),rgba(9,11,26,0))}
 .brand-chip{display:flex;align-items:center;gap:7px;flex-shrink:0}
-.brand-chip img{width:28px;height:28px;border-radius:9px;object-fit:cover;border:1px solid var(--cyan)}
+.brand-chip img{width:var(--logo-size);height:var(--logo-size);border-radius:9px;object-fit:cover;border:1px solid var(--cyan)}
 .brand-chip span{font-size:13px;font-weight:900;letter-spacing:0.5px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .top-tabs{display:flex;align-items:center;gap:6px;background:#121631;border:1px solid var(--border);padding:3px;border-radius:999px}
 .tab-btn{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:5px 12px;border-radius:999px;white-space:nowrap}
@@ -68,7 +73,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .center-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 0.14s;z-index:12}
 .reel.paused .center-play{opacity:1}
 .center-play span{width:60px;height:60px;border-radius:18px;background:rgba(18,22,49,0.85);border:1px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:22px}
-.buf-badge{position:absolute;top:54px;left:12px;z-index:20;padding:4px 9px;border-radius:999px;background:rgba(9,11,26,0.85);border:1px solid var(--border);font-size:11px;color:var(--cyan);display:none}
+.buf-badge{position:absolute;top:56px;left:12px;z-index:20;padding:4px 9px;border-radius:999px;background:rgba(9,11,26,0.85);border:1px solid var(--border);font-size:11px;color:var(--cyan);display:none}
 .reel.buffering .buf-badge{display:block}
 
 /* Double-Tap Heart */
@@ -76,7 +81,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tap-heart.pop{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 
 /* Right Rail */
-.rail{position:absolute;right:10px;bottom:86px;z-index:25;display:flex;flex-direction:column;align-items:center;gap:12px}
+.rail{position:absolute;right:10px;bottom:98px;z-index:25;display:flex;flex-direction:column;align-items:center;gap:12px}
 .avatar-wrap{position:relative;width:48px;height:48px;margin-bottom:4px}
 .avatar-wrap img{width:48px;height:48px;border-radius:15px;object-fit:cover;border:1.5px solid var(--cyan);background:#121631}
 .follow-plus{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:7px;background:var(--grad);color:#fff;border:1px solid var(--bg);font-size:12px;font-weight:900;line-height:1;cursor:pointer}
@@ -88,15 +93,18 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .rail-btn.saved{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,0.2)}
 .rail-count{font-size:10px;font-weight:700;color:#e2e8f0}
 
-/* Bottom Meta */
-.meta{position:absolute;left:12px;right:70px;bottom:16px;z-index:25;display:flex;flex-direction:column;gap:4px}
+/* Bottom Meta & Scrub Bar */
+.meta{position:absolute;left:12px;right:70px;bottom:34px;z-index:25;display:flex;flex-direction:column;gap:4px}
 .author-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .author{font-size:13px;font-weight:800;color:var(--cyan);display:inline-flex;align-items:center}
+.view-pill{background:rgba(18,22,49,0.88);border:1px solid var(--border);color:#cbd5e1;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px}
 .flt-pill{background:rgba(18,22,49,0.88);border:1px solid var(--border);color:#e2e8f0;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;cursor:pointer}
 .video-title{font-size:14px;font-weight:800;color:#fff;line-height:1.25}
 .caption{font-size:12px;line-height:1.35;color:#cbd5e1}
-.seek-bar{position:absolute;left:0;right:0;bottom:0;z-index:30}
-.seek-bar input{width:100%;height:3px;accent-color:var(--cyan);cursor:pointer;display:block}
+
+.seek-wrap{position:absolute;left:10px;right:10px;bottom:6px;z-index:30;display:flex;align-items:center;gap:8px;background:rgba(9,11,26,0.72);padding:4px 8px;border-radius:999px;border:1px solid rgba(56,189,248,0.2)}
+.seek-wrap input{flex:1;height:4px;accent-color:var(--cyan);cursor:pointer}
+.time-txt{font-size:10px;font-weight:700;color:#e2e8f0;white-space:nowrap}
 
 /* Secondary Views */
 .sub-view{display:none;height:calc(100dvh - 76px);overflow-y:auto;padding:14px 12px 92px;background:var(--bg)}
@@ -128,7 +136,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .link-action{background:none;border:none;color:var(--cyan);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 0}
 .ban-alert{background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fecaca;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:10px;display:none}
 
-/* Inbox / Mutual Follow UI */
+/* Inbox */
 .inbox-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .chat-thread{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .chat-thread.locked{opacity:0.85;border-style:dashed}
@@ -217,10 +225,11 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .admin-row{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
 .badge-ban{background:#ef4444;color:#fff;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800}
 .badge-ok{background:#22c55e;color:#052e16;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800}
-.badge-v{background:var(--cyan);color:#04101a;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800}
 </style>
 </head>
 <body>
+
+<div class="toast" id="toast">Copied</div>
 
 <svg style="display:none" aria-hidden="true">
   <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
@@ -237,7 +246,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
 <div class="top-bar" id="topBar">
   <div class="brand-chip">
-    <img src="logo.png" alt="rotonmv" onerror="this.style.display='none'">
+    <img id="topLogoImg" src="logo.png" alt="rotonmv" onerror="this.style.display='none'">
     <span>rotonmv</span>
   </div>
   <div class="top-tabs">
@@ -268,7 +277,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   <div class="grid-2" id="vaultGrid"></div>
 </section>
 
-<!-- Inbox (Mutual Follow Gate + Follow Back) -->
+<!-- Inbox -->
 <section class="sub-view" id="viewInbox">
   <div class="card-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
@@ -304,7 +313,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
         <img id="meAvatar" src="logo.png" alt="Profile" onerror="this.src='logo.png'">
         <div>
           <div class="copyable-name" style="font-size:16px;font-weight:800" id="meDisplayName">Player</div>
-          <div class="no-copy-handle" style="font-size:12px;color:var(--cyan)" id="meHandle">@user000000</div>
+          <div class="copy-handle" style="font-size:12px;color:var(--cyan)" id="meHandle" onclick="event.stopPropagation();copyUsername(this.textContent)">@user000000</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Videos · 0 Following · 0 Likes · 0 Saved</div>
         </div>
       </div>
@@ -393,7 +402,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     </div>
     <div class="card-box" style="margin:0">
       <div class="fg"><label>Video Title</label><input type="text" id="mTitle" placeholder="Short title..."></div>
-      <div class="fg"><label>Caption & Tags</label><textarea id="mCaption" rows="2" placeholder="Describe your short, #tags..."></textarea></div>
+      <div class="fg"><label>Caption & @mentions</label><textarea id="mCaption" rows="2" placeholder="Describe your short, @mention, #tags..."></textarea></div>
       <div class="fg"><label>Filter Preset</label>
         <div class="filter-row" id="uploadFilterRow">
           <button type="button" class="pill-btn primary" data-flt="normal" onclick="pickUploadFilter('normal')">Normal</button>
@@ -408,7 +417,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </div>
 </section>
 
-<!-- Settings, Edit Profile (7d/30d cooldown), Auth Gate, Accounts -->
+<!-- Settings, Edit Profile, Auth Gate, Accounts -->
 <div class="modal-overlay" id="settingsModal"><div class="modal-card compact"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Settings</h3><button class="pill-btn" onclick="closeSettingsModal()">✕</button></div><div class="admin-row" style="margin-bottom:10px"><div><div style="font-weight:800">Delete account</div><div style="color:var(--muted);font-size:11px">Remove current account from active slots.</div></div><button class="pill-btn danger" onclick="deleteCurrentAccountFromSettings()">Delete account</button></div></div></div>
 <section class="edit-shell" id="editProfileShell">
   <div class="edit-inner">
@@ -428,8 +437,8 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
         <div id="nameCooldownNote" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
       </div>
       <div class="edit-row">
-        <div class="edit-label">Username (no-copy · 30-day cooldown)</div>
-        <input type="text" id="editHandleInput" class="no-copy-handle" placeholder="@rotonmv" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--cyan);font-size:14px;font-weight:700">
+        <div class="edit-label">Username (tap to copy · 30-day cooldown)</div>
+        <input type="text" id="editHandleInput" placeholder="@rotonmv" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--cyan);font-size:14px;font-weight:700">
         <div id="handleCooldownNote" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
       </div>
       <div class="edit-row">
@@ -452,20 +461,20 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   </nav>
 </div>
 
-<!-- Comment Sheet -->
+<!-- Comment Sheet with @mention -->
 <div class="sheet-overlay" id="commentSheet" onclick="if(event.target===this)closeComments()">
   <div class="sheet">
     <div class="sheet-head"><span id="commentTitle">Comments</span><button class="pill-btn" onclick="closeComments()">✕</button></div>
     <div class="comment-chips">
+      <button type="button" class="c-chip" onclick="appendMentionChip()">@mention</button>
       <button type="button" class="c-chip" onclick="quickComment('W edit 🔥')">W edit 🔥</button>
       <button type="button" class="c-chip" onclick="quickComment('Clean transitions')">Clean transitions</button>
       <button type="button" class="c-chip" onclick="quickComment('GGs ⚡')">GGs ⚡</button>
-      <button type="button" class="c-chip" onclick="quickComment('Part 2?')">Part 2?</button>
     </div>
     <div class="comment-list" id="commentList"></div>
     <div class="emoji-bar" id="commentEmojiBar"></div>
     <form class="comment-form" onsubmit="submitComment(event)">
-      <input type="text" id="commentInput" placeholder="Drop a unique comment..." required>
+      <input type="text" id="commentInput" placeholder="Write comment, @mention..." required>
       <button class="pill-btn primary" type="submit">Send</button>
     </form>
   </div>
@@ -473,7 +482,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
 <!-- Admin -->
 <div class="modal-overlay" id="authModal"><form class="modal-card compact" onsubmit="submitAdminAuth(event)"><h3>/admin Control Center</h3><div class="fg"><label>Admin Password</label><input type="password" id="adminPassInput" required></div><div id="authErr" style="font-size:12px;color:#fda4af"></div><div class="modal-actions"><button type="button" class="pill-btn" onclick="closeAuthModal()">Cancel</button><button type="submit" class="pill-btn primary" style="flex:1">Enter</button></div></form></div>
-<section class="admin-shell" id="adminShell"><div class="admin-inner"><div class="admin-top"><div><h2 style="font-size:18px;color:var(--cyan)">rotonmv /admin Control Center</h2><div style="font-size:12px;color:var(--muted)" id="adminStats"></div></div><div style="display:flex;gap:8px"><button class="pill-btn" onclick="logoutAdmin()">Logout</button><button class="pill-btn primary" onclick="exitAdminShell()">Back to Feed</button></div></div><div class="admin-tabs"><button class="pill-btn primary" id="atabUsers" onclick="switchAdminTab('users')">Accounts, Verify & Instant Ban</button><button class="pill-btn" id="atabVideos" onclick="switchAdminTab('videos')">Videos</button><button class="pill-btn" id="atabMod" onclick="switchAdminTab('mod')">Logs</button></div><div id="adminTabUsers"><div class="card-box" style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="banHandleInput" placeholder="@rotonmv" style="flex:1;min-width:190px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff"><input type="text" id="banReasonInput" placeholder="Ban reason" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff"><button class="pill-btn verified" onclick="verifyFromInput()">Verify ID</button><button class="pill-btn danger" onclick="banFromInput()">Instant Ban & Wipe</button></div><div id="adminUsersList"></div></div><div id="adminTabVideos" style="display:none"></div><div id="adminTabMod" style="display:none"><div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:13px;color:var(--cyan)">Activity Logs</strong><button class="pill-btn danger" onclick="clearActivityLogs()">Clear Logs</button></div><div id="adminLogsList"></div></div></div></div></section>
+<section class="admin-shell" id="adminShell"><div class="admin-inner"><div class="admin-top"><div><h2 style="font-size:18px;color:var(--cyan)">rotonmv /admin Control Center</h2><div style="font-size:12px;color:var(--muted)" id="adminStats"></div></div><div style="display:flex;gap:8px"><button class="pill-btn" onclick="logoutAdmin()">Logout</button><button class="pill-btn primary" onclick="exitAdminShell()">Back to Feed</button></div></div><div class="admin-tabs"><button class="pill-btn primary" id="atabUsers" onclick="switchAdminTab('users')">Accounts, Verify & Instant Ban</button><button class="pill-btn" id="atabVideos" onclick="switchAdminTab('videos')">Videos</button><button class="pill-btn" id="atabMod" onclick="switchAdminTab('mod')">Logo & Logs</button></div><div id="adminTabUsers"><div class="card-box" style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="banHandleInput" placeholder="@rotonmv" style="flex:1;min-width:190px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff"><input type="text" id="banReasonInput" placeholder="Ban reason" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff"><button class="pill-btn verified" onclick="verifyFromInput()">Verify ID</button><button class="pill-btn danger" onclick="banFromInput()">Instant Ban & Wipe</button></div><div id="adminUsersList"></div></div><div id="adminTabVideos" style="display:none"></div><div id="adminTabMod" style="display:none"><div class="card-box"><strong style="font-size:13px;color:var(--cyan);display:block;margin-bottom:8px">Logo Size Customize</strong><div style="display:flex;align-items:center;gap:10px"><input type="range" id="logoSizeRange" min="20" max="52" value="28" style="flex:1;accent-color:var(--cyan)" oninput="setLogoSize(this.value)"><span id="logoSizeVal" style="font-size:12px;font-weight:700">28px</span></div></div><div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:13px;color:var(--cyan)">Activity Logs</strong><button class="pill-btn danger" onclick="clearActivityLogs()">Clear Logs</button></div><div id="adminLogsList"></div></div></div></div></section>
 
 <script type="module">
 const p1 = "https://";
@@ -503,6 +512,7 @@ let activeTab = 'pulse', inboxTab = 'friends', activeProfileTab = 'videos', mana
 let observer = null, pendingAuthAction = null, frameExtractorVideo = null, capturedFrameDataUrl = "", capturedFrameTime = 0, uploadFilter = "normal";
 let activeAccounts = JSON.parse(localStorage.getItem('rt_active_accounts') || '[]');
 let vaultAccounts = JSON.parse(localStorage.getItem('rt_vault_accounts') || '[]');
+const viewedSet = new Set();
 
 const state = {
     loggedIn: localStorage.getItem('rt_logged_in') === '1',
@@ -510,36 +520,46 @@ const state = {
     user: localStorage.getItem('rt_user') || '',
     bio: localStorage.getItem('rt_bio') || 'Anime shorts & creator account.',
     avatar: localStorage.getItem('rt_avatar') || 'logo.png',
+    logoSize: Number(localStorage.getItem('rt_logo_size') || '28'),
     lastNameChange: Number(localStorage.getItem('rt_last_name_change') || '0'),
     lastHandleChange: Number(localStorage.getItem('rt_last_handle_change') || '0'),
     likes: JSON.parse(localStorage.getItem('rt_likes') || '[]'),
     saved: JSON.parse(localStorage.getItem('rt_saved') || '[]'),
     follows: JSON.parse(localStorage.getItem('rt_follows') || '[]'),
-    followers: JSON.parse(localStorage.getItem('rt_followers') || '["@roton_club"]'),
+    followers: JSON.parse(localStorage.getItem('rt_followers') || '[]'),
     comments: JSON.parse(localStorage.getItem('rt_comments') || '{}'),
     commentLikes: JSON.parse(localStorage.getItem('rt_comment_likes') || '{}'),
     frameVault: JSON.parse(localStorage.getItem('rt_frame_vault') || '[]'),
-    chats: JSON.parse(localStorage.getItem('rt_chats') || '{"@roton_club":[{"id":"m1","from":"@roton_club","text":"Follow back to unlock DM! 🔥","time":"now","seen":true}]}'),
-    activity: JSON.parse(localStorage.getItem('rt_activity') || '["Welcome to rotonmv!"]')
+    chats: JSON.parse(localStorage.getItem('rt_chats') || '{}'),
+    activity: JSON.parse(localStorage.getItem('rt_activity') || '[]')
 };
+
+function applyLogoSize() {
+    const px = Math.max(20, Math.min(52, Number(state.logoSize || 28)));
+    document.documentElement.style.setProperty('--logo-size', px + 'px');
+    const r = document.getElementById('logoSizeRange'), v = document.getElementById('logoSizeVal');
+    if (r) r.value = String(px); if (v) v.textContent = px + 'px';
+}
+window.setLogoSize = (px) => { if (!isAdmin) return; state.logoSize = Number(px || 28); saveState(); applyLogoSize(); };
+applyLogoSize();
+
+function showToast(msg = "Copied") { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1200); }
+window.copyUsername = (h) => { const nh = normHandle(h); if (!nh) return; navigator.clipboard?.writeText(nh).catch(() => {}); showToast(`Copied ${nh}`); };
+
+function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function linkMentions(txt) { return escapeHtml(txt).replace(/(@[a-zA-Z0-9._]+)/g, '<span class="mention">$1</span>'); }
+function fmtTime(sec) { sec = Math.max(0, Math.floor(Number(sec || 0))); const m = Math.floor(sec / 60), s = sec % 60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
 
 function pauseAllMedia() { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (_) {} }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAllMedia(); });
 window.addEventListener('pagehide', pauseAllMedia);
 window.addEventListener('blur', pauseAllMedia);
-document.addEventListener('copy', (e) => { const sel = window.getSelection()?.toString() || '', activeEl = document.activeElement; if (sel.trim().startsWith('@') || activeEl?.closest?.('.no-copy-handle')) e.preventDefault(); });
 
-/* Exact handle normalization without prepending underscore */
-function normHandle(h) {
-    const c = (h || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._]/g, '');
-    return c ? '@' + c : '';
-}
+function normHandle(h) { const c = (h || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._]/g, ''); return c ? '@' + c : ''; }
 function handleDocId(h) { return normHandle(h).replace(/^@+/, '').replace(/[^a-z0-9._]/g, '_'); }
 function isBanned(h) { return Boolean(bannedMap[normHandle(h)]); }
 function isVerified(h) { return Boolean(verifiedMap[normHandle(h)]); }
-function verifiedBadgeHtml(handle, title = "Verified creator") {
-    return isVerified(handle) ? `<span class="v-badge" title="${title}" aria-label="${title}"></span>` : "";
-}
+function verifiedBadgeHtml(handle, title = "Verified") { return isVerified(handle) ? `<span class="v-badge" title="${title}" aria-label="${title}"></span>` : ""; }
 function generateAutoHandle() { return `@user${Math.floor(100000 + Math.random() * 900000)}`; }
 function generateRecoveryCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
 function isMutualFollow(peer) { const p = normHandle(peer); return state.follows.includes(p) && state.followers.includes(p); }
@@ -558,7 +578,7 @@ function getCreatorAvatar(m, isSelf) {
 function persistAccounts() { localStorage.setItem('rt_active_accounts', JSON.stringify(activeAccounts.slice(0, MAX_ACTIVE_ACCOUNTS))); localStorage.setItem('rt_vault_accounts', JSON.stringify(vaultAccounts)); }
 function saveState() {
     localStorage.setItem('rt_logged_in', state.loggedIn ? '1' : '0'); localStorage.setItem('rt_display_name', state.displayName); localStorage.setItem('rt_user', state.user);
-    localStorage.setItem('rt_bio', state.bio); localStorage.setItem('rt_avatar', state.avatar);
+    localStorage.setItem('rt_bio', state.bio); localStorage.setItem('rt_avatar', state.avatar); localStorage.setItem('rt_logo_size', String(state.logoSize || 28));
     localStorage.setItem('rt_last_name_change', String(state.lastNameChange || 0)); localStorage.setItem('rt_last_handle_change', String(state.lastHandleChange || 0));
     localStorage.setItem('rt_likes', JSON.stringify(state.likes)); localStorage.setItem('rt_saved', JSON.stringify(state.saved));
     localStorage.setItem('rt_follows', JSON.stringify(state.follows)); localStorage.setItem('rt_followers', JSON.stringify(state.followers));
@@ -583,14 +603,10 @@ async function isHandleTaken(handle, ignoreHandle = '') {
 }
 function suggestAvailableHandle(baseHandle) {
     const base = normHandle(baseHandle) || '@rotonmv';
-    for (let i = 1; i <= 20; i++) {
-        const cand = `${base}_${i}`;
-        if (!allUsers.some(u => normHandle(u.handle) === cand) && !activeAccounts.some(a => normHandle(a.handle) === cand)) return cand;
-    }
+    for (let i = 1; i <= 20; i++) { const cand = `${base}_${i}`; if (!allUsers.some(u => normHandle(u.handle) === cand) && !activeAccounts.some(a => normHandle(a.handle) === cand)) return cand; }
     return `${base}_${Math.floor(10 + Math.random() * 89)}`;
 }
 
-/* Instant Ban: delete videos + delete user doc + free handle for future registration */
 async function deleteCreatorVideos(handle) {
     const nh = normHandle(handle);
     const snap = await getDocs(query(collection(db, "rotonmv_media"), where("creator", "==", nh))).catch(() => null);
@@ -606,16 +622,16 @@ function renderInboxThreads() {
     const listBox = document.getElementById('chatThreadsList');
     if (inboxTab === 'requests') {
         const pending = state.followers.filter(f => !state.follows.includes(normHandle(f)));
-        listBox.innerHTML = pending.length ? pending.map(peer => { const p = normHandle(peer), found = allUsers.find(u => normHandle(u.handle) === p); return `<div class="chat-thread locked"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${found?.displayName || p}${verifiedBadgeHtml(p)}</div><div style="font-size:11px;color:var(--muted)">Follows you · Follow back to unlock DM</div></div></div><button class="pill-btn primary" onclick="event.stopPropagation();followBackUser('${p}')">Follow back</button></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No pending follow-back requests.</div>';
+        listBox.innerHTML = pending.length ? pending.map(peer => { const p = normHandle(peer), found = allUsers.find(u => normHandle(u.handle) === p); return `<div class="chat-thread locked"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${escapeHtml(found?.displayName || p)}${verifiedBadgeHtml(p)}</div><div style="font-size:11px;color:var(--muted)">Follows you · Follow back to unlock DM</div></div></div><button class="pill-btn primary" onclick="event.stopPropagation();followBackUser('${p}')">Follow back</button></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No pending follow-back requests.</div>';
         return;
     }
     const peers = Array.from(new Set([...Object.keys(state.chats), ...state.follows.filter(f => state.followers.includes(f))]));
-    listBox.innerHTML = peers.length ? peers.map(peer => { const p = normHandle(peer), mutual = isMutualFollow(p), list = state.chats[p] || [], last = list[list.length - 1], found = allUsers.find(u => normHandle(u.handle) === p); return `<div class="chat-thread ${mutual ? '' : 'locked'}" onclick="openChatRoom('${p}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${found?.displayName || p}${verifiedBadgeHtml(p)}</div><div style="font-size:11px;color:${mutual ? 'var(--muted)' : '#fca5a5'}">${mutual ? (last ? last.text : 'Mutual follow · Say hi') : 'Locked · Follow each other to chat'}</div></div></div><span style="font-size:11px;color:${mutual ? 'var(--cyan)' : '#fca5a5'}">${mutual ? 'Chat' : 'Locked'}</span></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No mutual chats yet.</div>';
+    listBox.innerHTML = peers.length ? peers.map(peer => { const p = normHandle(peer), mutual = isMutualFollow(p), list = state.chats[p] || [], last = list[list.length - 1], found = allUsers.find(u => normHandle(u.handle) === p); return `<div class="chat-thread ${mutual ? '' : 'locked'}" onclick="openChatRoom('${p}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${escapeHtml(found?.displayName || p)}${verifiedBadgeHtml(p)}</div><div style="font-size:11px;color:${mutual ? 'var(--muted)' : '#fca5a5'}">${mutual ? (last ? escapeHtml(last.text) : 'Mutual follow · Say hi') : 'Locked · Follow each other to chat'}</div></div></div><span style="font-size:11px;color:${mutual ? 'var(--cyan)' : '#fca5a5'}">${mutual ? 'Chat' : 'Locked'}</span></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">No mutual chats yet.</div>';
 }
-window.openChatRoom = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!isMutualFollow(p)) { if (state.followers.includes(p) && confirm(`${p} follows you. Follow back now to unlock chat?`)) followBackUser(p); else { alert("Mutual follow required: both users must follow each other to chat."); return; } } activeChatPeer = p; if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = []; (state.chats[activeChatPeer] || []).forEach(msg => { if (msg.from !== normHandle(state.user)) msg.seen = true; }); saveState(); const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer); document.getElementById('chatPeerName').innerHTML = `${found?.displayName || activeChatPeer}${verifiedBadgeHtml(activeChatPeer)}`; document.getElementById('chatPeerStatus').textContent = `${activeChatPeer} · Mutual`; document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join(''); renderChatMessages(); document.getElementById('chatShell').classList.add('open'); });
+window.openChatRoom = (peer) => requireAuthThen(() => { const p = normHandle(peer); if (!isMutualFollow(p)) { if (state.followers.includes(p) && confirm(`${p} follows you. Follow back now to unlock chat?`)) followBackUser(p); else { alert("Mutual follow required: both users must follow each other to chat."); return; } } activeChatPeer = p; if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = []; (state.chats[activeChatPeer] || []).forEach(msg => { if (msg.from !== normHandle(state.user)) msg.seen = true; }); saveState(); const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer); document.getElementById('chatPeerName').innerHTML = `${escapeHtml(found?.displayName || activeChatPeer)}${verifiedBadgeHtml(activeChatPeer)}`; document.getElementById('chatPeerStatus').textContent = `${activeChatPeer} · Mutual`; document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join(''); renderChatMessages(); document.getElementById('chatShell').classList.add('open'); });
 window.closeChatRoom = () => { activeChatPeer = null; cancelReply(); document.getElementById('chatShell').classList.remove('open'); renderInboxThreads(); };
 window.cancelReply = () => { replyTarget = null; document.getElementById('replyBar').style.display = 'none'; };
-function renderChatMessages() { const me = normHandle(state.user), list = state.chats[activeChatPeer] || [], box = document.getElementById('chatMsgs'); box.innerHTML = list.map((m, idx) => { const isMe = m.from === me, quote = m.replyTo ? `<div class="msg-reply-quote">${m.replyTo}</div>` : ''; return `<div class="msg ${isMe ? 'me' : 'them'}" onclick="setReplyTarget(${idx})">${quote}<div>${m.text}</div><div class="msg-meta"><span>${m.time || ''}</span><span>${isMe ? (m.seen ? 'Seen' : 'Sent') : ''}</span></div></div>`; }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">Say hi with an emoji</div>'; box.scrollTop = box.scrollHeight; }
+function renderChatMessages() { const me = normHandle(state.user), list = state.chats[activeChatPeer] || [], box = document.getElementById('chatMsgs'); box.innerHTML = list.map((m, idx) => { const isMe = m.from === me, quote = m.replyTo ? `<div class="msg-reply-quote">${escapeHtml(m.replyTo)}</div>` : ''; return `<div class="msg ${isMe ? 'me' : 'them'}" onclick="setReplyTarget(${idx})">${quote}<div>${linkMentions(m.text)}</div><div class="msg-meta"><span>${escapeHtml(m.time || '')}</span><span>${isMe ? (m.seen ? 'Seen' : 'Sent') : ''}</span></div></div>`; }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">Say hi with an emoji</div>'; box.scrollTop = box.scrollHeight; }
 window.setReplyTarget = (idx) => { const m = (state.chats[activeChatPeer] || [])[idx]; if (!m) return; replyTarget = m.text; document.getElementById('replyText').textContent = `Reply: ${m.text}`; document.getElementById('replyBar').style.display = 'flex'; };
 window.insertEmoji = (e) => { const inp = document.getElementById('chatInput'); inp.value += e; inp.focus(); };
 window.openNewChatPrompt = () => requireAuthThen(() => { const p = normHandle(prompt("Enter username (e.g. @rotonmv):") || ''); if (!p) return; if (!isMutualFollow(p)) return alert("Both users must follow each other to start a chat."); openChatRoom(p); });
@@ -637,7 +653,7 @@ window.toggleUrlRow = () => { const r = document.getElementById('urlRow'); r.sty
 window.onVideoFilePicked = (e) => { const file = e.target.files?.[0]; if (!file) return; document.getElementById('pickedFileName').textContent = file.name; const v = document.createElement('video'); v.src = URL.createObjectURL(file); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.onloadedmetadata = () => { frameExtractorVideo = v; const maxT = Math.max(0.2, Math.min(v.duration || 5, 30)); const s = document.getElementById('frameScrub'); s.max = String(maxT); s.value = String(Math.min(0.6, maxT)); document.getElementById('frameScrubWrap').style.display = 'block'; seekCoverFrame(s.value); }; };
 window.seekCoverFrame = (sec) => { const t = Number(sec || 0); capturedFrameTime = t; document.getElementById('frameTimeLabel').textContent = `${t.toFixed(1)}s`; if (!frameExtractorVideo) return; frameExtractorVideo.currentTime = t; frameExtractorVideo.onseeked = () => captureFrameCover(); };
 window.captureFrameCover = () => { if (!frameExtractorVideo) return; const v = frameExtractorVideo, c = document.createElement('canvas'); const ratio = (v.videoWidth && v.videoHeight) ? Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight)) : 0.5; c.width = Math.max(160, Math.round((v.videoWidth || 320) * ratio)); c.height = Math.max(240, Math.round((v.videoHeight || 560) * ratio)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); capturedFrameDataUrl = c.toDataURL('image/jpeg', 0.68); const img = document.getElementById('coverPreviewImg'); img.src = capturedFrameDataUrl; img.classList.add('ready'); document.getElementById('coverPlaceholder').style.display = 'none'; };
-window.saveReelChapter = (id) => { const m = allMedia.find(x => x.id === id), v = document.querySelector(`.reel[data-id="${id}"] video`); if (!m || !v) return; const sec = Math.floor(v.currentTime || 0); let snap = m.thumb || videoFrameThumb(m.url) || ""; try { if (v.videoWidth && v.videoHeight) { const c = document.createElement('canvas'); c.width = 240; c.height = 320; c.getContext('2d').drawImage(v, 0, 0, 240, 320); snap = c.toDataURL('image/jpeg', 0.6); } } catch (_) {} state.frameVault.unshift({ id: `${id}_${Date.now()}`, mediaId: id, title: m.title, sec, snap }); state.frameVault = state.frameVault.slice(0, 24); saveState(); alert(`Saved frame at ${sec}s to Frame Vault`); };
+window.saveReelChapter = (id) => { const m = allMedia.find(x => x.id === id), v = document.querySelector(`.reel[data-id="${id}"] video`); if (!m || !v) return; const sec = Math.floor(v.currentTime || 0); let snap = m.thumb || videoFrameThumb(m.url) || ""; try { if (v.videoWidth && v.videoHeight) { const c = document.createElement('canvas'); c.width = 240; c.height = 320; c.getContext('2d').drawImage(v, 0, 0, 240, 320); snap = c.toDataURL('image/jpeg', 0.6); } } catch (_) {} state.frameVault.unshift({ id: `${id}_${Date.now()}`, mediaId: id, title: m.title, sec, snap }); state.frameVault = state.frameVault.slice(0, 24); saveState(); showToast(`Saved ${sec}s frame`); };
 window.jumpToChapter = (mediaId, sec) => { switchBottom('feed'); setTimeout(() => { const r = document.querySelector(`.reel[data-id="${mediaId}"]`); if (!r) return; r.scrollIntoView({ behavior: 'instant' }); const v = r.querySelector('video'); if (v) { v.currentTime = Number(sec || 0); v.play().catch(() => {}); } }, 80); };
 window.downloadReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; const a = document.createElement('a'); a.href = normalizeUrl(m.url); a.download = `${(m.title || 'rotonmv-short').replace(/[^a-z0-9_-]/gi, '_')}.mp4`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
 
@@ -656,7 +672,7 @@ window.uploadMedia = async () => {
         try {
             let finalUrl = normalizeUrl(job.rawLink), thumbUrl = job.thumb;
             if (!finalUrl && job.file) { const fd = new FormData(); fd.append("file", job.file); fd.append("upload_preset", "rotonmv_upload"); const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || `Cloudinary failed (${r.status})`); finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = videoFrameThumb(d.secure_url); }
-            await addDoc(collection(db, "rotonmv_media"), { title: job.title, caption: job.caption, filter: job.filter, creator: job.creator, creatorName: job.creatorName, creatorAvatar: job.creatorAvatar, type: "short", url: finalUrl, thumb: thumbUrl, coverSec: job.coverSec, likes: 0, shares: 0, createdAt: Date.now() });
+            await addDoc(collection(db, "rotonmv_media"), { title: job.title, caption: job.caption, filter: job.filter, creator: job.creator, creatorName: job.creatorName, creatorAvatar: job.creatorAvatar, type: "short", url: finalUrl, thumb: thumbUrl, coverSec: job.coverSec, likes: 0, shares: 0, views: 0, createdAt: Date.now() });
             state.activity.unshift(`${job.creatorName} uploaded "${job.title}"`); saveState();
             txt.textContent = `Posted "${job.title}"`; setTimeout(() => bar.classList.remove('open'), 2200);
             await load();
@@ -694,10 +710,7 @@ window.saveProfileEdits = async () => {
     if (nextHandle !== normHandle(state.user)) {
         const left = HANDLE_COOLDOWN_MS - (now - (state.lastHandleChange || 0));
         if (state.lastHandleChange && left > 0) return alert(`You can change your username again in ${Math.ceil(left / 86400000)} day(s).`);
-        if (await isHandleTaken(nextHandle, state.user)) {
-            const alt = suggestAvailableHandle(nextHandle);
-            return alert(`${nextHandle} is already taken. Try ${alt}`);
-        }
+        if (await isHandleTaken(nextHandle, state.user)) return alert(`${nextHandle} is already taken. Try ${suggestAvailableHandle(nextHandle)}`);
         const oldHandle = state.user;
         activeAccounts = activeAccounts.map(a => normHandle(a.handle) === normHandle(oldHandle) ? { ...a, handle: nextHandle } : a);
         state.user = nextHandle;
@@ -718,16 +731,16 @@ window.closeAuthGate = () => { pendingAuthAction = null; document.getElementById
 window.switchAuthMode = (mode) => { document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none'; document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none'; document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none'; document.getElementById('authGateTitle').textContent = mode === 'login' ? 'Log in' : mode === 'forgot' ? 'Forgot password' : 'Sign up'; };
 window.submitUserSignup = async (e) => { e.preventDefault(); const errEl = document.getElementById('signupErr'); if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) { errEl.textContent = `Maximum ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`; return; } const name = document.getElementById('signupName').value.trim(), pw = document.getElementById('signupPass').value.trim(); if (!name || pw.length < 4) { errEl.textContent = 'Name and 4+ char password required.'; return; } let h = generateAutoHandle(); for (let i = 0; i < 8; i++) { if (!(await isHandleTaken(h))) break; h = generateAutoHandle(); } const newAcc = { handle: h, displayName: name, bio: 'Anime shorts creator.', avatar: 'logo.png', password: pw, recoveryCode: generateRecoveryCode() }; activeAccounts.push(newAcc); persistAccounts(); await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: name, avatar: 'logo.png', verified: false, lastActive: Date.now() }).catch(() => {}); state.loggedIn = true; state.user = h; state.displayName = name; state.bio = newAcc.bio; state.avatar = newAcc.avatar; saveState(); const cb = pendingAuthAction; pendingAuthAction = null; document.getElementById('authGateModal').classList.remove('open'); renderProfile(); renderFeed(); if (cb) cb(); };
 window.submitUserLogin = (e) => { e.preventDefault(); const h = normHandle(document.getElementById('loginHandle').value), pw = document.getElementById('loginPass').value.trim(); const acc = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h); if (!acc || acc.password !== pw) { document.getElementById('authGateErr').textContent = 'Invalid username or password.'; return; } if (vaultAccounts.some(v => normHandle(v.handle) === h)) { vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== h); activeAccounts.push(acc); persistAccounts(); } state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png'; saveState(); const cb = pendingAuthAction; pendingAuthAction = null; document.getElementById('authGateModal').classList.remove('open'); renderProfile(); renderFeed(); if (cb) cb(); };
-window.submitForgotPassword = (e) => { e.preventDefault(); const h = normHandle(document.getElementById('fpHandle').value), code = document.getElementById('fpCode').value.trim(), nextPw = document.getElementById('fpPass').value.trim(), st = document.getElementById('fpStatus'); const target = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h); if (!target || target.recoveryCode !== code || nextPw.length < 4) { st.textContent = 'Invalid details.'; return; } target.password = nextPw; persistAccounts(); st.textContent = 'Password recovered.'; };
+window.submitForgotPassword = (e) => { e.preventDefault(); const h = normHandle(document.getElementById('fpHandle').value), code = document.getElementById('fpCode').value.trim(), nextPw = document.getElementById('fpPass').value.trim(), st = document.getElementById('fpStatus'); const target = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(v.handle) === h); if (!target || target.recoveryCode !== code || nextPw.length < 4) { st.textContent = 'Invalid details.'; return; } target.password = nextPw; persistAccounts(); st.textContent = 'Password recovered.'; };
 window.openAccountSwitcherModal = () => { if (!state.loggedIn) return openAuthGate('signup'); renderAccountSwitcher(); document.getElementById('accountModal').classList.add('open'); };
 window.closeAccountModal = () => { document.getElementById('accountModal').classList.remove('open'); };
 window.openAddAnotherFromFab = () => { closeAccountModal(); openAuthGate('signup'); };
-function renderAccountSwitcher() { document.getElementById('slotCounterText').textContent = `Active slots: ${activeAccounts.length} / ${MAX_ACTIVE_ACCOUNTS} · Vault: ${vaultAccounts.length}`; document.getElementById('activeAccountsList').innerHTML = activeAccounts.map(a => `<div class="admin-row" style="margin:0"><div><strong class="no-copy-handle">${a.handle}</strong> <span style="color:var(--muted)">(${a.displayName})</span> ${normHandle(a.handle) === normHandle(state.user) ? '<span class="badge-ok">ACTIVE</span>' : ''}</div><div style="display:flex;gap:5px">${normHandle(a.handle) !== normHandle(state.user) ? `<button class="pill-btn primary" onclick="switchToAccount('${a.handle}')">Use</button>` : ''}<button class="pill-btn" onclick="logoutOneAccount('${a.handle}')">Logout</button></div></div>`).join('') || '<div style="font-size:12px;color:var(--muted)">No active accounts.</div>'; document.getElementById('vaultAccountsList').innerHTML = vaultAccounts.length ? vaultAccounts.map(a => `<div class="admin-row" style="margin:0"><div><strong class="no-copy-handle">${a.handle}</strong></div><button class="pill-btn primary" onclick="recoverAccount('${a.handle}')">Recover</button></div>`).join('') : '<div style="font-size:12px;color:var(--muted)">No removed accounts.</div>'; }
+function renderAccountSwitcher() { document.getElementById('slotCounterText').textContent = `Active slots: ${activeAccounts.length} / ${MAX_ACTIVE_ACCOUNTS} · Vault: ${vaultAccounts.length}`; document.getElementById('activeAccountsList').innerHTML = activeAccounts.map(a => `<div class="admin-row" style="margin:0"><div><strong>${a.handle}</strong> <span style="color:var(--muted)">(${escapeHtml(a.displayName)})</span> ${normHandle(a.handle) === normHandle(state.user) ? '<span class="badge-ok">ACTIVE</span>' : ''}</div><div style="display:flex;gap:5px">${normHandle(a.handle) !== normHandle(state.user) ? `<button class="pill-btn primary" onclick="switchToAccount('${a.handle}')">Use</button>` : ''}<button class="pill-btn" onclick="logoutOneAccount('${a.handle}')">Logout</button></div></div>`).join('') || '<div style="font-size:12px;color:var(--muted)">No active accounts.</div>'; document.getElementById('vaultAccountsList').innerHTML = vaultAccounts.length ? vaultAccounts.map(a => `<div class="admin-row" style="margin:0"><div><strong>${a.handle}</strong></div><button class="pill-btn primary" onclick="recoverAccount('${a.handle}')">Recover</button></div>`).join('') : '<div style="font-size:12px;color:var(--muted)">No removed accounts.</div>'; }
 window.switchToAccount = (h) => { const acc = activeAccounts.find(a => normHandle(a.handle) === normHandle(h)); if (!acc) return; if (acc.password && prompt(`Password for ${acc.handle}:`) !== acc.password) return alert("Wrong password!"); state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png'; saveState(); renderAccountSwitcher(); renderProfile(); renderFeed(); };
 window.logoutOneAccount = (h) => { const nh = normHandle(h), acc = activeAccounts.find(a => normHandle(a.handle) === nh); if (acc && !vaultAccounts.some(v => normHandle(v.handle) === nh)) vaultAccounts.unshift(acc); activeAccounts = activeAccounts.filter(a => normHandle(a.handle) !== nh); if (normHandle(state.user) === nh) { const next = activeAccounts[0]; if (next) { state.user = next.handle; state.displayName = next.displayName; state.bio = next.bio; state.avatar = next.avatar; } else { state.loggedIn = false; state.user = ''; } } persistAccounts(); saveState(); renderAccountSwitcher(); renderProfile(); };
 window.recoverAccount = (h) => { if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) return alert("Max slots reached."); const nh = normHandle(h), acc = vaultAccounts.find(v => normHandle(v.handle) === nh); if (!acc) return; vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== nh); activeAccounts.push(acc); state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png'; persistAccounts(); saveState(); renderAccountSwitcher(); renderProfile(); renderFeed(); };
 
-/* Nav & Admin (Instant Ban deletes ID + videos + frees username) */
+/* Nav & Admin */
 window.toggleSearch = (o) => { document.getElementById('searchOverlay').classList.toggle('open', o); if (o) setTimeout(() => document.getElementById('searchInput').focus(), 50); };
 window.switchTab = (t) => { activeTab = t; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); switchBottom('feed'); renderFeed(); };
 window.switchBottom = (nav) => { document.querySelectorAll('.b-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === nav)); const feed = document.getElementById('feed'), topBar = document.getElementById('topBar'); ['viewStudio','viewInbox','viewProfile'].forEach(id => document.getElementById(id).classList.remove('open')); if (nav === 'feed') { feed.style.display = 'block'; topBar.style.display = 'flex'; renderFeed(); } else { pauseAllMedia(); feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'studio') { document.getElementById('viewStudio').classList.add('open'); renderVault(); } if (nav === 'inbox') { document.getElementById('viewInbox').classList.add('open'); renderInboxThreads(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } } };
@@ -738,19 +751,19 @@ window.closeAuthModal = () => { document.getElementById('authModal').classList.r
 window.submitAdminAuth = (e) => { e.preventDefault(); if (document.getElementById('adminPassInput').value === ADMIN_PASS) { isAdmin = true; sessionStorage.setItem("rotonmv_admin_ok", "1"); document.getElementById('authModal').classList.remove('open'); openAdminShell(); } else document.getElementById('authErr').textContent = "Incorrect password"; };
 window.logoutAdmin = () => { isAdmin = false; sessionStorage.removeItem("rotonmv_admin_ok"); document.getElementById('adminShell').classList.remove('open'); if (isAdminPath()) history.replaceState(null, "", "/"); };
 window.exitAdminShell = () => { document.getElementById('adminShell').classList.remove('open'); };
-function openAdminShell() { pauseAllMedia(); document.getElementById('adminShell').classList.add('open'); renderAdminShell(); }
+function openAdminShell() { pauseAllMedia(); document.getElementById('adminShell').classList.add('open'); applyLogoSize(); renderAdminShell(); }
 function checkAdminRoute() { if (isAdminPath()) { if (sessionStorage.getItem("rotonmv_admin_ok") === "1") { isAdmin = true; openAdminShell(); } else openAuthModal(); } }
 window.switchAdminTab = (tab) => { ['users','videos','mod'].forEach(t => { document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? 'block' : 'none'; document.getElementById('atab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('primary', t === tab); }); };
-window.toggleVerify = async (h) => { const nh = normHandle(h), next = !isVerified(nh); if (next) verifiedMap[nh] = true; else delete verifiedMap[nh]; await setDoc(doc(db, "rotonmv_users", handleDocId(nh)), { handle: nh, verified: next }, { merge: true }).catch(() => {}); renderAdminShell(); renderFeed(); renderProfile(); };
-window.verifyFromInput = () => { const h = document.getElementById('banHandleInput').value.trim(); if (!h) return; const nh = normHandle(h); verifiedMap[nh] = true; setDoc(doc(db, "rotonmv_users", handleDocId(nh)), { handle: nh, verified: true }, { merge: true }).catch(() => {}); renderAdminShell(); renderFeed(); renderProfile(); };
+window.toggleVerify = async (h) => { if (!isAdmin) return; const nh = normHandle(h), next = !isVerified(nh); if (next) verifiedMap[nh] = true; else delete verifiedMap[nh]; await setDoc(doc(db, "rotonmv_users", handleDocId(nh)), { handle: nh, verified: next }, { merge: true }).catch(() => {}); renderAdminShell(); renderFeed(); renderProfile(); };
+window.verifyFromInput = () => { if (!isAdmin) return; const h = document.getElementById('banHandleInput').value.trim(); if (!h) return; const nh = normHandle(h); verifiedMap[nh] = true; setDoc(doc(db, "rotonmv_users", handleDocId(nh)), { handle: nh, verified: true }, { merge: true }).catch(() => {}); renderAdminShell(); renderFeed(); renderProfile(); };
 window.banUser = async (h, r = "Violation") => {
+    if (!isAdmin) return;
     const nh = normHandle(h);
     if (!nh || !confirm(`Instant Ban ${nh}? This deletes all videos and removes the ID so the username can be reused.`)) return;
     await deleteCreatorVideos(nh);
     await deleteDoc(doc(db, "rotonmv_users", handleDocId(nh))).catch(() => {});
     await deleteDoc(doc(db, "rotonmv_bans", handleDocId(nh))).catch(() => {});
-    delete bannedMap[nh];
-    delete verifiedMap[nh];
+    delete bannedMap[nh]; delete verifiedMap[nh];
     allMedia = allMedia.filter(m => normHandle(m.creator || '') !== nh);
     allUsers = allUsers.filter(u => normHandle(u.handle) !== nh);
     activeAccounts = activeAccounts.filter(a => normHandle(a.handle) !== nh);
@@ -761,14 +774,14 @@ window.banUser = async (h, r = "Violation") => {
     saveState();
     updateBanBanner(); renderAdminShell(); renderFeed(); renderProfile();
 };
-window.unbanUser = async (h) => { const nh = normHandle(h); delete bannedMap[nh]; await deleteDoc(doc(db, "rotonmv_bans", handleDocId(nh))).catch(() => {}); updateBanBanner(); renderAdminShell(); renderFeed(); };
+window.unbanUser = async (h) => { if (!isAdmin) return; const nh = normHandle(h); delete bannedMap[nh]; await deleteDoc(doc(db, "rotonmv_bans", handleDocId(nh))).catch(() => {}); updateBanBanner(); renderAdminShell(); renderFeed(); };
 window.banFromInput = () => { const h = document.getElementById('banHandleInput').value.trim(), r = document.getElementById('banReasonInput').value.trim() || "Banned by admin"; if (!h) return; banUser(h, r); document.getElementById('banHandleInput').value = ''; document.getElementById('banReasonInput').value = ''; };
-window.clearActivityLogs = () => { state.activity = []; saveState(); renderAdminShell(); };
+window.clearActivityLogs = () => { if (!isAdmin) return; state.activity = []; saveState(); renderAdminShell(); };
 
 async function load() {
     try {
         const [mSnap, uSnap, bSnap] = await Promise.all([ getDocs(query(collection(db, "rotonmv_media"), orderBy("createdAt", "desc"))), getDocs(collection(db, "rotonmv_users")).catch(() => ({ docs: [] })), getDocs(collection(db, "rotonmv_bans")).catch(() => ({ docs: [] })) ]);
-        allMedia = mSnap.docs.map(d => ({ id: d.id, likes: 0, shares: 0, ...d.data() })).filter(m => m.type !== 'photo');
+        allMedia = mSnap.docs.map(d => ({ id: d.id, likes: 0, shares: 0, views: 0, ...d.data() })).filter(m => m.type !== 'photo');
         allUsers = uSnap.docs.map(d => d.data());
         verifiedMap = {}; allUsers.forEach(u => { if (u.handle && u.verified) verifiedMap[normHandle(u.handle)] = true; });
         bannedMap = {}; bSnap.docs.forEach(d => { const x = d.data(); if (x.handle) bannedMap[normHandle(x.handle)] = x; });
@@ -780,18 +793,30 @@ function popTapHeart(reelEl) { const h = reelEl?.querySelector('.tap-heart'); if
 window.toggleLike = (id, forceLike = false) => requireAuthThen(async () => { const m = allMedia.find(x => x.id === id); if (!m) return; const liked = state.likes.includes(id); if (liked && !forceLike) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); updateDoc(doc(db, "rotonmv_media", id), { likes: increment(-1) }).catch(() => {}); } else if (!liked) { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); } saveState(); const reel = document.querySelector(`.reel[data-id="${id}"]`); reel?.querySelector('.rail-btn.like-btn')?.classList.toggle('liked', state.likes.includes(id)); const cnt = reel?.querySelector('.rail-count.like-cnt'); if (cnt) cnt.textContent = fmtCount(m.likes || 0); });
 window.toggleSave = (id) => requireAuthThen(() => { state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id]; saveState(); renderFeed(); });
 window.toggleFollow = (creator) => requireAuthThen(() => { const h = normHandle(creator), m = allMedia.find(x => normHandle(x.creator || '') === h); if ((m && isSelfCreator(m)) || (state.loggedIn && h === normHandle(state.user))) return; state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h]; saveState(); renderFeed(); });
+
+/* Comments & @mention */
 window.openComments = (id) => requireAuthThen(() => { activeCommentId = id; const m = allMedia.find(x => x.id === id); document.getElementById('commentTitle').textContent = m ? `Comments · ${m.title}` : 'Comments'; document.getElementById('commentEmojiBar').innerHTML = EMOJIS.slice(0, 8).map(e => `<button type="button" class="emoji-chip" onclick="appendCommentEmoji('${e}')">${e}</button>`).join(''); renderComments(); document.getElementById('commentSheet').classList.add('open'); });
 window.closeComments = () => { document.getElementById('commentSheet').classList.remove('open'); };
 window.appendCommentEmoji = (e) => { const inp = document.getElementById('commentInput'); inp.value += e; inp.focus(); };
+window.appendMentionChip = () => { const m = allMedia.find(x => x.id === activeCommentId); const target = normHandle(m?.creator || '@rotonmv'); const inp = document.getElementById('commentInput'); inp.value = (inp.value ? inp.value + ' ' : '') + target + ' '; inp.focus(); };
 window.quickComment = (txt) => { if (!activeCommentId) return; state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { id: `c_${Date.now()}`, user: state.displayName, handle: normHandle(state.user), text: txt, likes: 0 }]; saveState(); renderComments(); renderFeed(); };
 window.toggleCommentLike = (cid) => { const key = `${activeCommentId}_${cid}`; state.commentLikes[key] = !state.commentLikes[key]; saveState(); renderComments(); };
-function renderComments() { const list = state.comments[activeCommentId] || []; document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => { const cid = c.id || String(i), liked = Boolean(state.commentLikes[`${activeCommentId}_${cid}`]), isCreator = normHandle(c.handle) === normHandle(state.user); return `<div class="c-item"><div><div class="c-user copyable-name">${c.user}${verifiedBadgeHtml(c.handle)} ${isCreator ? '<span class="c-tag">Creator</span>' : ''}</div><div>${c.text}</div></div><div class="c-actions"><button type="button" class="c-like ${liked ? 'active' : ''}" onclick="toggleCommentLike('${cid}')">♥ ${(c.likes || 0) + (liked ? 1 : 0)}</button>${(isAdmin || isCreator) ? `<button class="pill-btn danger" style="padding:2px 6px;font-size:10px" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">Be the first to drop a unique comment.</div>'; }
+function renderComments() { const list = state.comments[activeCommentId] || []; document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => { const cid = c.id || String(i), liked = Boolean(state.commentLikes[`${activeCommentId}_${cid}`]), isCreator = normHandle(c.handle) === normHandle(state.user); return `<div class="c-item"><div><div class="c-user copyable-name">${escapeHtml(c.user)}${verifiedBadgeHtml(c.handle)} ${isCreator ? '<span class="c-tag">Creator</span>' : ''}</div><div>${linkMentions(c.text)}</div></div><div class="c-actions"><button type="button" class="c-like ${liked ? 'active' : ''}" onclick="toggleCommentLike('${cid}')">♥ ${(c.likes || 0) + (liked ? 1 : 0)}</button>${(isAdmin || isCreator) ? `<button class="pill-btn danger" style="padding:2px 6px;font-size:10px" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div></div>`; }).join('') : '<div style="color:var(--muted);font-size:12px">Be the first to drop a comment or @mention.</div>'; }
 window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => { e.preventDefault(); if (!state.loggedIn || !state.user) return openAuthGate('signup'); if (isBanned(state.user)) return alert("Your account is banned."); const inp = document.getElementById('commentInput'), txt = inp.value.trim(); if (!txt || !activeCommentId) return; state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { id: `c_${Date.now()}`, user: state.displayName, handle: normHandle(state.user), text: txt, likes: 0 }]; state.activity.unshift(`${state.displayName} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed(); };
-window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
+window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); showToast("Link copied"); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
 window.delMedia = async (id) => { const m = allMedia.find(x => x.id === id); if (!m || (!isSelfCreator(m) && !isAdmin)) return alert("Only the video owner can delete this video."); if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); load(); };
 
 function getFilteredMedia() { const q = (document.getElementById('searchInput').value || "").trim().toLowerCase(); let list = allMedia.filter(m => !isBanned(m.creator || '@user000000')); if (activeTab === 'circle') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@user000000'))); if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.caption || "").toLowerCase().includes(q) || (m.creatorName || m.creator || "").toLowerCase().includes(q)); return list; }
+
+function recordView(m) {
+    if (!m || viewedSet.has(m.id)) return;
+    viewedSet.add(m.id);
+    m.views = (m.views || 0) + 1;
+    const el = document.querySelector(`.reel[data-id="${m.id}"] .view-pill`);
+    if (el) el.textContent = `${fmtCount(m.views)} views`;
+    updateDoc(doc(db, "rotonmv_media", m.id), { views: increment(1) }).catch(() => {});
+}
 
 window.renderFeed = () => {
     const feed = document.getElementById('feed'), list = getFilteredMedia();
@@ -801,25 +826,69 @@ window.renderFeed = () => {
         const isSelf = isSelfCreator(m), liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
         const cover = m.thumb || videoFrameThumb(url) || "", creatorAvatar = getCreatorAvatar(m, isSelf);
-        const flt = FILTERS.includes(m.filter) ? m.filter : 'normal', preloadMode = idx === 0 ? 'auto' : 'none';
-        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video class="${flt !== 'normal' ? `flt-${flt}` : ''}" src="${url}" ${cover ? `poster="${cover}"` : ''} loop playsinline webkit-playsinline preload="${preloadMode}"></video>`;
+        const flt = FILTERS.includes(m.filter) ? m.filter : 'normal', preloadMode = idx < 2 ? 'auto' : 'metadata';
+        let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video class="${flt !== 'normal' ? `flt-${flt}` : ''}" src="${url}" ${cover ? `poster="${cover}"` : ''} playsinline webkit-playsinline preload="${preloadMode}"></video>`;
         const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
-        const capHtml = (m.caption && m.caption !== m.title) ? `<div class="caption">${m.caption}</div>` : '';
-        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${labelName}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')"><svg class="ic-svg"><use href="#ic-heart"/></svg></button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')"><svg class="ic-svg"><use href="#ic-comment"/></svg></button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')"><svg class="ic-svg"><use href="#ic-bookmark"/></svg></button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openShareSheet('${m.id}')"><svg class="ic-svg"><use href="#ic-share"/></svg></button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name">${labelName}${verifiedBadgeHtml(creator)}</span><button type="button" class="flt-pill" data-flt="${flt}" onclick="cycleReelFilter('${m.id}')">Filter: ${flt}</button></div><div class="video-title">${m.title || ''}</div>${capHtml}</div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
+        const capHtml = (m.caption && m.caption !== m.title) ? `<div class="caption">${linkMentions(m.caption)}</div>` : '';
+        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${escapeHtml(labelName)}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')"><svg class="ic-svg"><use href="#ic-heart"/></svg></button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')"><svg class="ic-svg"><use href="#ic-comment"/></svg></button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')"><svg class="ic-svg"><use href="#ic-bookmark"/></svg></button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openShareSheet('${m.id}')"><svg class="ic-svg"><use href="#ic-share"/></svg></button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name" onclick="copyUsername('${creator}')">${escapeHtml(labelName)}${verifiedBadgeHtml(creator)}</span><span class="view-pill">${fmtCount(m.views || 0)} views</span><button type="button" class="flt-pill" data-flt="${flt}" onclick="cycleReelFilter('${m.id}')">Filter: ${flt}</button></div><div class="video-title">${escapeHtml(m.title || '')}</div>${capHtml}</div><div class="seek-wrap"><span class="time-txt cur-t">00:00</span><input type="range" min="0" max="1000" value="0" step="1"><span class="time-txt dur-t">00:00</span></div></div></article>`;
     }).join('');
     if (observer) observer.disconnect();
     const reels = Array.from(feed.querySelectorAll('.reel'));
-    observer = new IntersectionObserver((entries) => { entries.forEach(entry => { const reel = entry.target, v = reel.querySelector('video'); if (!v) return; if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !document.hidden) { v.preload = 'auto'; v.currentTime = 0; v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused')); } else { v.pause(); v.currentTime = 0; v.preload = 'none'; reel.classList.remove('buffering'); } }); }, { root: feed, threshold: [0.65] });
-    reels.forEach(reel => { observer.observe(reel); const v = reel.querySelector('video'), seek = reel.querySelector('.seek-bar input'), id = reel.dataset.id; if (v) { let lastTap = 0, tapTimer = null, bufTimer = null; const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); }; v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 1400); }); ['canplay','playing','pause'].forEach(ev => v.addEventListener(ev, clearBuf)); v.onclick = () => { const now = Date.now(); if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; } else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); } }; v.addEventListener('timeupdate', () => { if (v.duration) seek.value = (v.currentTime / v.duration) * 100; }); seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 100) * v.duration; }; } });
+    observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const reel = entry.target, v = reel.querySelector('video'), id = reel.dataset.id;
+            const m = allMedia.find(x => x.id === id);
+            if (!v) return;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65 && !document.hidden) {
+                v.preload = 'auto';
+                v.play().then(() => { reel.classList.remove('paused'); if (m) recordView(m); }).catch(() => reel.classList.add('paused'));
+            } else {
+                v.pause();
+                reel.classList.remove('buffering');
+            }
+        });
+    }, { root: feed, threshold: [0.65] });
+    reels.forEach(reel => {
+        observer.observe(reel);
+        const v = reel.querySelector('video'), seek = reel.querySelector('.seek-wrap input'), curT = reel.querySelector('.cur-t'), durT = reel.querySelector('.dur-t'), id = reel.dataset.id;
+        if (!v) return;
+        let lastTap = 0, tapTimer = null, bufTimer = null, isScrubbing = false;
+        const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); };
+        v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 900); });
+        ['canplay','playing','pause','seeked'].forEach(ev => v.addEventListener(ev, clearBuf));
+        v.addEventListener('loadedmetadata', () => { durT.textContent = fmtTime(v.duration || 0); });
+        v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(() => {}); });
+        v.onclick = () => {
+            const now = Date.now();
+            if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; }
+            else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); }
+        };
+        v.addEventListener('timeupdate', () => {
+            if (isScrubbing || !v.duration) return;
+            seek.value = String(Math.round((v.currentTime / v.duration) * 1000));
+            curT.textContent = fmtTime(v.currentTime);
+        });
+        seek.addEventListener('pointerdown', () => { isScrubbing = true; });
+        seek.addEventListener('pointerup', () => { isScrubbing = false; });
+        seek.oninput = () => {
+            if (!v.duration) return;
+            const target = (Number(seek.value) / 1000) * v.duration;
+            v.currentTime = target;
+            curT.textContent = fmtTime(target);
+        };
+    });
     const first = feed.querySelector('.reel video');
-    if (first && !document.hidden) { first.currentTime = 0; first.play().then(() => first.closest('.reel').classList.remove('paused')).catch(() => first.closest('.reel').classList.add('paused')); }
+    if (first && !document.hidden) {
+        const m = allMedia.find(x => x.id === first.closest('.reel')?.dataset.id);
+        first.play().then(() => { first.closest('.reel').classList.remove('paused'); if (m) recordView(m); }).catch(() => first.closest('.reel').classList.add('paused'));
+    }
 };
 
-function tileHtml(m, showManage = false) { const cover = m.thumb || videoFrameThumb(m.url) || ""; const media = cover ? `<img src="${cover}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<video src="${normalizeUrl(m.url)}#t=0.5" preload="metadata" muted playsinline></video>`; const delBtn = (showManage && manageMode && isSelfCreator(m)) ? `<button type="button" class="pill-btn danger" style="position:absolute;top:6px;right:6px;padding:4px 8px;font-size:10px" onclick="event.stopPropagation();delMedia('${m.id}')">Delete</button>` : ''; const onClick = showManage ? `openVideoManageSheet('${m.id}')` : `jumpToChapter('${m.id}',0)`; return `<div class="tile" onclick="${onClick}">${delBtn}${media}<p>${m.title}</p></div>`; }
-function renderVault() { const grid = document.getElementById('vaultGrid'); grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open Share → Save frame to Vault.</div>'; }
-function renderProfileGrid() { const mBar = document.getElementById('manageBar'); mBar.classList.toggle('open', activeProfileTab === 'videos'); if (activeProfileTab === 'vault') { document.getElementById('meGrid').innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No vault frames yet.</div>'; return; } let items = [], showManage = false; if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showManage = true; } else if (activeProfileTab === 'liked') items = allMedia.filter(m => state.likes.includes(m.id)); else items = allMedia.filter(m => state.saved.includes(m.id)); document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showManage)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`; }
-function renderProfile() { updateBanBanner(); const outCard = document.getElementById('loggedOutCard'), inCard = document.getElementById('loggedInCard'); if (!state.loggedIn || !state.user) { outCard.style.display = 'block'; inCard.style.display = 'none'; return; } outCard.style.display = 'none'; inCard.style.display = 'block'; document.getElementById('meAvatar').src = state.avatar || 'logo.png'; document.getElementById('meDisplayName').innerHTML = `${state.displayName}${verifiedBadgeHtml(state.user)}`; document.getElementById('meHandle').textContent = state.user; document.getElementById('meBio').textContent = state.bio || ''; const myCount = allMedia.filter(m => isSelfCreator(m)).length; document.getElementById('meStats').textContent = `${myCount} Videos · ${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved`; renderProfileGrid(); }
-function renderAdminShell() { const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@user000000'))])).filter(Boolean); const banCount = Object.keys(bannedMap).length, verCount = Object.keys(verifiedMap).length; document.getElementById('adminStats').textContent = `${handles.length} Accounts · ${verCount} Verified · ${banCount} Banned · ${allMedia.length} Videos`; document.getElementById('adminUsersList').innerHTML = handles.map(h => { const banned = isBanned(h), ver = isVerified(h); return `<div class="admin-row"><div><strong>${h}</strong>${verifiedBadgeHtml(h)} <span class="${banned ? 'badge-ban' : 'badge-ok'}">${banned ? 'BANNED' : 'ACTIVE'}</span>${banned ? `<div style="color:#fca5a5;margin-top:2px">${bannedMap[h].reason || ''}</div>` : ''}</div><div style="display:flex;gap:6px"><button class="pill-btn ${ver ? '' : 'verified'}" onclick="toggleVerify('${h}')">${ver ? 'Unverify' : 'Verify ✓'}</button><button class="pill-btn danger" onclick="banUser('${h}')">Instant Ban</button></div></div>`; }).join('') || '<div style="color:var(--muted)">No accounts yet.</div>'; document.getElementById('adminTabVideos').innerHTML = allMedia.map(m => { const creator = normHandle(m.creator || '@user000000'); return `<div class="admin-row"><div><strong>${m.title}</strong> <span style="color:var(--muted)">by ${m.creatorName || creator}</span></div><div style="display:flex;gap:6px"><button class="pill-btn verified" onclick="toggleVerify('${creator}')">${isVerified(creator) ? 'Unverify' : 'Verify'}</button><button class="pill-btn danger" onclick="banUser('${creator}','Video violation')">Ban & Wipe</button><button class="pill-btn danger" onclick="delMedia('${m.id}')">Delete</button></div></div>`; }).join('') || '<div style="color:var(--muted)">No videos.</div>'; document.getElementById('adminLogsList').innerHTML = state.activity.map(x => `<div class="c-item">${x}</div>`).join('') || '<div style="color:var(--muted)">No logs.</div>'; }
+function tileHtml(m, showManage = false) { const cover = m.thumb || videoFrameThumb(m.url) || ""; const media = cover ? `<img src="${cover}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<video src="${normalizeUrl(m.url)}#t=0.5" preload="metadata" muted playsinline></video>`; const delBtn = (showManage && manageMode && isSelfCreator(m)) ? `<button type="button" class="pill-btn danger" style="position:absolute;top:6px;right:6px;padding:4px 8px;font-size:10px" onclick="event.stopPropagation();delMedia('${m.id}')">Delete</button>` : ''; const onClick = showManage ? `openVideoManageSheet('${m.id}')` : `jumpToChapter('${m.id}',0)`; return `<div class="tile" onclick="${onClick}">${delBtn}${media}<p>${escapeHtml(m.title)}</p></div>`; }
+function renderVault() { const grid = document.getElementById('vaultGrid'); grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${escapeHtml(item.title)}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open Share → Save frame to Vault.</div>'; }
+function renderProfileGrid() { const mBar = document.getElementById('manageBar'); mBar.classList.toggle('open', activeProfileTab === 'videos'); if (activeProfileTab === 'vault') { document.getElementById('meGrid').innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${escapeHtml(item.title)}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No vault frames yet.</div>'; return; } let items = [], showManage = false; if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showManage = true; } else if (activeProfileTab === 'liked') items = allMedia.filter(m => state.likes.includes(m.id)); else items = allMedia.filter(m => state.saved.includes(m.id)); document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showManage)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`; }
+function renderProfile() { updateBanBanner(); const outCard = document.getElementById('loggedOutCard'), inCard = document.getElementById('loggedInCard'); if (!state.loggedIn || !state.user) { outCard.style.display = 'block'; inCard.style.display = 'none'; return; } outCard.style.display = 'none'; inCard.style.display = 'block'; document.getElementById('meAvatar').src = state.avatar || 'logo.png'; document.getElementById('meDisplayName').innerHTML = `${escapeHtml(state.displayName)}${verifiedBadgeHtml(state.user)}`; document.getElementById('meHandle').textContent = state.user; document.getElementById('meBio').textContent = state.bio || ''; const myCount = allMedia.filter(m => isSelfCreator(m)).length; document.getElementById('meStats').textContent = `${myCount} Videos · ${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved`; renderProfileGrid(); }
+function renderAdminShell() { const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@user000000'))])).filter(Boolean); const banCount = Object.keys(bannedMap).length, verCount = Object.keys(verifiedMap).length; document.getElementById('adminStats').textContent = `${handles.length} Accounts · ${verCount} Verified · ${banCount} Banned · ${allMedia.length} Videos`; document.getElementById('adminUsersList').innerHTML = handles.map(h => { const banned = isBanned(h), ver = isVerified(h); return `<div class="admin-row"><div><strong>${h}</strong>${verifiedBadgeHtml(h)} <span class="${banned ? 'badge-ban' : 'badge-ok'}">${banned ? 'BANNED' : 'ACTIVE'}</span>${banned ? `<div style="color:#fca5a5;margin-top:2px">${escapeHtml(bannedMap[h].reason || '')}</div>` : ''}</div><div style="display:flex;gap:6px"><button class="pill-btn ${ver ? '' : 'verified'}" onclick="toggleVerify('${h}')">${ver ? 'Unverify' : 'Verify ✓'}</button><button class="pill-btn danger" onclick="banUser('${h}')">Instant Ban</button></div></div>`; }).join('') || '<div style="color:var(--muted)">No accounts yet.</div>'; document.getElementById('adminTabVideos').innerHTML = allMedia.map(m => { const creator = normHandle(m.creator || '@user000000'); return `<div class="admin-row"><div><strong>${escapeHtml(m.title)}</strong> <span style="color:var(--muted)">by ${escapeHtml(m.creatorName || creator)} · ${fmtCount(m.views || 0)} views</span></div><div style="display:flex;gap:6px"><button class="pill-btn verified" onclick="toggleVerify('${creator}')">${isVerified(creator) ? 'Unverify' : 'Verify'}</button><button class="pill-btn danger" onclick="banUser('${creator}','Video violation')">Ban & Wipe</button><button class="pill-btn danger" onclick="delMedia('${m.id}')">Delete</button></div></div>`; }).join('') || '<div style="color:var(--muted)">No videos.</div>'; document.getElementById('adminLogsList').innerHTML = state.activity.map(x => `<div class="c-item">${escapeHtml(x)}</div>`).join('') || '<div style="color:var(--muted)">No logs.</div>'; }
 
 checkAdminRoute();
 load();
