@@ -24,14 +24,29 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .copyable-name,.copy-handle{user-select:text;-webkit-user-select:text;cursor:pointer}
 
 .v-badge{
+  position:relative;
   display:inline-flex;align-items:center;justify-content:center;
-  width:15px;height:15px;border-radius:50%;
-  background:linear-gradient(135deg,#38bdf8,#a855f7);
-  color:#050712;font-size:10px;font-weight:900;line-height:1;
-  vertical-align:middle;margin-left:4px;
-  box-shadow:0 0 8px rgba(56,189,248,0.55);flex-shrink:0;
+  width:17px;height:17px;
+  margin-left:5px;
+  vertical-align:middle;
+  flex-shrink:0;
+  color:#050712;
+  filter:drop-shadow(0 0 6px rgba(56,189,248,0.75)) drop-shadow(0 0 10px rgba(168,85,247,0.45));
 }
-.v-badge::before{content:"✓";}
+.v-badge::before{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#38bdf8 0%,#a855f7 55%,#ec4899 100%);
+  clip-path:polygon(50% 0%,88% 18%,100% 54%,78% 92%,50% 100%,22% 92%,0% 54%,12% 18%);
+  border-radius:3px;
+}
+.v-badge::after{
+  content:"✓";
+  position:relative;z-index:1;
+  font-size:10px;font-weight:900;line-height:1;
+  color:#060916;
+  transform:translateY(-0.5px);
+}
 
 .mention{color:var(--cyan);font-weight:700}
 .ic-svg{width:20px;height:20px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -50,9 +65,12 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tab-btn.active{background:var(--grad);color:#fff}
 .top-search-btn{width:34px;height:34px;border-radius:10px;background:#121631;border:1px solid var(--border);color:#fff;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 
-/* Background Upload Toast */
-.bg-upload-bar{display:none;position:fixed;top:56px;left:12px;right:12px;z-index:95;background:rgba(18,22,49,0.96);border:1px solid var(--cyan);border-radius:12px;padding:8px 12px;font-size:12px;color:#fff;align-items:center;justify-content:space-between;gap:10px}
+/* Background Upload Toast + Percentage Bar */
+.bg-upload-bar{display:none;position:fixed;top:56px;left:12px;right:12px;z-index:95;background:rgba(18,22,49,0.97);border:1px solid var(--cyan);border-radius:12px;padding:8px 12px;font-size:12px;color:#fff;flex-direction:column;gap:6px}
 .bg-upload-bar.open{display:flex}
+.bg-upload-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bg-progress-track{width:100%;height:5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden}
+.bg-progress-fill{height:100%;width:0%;background:var(--grad);transition:width 0.16s ease}
 
 /* Search Overlay */
 .search-overlay{display:none;position:fixed;top:0;left:0;right:0;z-index:120;background:var(--surface);padding:10px 12px;border-bottom:1px solid var(--border);gap:8px;align-items:center}
@@ -259,8 +277,13 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 </div>
 
 <div class="bg-upload-bar" id="bgUploadBar">
-  <span id="bgUploadText">Uploading in background...</span>
-  <span style="color:var(--cyan);font-weight:700">Live</span>
+  <div class="bg-upload-top">
+    <span id="bgUploadText">Uploading in background...</span>
+    <span id="bgUploadPct" style="color:var(--cyan);font-weight:800">0%</span>
+  </div>
+  <div class="bg-progress-track">
+    <div class="bg-progress-fill" id="bgUploadFill"></div>
+  </div>
 </div>
 
 <div class="search-overlay" id="searchOverlay">
@@ -674,7 +697,31 @@ window.toggleDropLoop = (id) => {
     showToast(nextEnabled ? `Replay from ${fmtTime(dropLoopMap[id].time)}` : 'Full loop');
 };
 
-/* Background Upload */
+/* Background Upload with Percentage */
+function uploadFileWithProgress(url, formData, onProgress) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", url);
+        xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable && typeof onProgress === 'function') {
+                onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+            }
+        };
+        xhr.onload = () => {
+            let data = {};
+            try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+            if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
+                if (typeof onProgress === 'function') onProgress(100);
+                resolve(data);
+            } else {
+                reject(new Error(data?.error?.message || `Cloudinary failed (${xhr.status})`));
+            }
+        };
+        xhr.onerror = () => reject(new Error("Network error during upload"));
+        xhr.send(formData);
+    });
+}
+
 window.toggleUploadBox = (open = true) => { if (open && (!state.loggedIn || !state.user)) { pendingAuthAction = () => document.getElementById('uploadSheet').classList.add('open'); openAuthGate('signup'); return; } if (open && isBanned(state.user)) { alert("Your account is banned."); return; } document.getElementById('uploadSheet').classList.toggle('open', open); if (open) { pauseAllMedia(); document.getElementById('upStatus').textContent = ''; } };
 window.toggleUrlRow = () => { const r = document.getElementById('urlRow'); r.style.display = r.style.display === 'none' ? 'block' : 'none'; };
 window.onVideoFilePicked = (e) => { const file = e.target.files?.[0]; if (!file) return; document.getElementById('pickedFileName').textContent = file.name; const v = document.createElement('video'); v.src = URL.createObjectURL(file); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.onloadedmetadata = () => { frameExtractorVideo = v; const maxT = Math.max(0.2, Math.min(v.duration || 5, 30)); const s = document.getElementById('frameScrub'); s.max = String(maxT); s.value = String(Math.min(0.6, maxT)); document.getElementById('frameScrubWrap').style.display = 'block'; seekCoverFrame(s.value); }; };
@@ -693,13 +740,26 @@ window.uploadMedia = async () => {
     titleEl.value = ''; capEl.value = ''; linkEl.value = ''; fileEl.value = ''; capturedFrameDataUrl = ''; capturedFrameTime = 0; pickUploadFilter('normal');
     document.getElementById('pickedFileName').textContent = ''; document.getElementById('coverPreviewImg').classList.remove('ready'); document.getElementById('coverPlaceholder').style.display = 'block'; document.getElementById('frameScrubWrap').style.display = 'none';
     toggleUploadBox(false);
-    const bar = document.getElementById('bgUploadBar'), txt = document.getElementById('bgUploadText');
-    bar.classList.add('open'); txt.textContent = `Posting "${job.title}" in background...`;
+    const bar = document.getElementById('bgUploadBar'), txt = document.getElementById('bgUploadText'), pctEl = document.getElementById('bgUploadPct'), fillEl = document.getElementById('bgUploadFill');
+    const setPct = (p) => { const v = Math.max(0, Math.min(100, Number(p || 0))); if (pctEl) pctEl.textContent = `${v}%`; if (fillEl) fillEl.style.width = `${v}%`; };
+    bar.classList.add('open'); txt.textContent = `Posting "${job.title}"...`; setPct(0);
     (async () => {
         try {
             let finalUrl = normalizeUrl(job.rawLink), thumbUrl = job.thumb;
-            if (!finalUrl && job.file) { const fd = new FormData(); fd.append("file", job.file); fd.append("upload_preset", "rotonmv_upload"); const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || `Cloudinary failed (${r.status})`); finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = videoFrameThumb(d.secure_url); }
+            if (!finalUrl && job.file) {
+                const fd = new FormData(); fd.append("file", job.file); fd.append("upload_preset", "rotonmv_upload");
+                const d = await uploadFileWithProgress(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", fd, (p) => {
+                    txt.textContent = `Uploading "${job.title}"...`;
+                    setPct(p);
+                });
+                finalUrl = d.secure_url;
+                if (!thumbUrl) thumbUrl = videoFrameThumb(d.secure_url);
+            } else {
+                setPct(75);
+            }
+            txt.textContent = `Saving "${job.title}"...`;
             await addDoc(collection(db, "rotonmv_media"), { title: job.title, caption: job.caption, filter: job.filter, creator: job.creator, creatorName: job.creatorName, creatorAvatar: job.creatorAvatar, type: "short", url: finalUrl, thumb: thumbUrl, coverSec: job.coverSec, likes: 0, shares: 0, views: 0, createdAt: Date.now() });
+            setPct(100);
             state.activity.unshift(`${job.creatorName} uploaded "${job.title}"`); saveState();
             txt.textContent = `Posted "${job.title}"`; setTimeout(() => bar.classList.remove('open'), 2200);
             await load();
