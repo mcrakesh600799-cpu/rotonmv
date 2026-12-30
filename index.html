@@ -38,7 +38,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .search-overlay.open{display:flex}
 .search-overlay input{flex:1;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 
-/* Main Feed (60fps GPU-friendly scroll-snap) */
+/* Main Feed */
 .feed{height:calc(100dvh - 76px);width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;contain:layout style paint;transform:translateZ(0)}
 .feed::-webkit-scrollbar{display:none}
 .reel{position:relative;height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#050712;overflow:hidden;contain:strict}
@@ -230,7 +230,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
         <div>
           <div class="copyable-name" style="font-size:16px;font-weight:800" id="meDisplayName">Player</div>
           <div class="no-copy-handle" style="font-size:12px;color:var(--cyan)" id="meHandle">@user000000</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Following · 0 Likes · 0 Saved · Slots: 0/10</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px" id="meStats">0 Videos · 0 Following · 0 Likes · 0 Saved</div>
         </div>
       </div>
       <div class="profile-bio" id="meBio">Anime shorts & creator account.</div>
@@ -241,7 +241,6 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
       </div>
     </div>
 
-    <!-- TikTok-style separate tabs -->
     <div class="profile-subtabs">
       <button type="button" class="ps-btn active" data-ptab="videos" onclick="switchProfileTab('videos')">Your Videos</button>
       <button type="button" class="ps-btn" data-ptab="liked" onclick="switchProfileTab('liked')">Liked</button>
@@ -463,11 +462,8 @@ const state = {
     activity: JSON.parse(localStorage.getItem('rt_activity') || '["Welcome to ROTONMV PULSE!"]')
 };
 
-/* Stop ALL background video/audio when leaving app or tab */
 function pauseAllMedia() {
-    document.querySelectorAll('video').forEach(v => {
-        try { v.pause(); } catch (_) {}
-    });
+    document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (_) {} });
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAllMedia(); });
 window.addEventListener('pagehide', pauseAllMedia);
@@ -490,6 +486,13 @@ function isSelfCreator(m) {
     const mh = normHandle(state.user), ch = normHandle(m.creator || '');
     const mn = (state.displayName || '').trim().toLowerCase(), cn = (m.creatorName || '').trim().toLowerCase();
     return (mh && ch && mh === ch) || (mn && cn && mn === cn);
+}
+function getCreatorAvatar(m, isSelf) {
+    if (isSelf) return state.avatar || 'logo.png';
+    if (m.creatorAvatar) return m.creatorAvatar;
+    const nh = normHandle(m.creator || '');
+    const found = allUsers.find(u => normHandle(u.handle) === nh);
+    return found?.avatar || 'logo.png';
 }
 function persistAccounts() { localStorage.setItem('rt_active_accounts', JSON.stringify(activeAccounts.slice(0, MAX_ACTIVE_ACCOUNTS))); localStorage.setItem('rt_vault_accounts', JSON.stringify(vaultAccounts)); }
 function saveState() {
@@ -588,7 +591,7 @@ window.submitUserSignup = async (e) => {
     for (let i = 0; i < 8; i++) { const snap = await getDoc(doc(db, "rotonmv_users", handleDocId(h))).catch(() => null); if (!snap?.exists() && !activeAccounts.some(a => a.handle === h)) break; h = generateAutoHandle(); }
     const newAcc = { handle: h, displayName: name, bio: 'Anime shorts creator.', avatar: 'logo.png', password: pw, recoveryCode: generateRecoveryCode() };
     activeAccounts.push(newAcc); persistAccounts();
-    await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: name, verified: false, lastActive: Date.now() }).catch(() => {});
+    await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: name, avatar: 'logo.png', verified: false, lastActive: Date.now() }).catch(() => {});
     state.loggedIn = true; state.user = h; state.displayName = name; state.bio = newAcc.bio; state.avatar = newAcc.avatar; saveState();
     const cb = pendingAuthAction; pendingAuthAction = null;
     document.getElementById('authGateModal').classList.remove('open');
@@ -628,7 +631,14 @@ window.recoverAccount = (h) => { if (activeAccounts.length >= MAX_ACTIVE_ACCOUNT
 window.openEditProfile = () => { draftAvatar = state.avatar || 'logo.png'; document.getElementById('editAvatarImg').src = draftAvatar; document.getElementById('editNameInput').value = state.displayName; document.getElementById('editHandleLocked').textContent = state.user; document.getElementById('editBioInput').value = state.bio; document.getElementById('editProfileShell').classList.add('open'); };
 window.closeEditProfile = () => { document.getElementById('editProfileShell').classList.remove('open'); };
 window.handleAvatarPick = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = 220; c.height = 220; c.getContext('2d').drawImage(img, 0, 0, 220, 220); draftAvatar = c.toDataURL('image/jpeg', 0.8); document.getElementById('editAvatarImg').src = draftAvatar; }; img.src = r.result; }; r.readAsDataURL(f); };
-window.saveProfileEdits = async () => { state.displayName = document.getElementById('editNameInput').value.trim() || 'Player'; state.bio = document.getElementById('editBioInput').value.trim(); state.avatar = draftAvatar || 'logo.png'; saveState(); await setDoc(doc(db, "rotonmv_users", handleDocId(state.user)), { handle: state.user, displayName: state.displayName, verified: isVerified(state.user), lastActive: Date.now() }, { merge: true }).catch(() => {}); closeEditProfile(); renderProfile(); renderFeed(); };
+window.saveProfileEdits = async () => {
+    state.displayName = document.getElementById('editNameInput').value.trim() || 'Player';
+    state.bio = document.getElementById('editBioInput').value.trim();
+    state.avatar = draftAvatar || 'logo.png';
+    saveState();
+    await setDoc(doc(db, "rotonmv_users", handleDocId(state.user)), { handle: state.user, displayName: state.displayName, avatar: state.avatar, verified: isVerified(state.user), lastActive: Date.now() }, { merge: true }).catch(() => {});
+    closeEditProfile(); renderProfile(); renderFeed();
+};
 
 window.toggleSearch = (o) => { document.getElementById('searchOverlay').classList.toggle('open', o); if (o) setTimeout(() => document.getElementById('searchInput').focus(), 50); };
 window.switchTab = (t) => { activeTab = t; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); switchBottom('feed'); renderFeed(); };
@@ -677,7 +687,6 @@ async function load() {
     } catch (_) { document.getElementById('feed').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">No videos available</div>'; }
 }
 
-/* Multi-user repost allowed: creates a new Firestore doc per user upload */
 window.uploadMedia = async () => {
     if (!state.loggedIn || !state.user) return openAuthGate('signup');
     if (isBanned(state.user)) return alert("Your account is banned.");
@@ -698,9 +707,16 @@ window.uploadMedia = async () => {
         }
         const creator = normHandle(state.user);
         await addDoc(collection(db, "rotonmv_media"), {
-            title: t, creator, creatorName: state.displayName || creator,
-            type: "short", url: finalUrl, thumb: thumbUrl,
-            likes: 0, shares: 0, createdAt: Date.now()
+            title: t,
+            creator,
+            creatorName: state.displayName || creator,
+            creatorAvatar: state.avatar || "logo.png",
+            type: "short",
+            url: finalUrl,
+            thumb: thumbUrl,
+            likes: 0,
+            shares: 0,
+            createdAt: Date.now()
         });
         state.activity.unshift(`${state.displayName || creator} uploaded "${t}"`); saveState();
         st.textContent = "Published";
@@ -746,10 +762,11 @@ window.renderFeed = () => {
         const isSelf = isSelfCreator(m), liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
         const cover = m.thumb || videoFrameThumb(url) || "";
+        const creatorAvatar = getCreatorAvatar(m, isSelf);
         const preloadMode = idx === 0 ? 'auto' : (idx === 1 ? 'metadata' : 'none');
         let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video src="${url}" ${cover ? `poster="${cover}"` : ''} loop playsinline webkit-playsinline preload="${preloadMode}"></video>`;
         const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
-        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">⏳ Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${cover || 'logo.png'}" alt="" onerror="this.style.opacity='0.2'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author copyable-name">${labelName}</div><div class="caption">${m.title}</div><a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored"><span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span><span>›</span></a></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
+        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">⏳ Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${labelName}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div></div><div class="meta"><div class="author copyable-name">${labelName}</div><div class="caption">${m.title}</div><a class="ad-strip" href="${adConfig.href}" rel="nofollow sponsored"><span><span class="ad-tag">${adConfig.label}</span>${adConfig.text}</span><span>›</span></a></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
     }).join('');
     if (observer) observer.disconnect();
     const reels = Array.from(feed.querySelectorAll('.reel'));
