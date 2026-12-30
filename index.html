@@ -56,25 +56,25 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tap-heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.35);font-size:96px;color:var(--pink);pointer-events:none;opacity:0;z-index:28;transition:transform 0.24s cubic-bezier(0.2,1.3,0.4,1),opacity 0.3s ease}
 .tap-heart.pop{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 
-/* Right Action Rail */
-.rail{position:absolute;right:10px;bottom:92px;z-index:25;display:flex;flex-direction:column;align-items:center;gap:10px}
-.avatar-wrap{position:relative;width:46px;height:46px;margin-bottom:4px}
-.avatar-wrap img{width:46px;height:46px;border-radius:14px;object-fit:cover;border:1.5px solid var(--cyan);background:#121631}
+/* Clean TikTok-like Right Rail (4 core items + More inside sheet) */
+.rail{position:absolute;right:10px;bottom:86px;z-index:25;display:flex;flex-direction:column;align-items:center;gap:12px}
+.avatar-wrap{position:relative;width:48px;height:48px;margin-bottom:4px}
+.avatar-wrap img{width:48px;height:48px;border-radius:15px;object-fit:cover;border:1.5px solid var(--cyan);background:#121631}
 .follow-plus{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:7px;background:var(--grad);color:#fff;border:1px solid var(--bg);font-size:12px;font-weight:900;line-height:1;cursor:pointer}
 .follow-plus.followed{background:#22c55e;color:#052e16}
 .rail-item{display:flex;flex-direction:column;align-items:center;gap:2px}
-.rail-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:rgba(18,22,49,0.88);color:#fff;font-size:18px;cursor:pointer;line-height:1;transition:transform 0.12s}
+.rail-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--border);background:rgba(18,22,49,0.88);color:#fff;font-size:19px;cursor:pointer;line-height:1;transition:transform 0.12s}
 .rail-btn:active{transform:scale(0.88)}
 .rail-btn.liked{border-color:var(--pink);color:var(--pink);background:rgba(236,72,153,0.2)}
 .rail-btn.saved{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,0.2)}
-.rail-btn.danger-ic{border-color:rgba(239,68,68,0.7);color:#fca5a5}
 .rail-count{font-size:10px;font-weight:700;color:#e2e8f0}
 
 /* Bottom Meta */
-.meta{position:absolute;left:12px;right:68px;bottom:16px;z-index:25;display:flex;flex-direction:column;gap:5px}
+.meta{position:absolute;left:12px;right:70px;bottom:16px;z-index:25;display:flex;flex-direction:column;gap:5px}
+.author-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .author{font-size:13px;font-weight:800;color:var(--cyan)}
+.more-pill{background:rgba(18,22,49,0.88);border:1px solid var(--border);color:#e2e8f0;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;cursor:pointer}
 .caption{font-size:13px;line-height:1.35;color:#fff}
-.chapter-chip{align-self:flex-start;background:rgba(18,22,49,0.9);border:1px solid rgba(56,189,248,0.5);color:var(--cyan);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer}
 .seek-bar{position:absolute;left:0;right:0;bottom:0;z-index:30}
 .seek-bar input{width:100%;height:3px;accent-color:var(--cyan);cursor:pointer;display:block}
 
@@ -87,8 +87,8 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .tile p{padding:8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Profile Sub-Tabs */
-.profile-subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin:10px 0 10px}
-.ps-btn{background:none;border:none;color:var(--muted);font-size:12px;font-weight:800;padding:8px 6px;border-radius:9px;cursor:pointer}
+.profile-subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin:10px 0 10px}
+.ps-btn{background:none;border:none;color:var(--muted);font-size:11px;font-weight:800;padding:8px 4px;border-radius:9px;cursor:pointer}
 .ps-btn.active{background:var(--surface-2);color:#fff;border:1px solid rgba(56,189,248,0.35)}
 
 .card-box{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
@@ -105,6 +105,23 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .fg input,.fg textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 .link-action{background:none;border:none;color:var(--cyan);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 0}
 .ban-alert{background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fecaca;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:10px;display:none}
+
+/* Inbox / Chat UI */
+.chat-thread{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.chat-thread img{width:44px;height:44px;border-radius:13px;object-fit:cover;border:1px solid var(--cyan)}
+.chat-shell{display:none;position:fixed;inset:0;z-index:180;background:var(--bg);flex-direction:column}
+.chat-shell.open{display:flex}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.35;position:relative;word-break:break-word}
+.msg.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--surface-2);border:1px solid var(--border);color:#fff;border-bottom-left-radius:4px}
+.msg-meta{font-size:10px;opacity:0.78;margin-top:3px;display:flex;justify-content:space-between;gap:8px}
+.msg-reply-quote{font-size:11px;padding:4px 7px;border-radius:8px;background:rgba(0,0,0,0.22);margin-bottom:4px;border-left:2px solid #fff}
+.emoji-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:var(--surface);border-top:1px solid var(--border)}
+.emoji-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:15px;cursor:pointer;flex-shrink:0}
+.chat-input-bar{display:flex;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--border)}
+.chat-input-bar input{flex:1;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
 
 /* Upload Sheet */
 .upload-sheet{display:none;position:fixed;inset:0;z-index:210;background:var(--bg);overflow-y:auto;padding:14px 14px 30px}
@@ -132,14 +149,14 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .edit-row:last-child{border-bottom:none;padding-bottom:0}
 .edit-label{font-size:11px;color:var(--muted);margin-bottom:5px}
 
-/* Bottom Dock (3 clean items: Feed, Studio, Profile) */
+/* Bottom Dock (4 items: Feed, Vault, Inbox, Profile) */
 .dock-wrap{position:fixed;left:12px;right:12px;bottom:10px;z-index:90;display:flex;justify-content:center;pointer-events:none}
-.bottom-nav{pointer-events:auto;width:100%;max-width:420px;height:56px;background:rgba(18,22,49,0.96);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 6px}
+.bottom-nav{pointer-events:auto;width:100%;max-width:460px;height:56px;background:rgba(18,22,49,0.96);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 6px}
 .b-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;cursor:pointer;padding:6px;border-radius:12px}
 .b-btn span.ic{font-size:17px;line-height:1}
 .b-btn.active{color:#fff;background:rgba(56,189,248,0.14)}
 
-/* Comment Sheet */
+/* Comment & More Sheets */
 .sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:150;align-items:flex-end}
 .sheet-overlay.open{display:flex}
 .sheet{width:100%;max-width:560px;margin:0 auto;max-height:72dvh;background:var(--surface);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -149,6 +166,8 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 .c-user{font-weight:800;color:var(--cyan);margin-bottom:2px}
 .comment-form{display:flex;gap:8px}
 .comment-form input{flex:1;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;outline:none}
+.sheet-action{width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--border);color:#fff;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.sheet-action.danger{border-color:rgba(239,68,68,0.6);color:#fca5a5}
 
 /* Modals */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:200;align-items:center;justify-content:center;padding:16px}
@@ -192,21 +211,34 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
 
 <main class="feed" id="feed"></main>
 
-<!-- Unique Feature: Frame Vault (Chapter Snapshots & Quick Jump) -->
+<!-- Frame Vault -->
 <section class="sub-view" id="viewStudio">
   <div class="card-box">
     <div style="font-size:15px;font-weight:800;color:var(--cyan);margin-bottom:4px">Frame Vault</div>
-    <div style="font-size:12px;color:var(--muted)">Save highlight frames from any reel as quick-jump chapters. Tap a frame to jump straight to that moment.</div>
+    <div style="font-size:12px;color:var(--muted)">Save highlight frames from any reel as quick-jump chapters.</div>
   </div>
   <div class="grid-2" id="vaultGrid"></div>
 </section>
 
+<!-- Inbox -->
+<section class="sub-view" id="viewInbox">
+  <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <div>
+      <div style="font-size:15px;font-weight:800;color:var(--cyan)">Inbox</div>
+      <div style="font-size:11px;color:var(--muted)">Direct messages, reactions & creator rooms</div>
+    </div>
+    <button class="pill-btn primary" onclick="openNewChatPrompt()">+ Chat</button>
+  </div>
+  <div id="chatThreadsList"></div>
+</section>
+
+<!-- Profile -->
 <section class="sub-view" id="viewProfile">
   <div class="ban-alert" id="banBanner"></div>
 
   <div id="loggedOutCard" class="card-box" style="text-align:center;padding:24px 16px">
     <div style="font-size:16px;font-weight:800;margin-bottom:6px">Create an account to continue</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Sign up or log in to like, comment, follow, or upload videos.</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Sign up or log in to like, comment, follow, chat, or upload videos.</div>
     <div style="display:flex;gap:8px;justify-content:center">
       <button class="pill-btn primary" onclick="openAuthGate('signup')">Sign up</button>
       <button class="pill-btn" onclick="openAuthGate('login')">Log in</button>
@@ -233,13 +265,46 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     </div>
 
     <div class="profile-subtabs">
-      <button type="button" class="ps-btn active" data-ptab="videos" onclick="switchProfileTab('videos')">Your Videos</button>
+      <button type="button" class="ps-btn active" data-ptab="videos" onclick="switchProfileTab('videos')">Videos</button>
       <button type="button" class="ps-btn" data-ptab="liked" onclick="switchProfileTab('liked')">Liked</button>
       <button type="button" class="ps-btn" data-ptab="saved" onclick="switchProfileTab('saved')">Saved</button>
+      <button type="button" class="ps-btn" data-ptab="vault" onclick="switchProfileTab('vault')">Vault</button>
     </div>
     <div class="grid-2" id="meGrid"></div>
   </div>
 </section>
+
+<!-- Chat Room Screen -->
+<section class="chat-shell" id="chatShell">
+  <div class="chat-head">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="pill-btn" onclick="closeChatRoom()">←</button>
+      <div>
+        <div style="font-size:14px;font-weight:800" id="chatPeerName">Chat</div>
+        <div style="font-size:11px;color:var(--cyan)" id="chatPeerStatus">Online</div>
+      </div>
+    </div>
+    <button class="pill-btn" onclick="clearCurrentChat()">Clear</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div id="replyBar" style="display:none;padding:6px 12px;background:var(--surface-2);font-size:11px;color:var(--cyan);justify-content:space-between;align-items:center">
+    <span id="replyText">Replying...</span>
+    <button class="pill-btn" style="padding:2px 7px;font-size:10px" onclick="cancelReply()">✕</button>
+  </div>
+  <div class="emoji-bar" id="emojiBar"></div>
+  <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
+    <input type="text" id="chatInput" placeholder="Message..." autocomplete="off">
+    <button class="pill-btn primary" type="submit">Send</button>
+  </form>
+</section>
+
+<!-- More Options Sheet (TikTok-style clean menu) -->
+<div class="sheet-overlay" id="moreSheet" onclick="if(event.target===this)closeMoreSheet()">
+  <div class="sheet">
+    <div class="sheet-head"><span id="moreSheetTitle">Options</span><button class="pill-btn" onclick="closeMoreSheet()">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:8px" id="moreSheetActions"></div>
+  </div>
+</div>
 
 <!-- Studio Upload Screen -->
 <section class="upload-sheet" id="uploadSheet">
@@ -314,7 +379,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
     <div class="edit-card">
       <div class="edit-row"><div class="edit-label">Name (copyable)</div><input type="text" id="editNameInput" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:14px"></div>
       <div class="edit-row"><div class="edit-label">Username (locked)</div><div class="no-copy-handle" id="editHandleLocked" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--cyan);font-size:14px;font-weight:700">@user000000</div></div>
-      <div class="edit-row"><div class="edit-label">Bio</div><textarea id="editBioInput" rows="3" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;resize:vertical"></textarea></div>
+      <div class="edit-row"><div class="edit-label">Bio / Note</div><textarea id="editBioInput" rows="3" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:#fff;font-size:13px;resize:vertical"></textarea></div>
     </div>
   </div>
 </section>
@@ -369,6 +434,7 @@ html,body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden;u
   <nav class="bottom-nav">
     <button class="b-btn active" data-nav="feed" onclick="switchBottom('feed')"><span class="ic">⚡</span>Feed</button>
     <button class="b-btn" data-nav="studio" onclick="switchBottom('studio')"><span class="ic">🎞</span>Vault</button>
+    <button class="b-btn" data-nav="inbox" onclick="switchBottom('inbox')"><span class="ic">✉</span>Inbox</button>
     <button class="b-btn" data-nav="profile" onclick="switchBottom('profile')"><span class="ic">◉</span>Profile</button>
   </nav>
 </div>
@@ -429,10 +495,11 @@ const db = getFirestore(app);
 const dBase = p1 + "drive." + "google.com";
 const ADMIN_PASS = "roton123";
 const MAX_ACTIVE_ACCOUNTS = 10;
+const EMOJIS = ["🔥","😂","❤️","😮","👏","🎶","⚡","🫡","💯","🫶","😎","✨"];
 
 let isAdmin = false, allMedia = [], allUsers = [], bannedMap = {}, verifiedMap = {}, draftAvatar = "";
-let activeTab = 'foryou', activeProfileTab = 'videos', activeCommentId = null, observer = null, pendingAuthAction = null;
-let frameExtractorVideo = null, capturedFrameDataUrl = "", capturedFrameTime = 0;
+let activeTab = 'foryou', activeProfileTab = 'videos', activeCommentId = null, activeChatPeer = null, replyTarget = null;
+let observer = null, pendingAuthAction = null, frameExtractorVideo = null, capturedFrameDataUrl = "", capturedFrameTime = 0;
 let activeAccounts = JSON.parse(localStorage.getItem('rt_active_accounts') || '[]');
 let vaultAccounts = JSON.parse(localStorage.getItem('rt_vault_accounts') || '[]');
 
@@ -447,21 +514,15 @@ const state = {
     follows: JSON.parse(localStorage.getItem('rt_follows') || '[]'),
     comments: JSON.parse(localStorage.getItem('rt_comments') || '{}'),
     frameVault: JSON.parse(localStorage.getItem('rt_frame_vault') || '[]'),
+    chats: JSON.parse(localStorage.getItem('rt_chats') || '{"@roton_club":[{"id":"m1","from":"@roton_club","text":"Welcome to rotonmv Inbox! 🔥","time":"now","seen":true}]}'),
     activity: JSON.parse(localStorage.getItem('rt_activity') || '["Welcome to rotonmv!"]')
 };
 
-function pauseAllMedia() {
-    document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (_) {} });
-}
+function pauseAllMedia() { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (_) {} }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAllMedia(); });
 window.addEventListener('pagehide', pauseAllMedia);
 window.addEventListener('blur', pauseAllMedia);
-
-document.addEventListener('copy', (e) => {
-    const sel = window.getSelection()?.toString() || '';
-    const activeEl = document.activeElement;
-    if (sel.trim().startsWith('@') || activeEl?.closest?.('.no-copy-handle')) e.preventDefault();
-});
+document.addEventListener('copy', (e) => { const sel = window.getSelection()?.toString() || '', activeEl = document.activeElement; if (sel.trim().startsWith('@') || activeEl?.closest?.('.no-copy-handle')) e.preventDefault(); });
 
 function normHandle(h) { const c = (h || '').trim().toLowerCase().replace(/[^a-z0-9._]/g, '_').replace(/^@+/, ''); return c ? '@' + c : ''; }
 function handleDocId(h) { return normHandle(h).replace(/[^a-z0-9_]/g, '_'); }
@@ -478,8 +539,7 @@ function isSelfCreator(m) {
 function getCreatorAvatar(m, isSelf) {
     if (isSelf) return state.avatar || 'logo.png';
     if (m.creatorAvatar) return m.creatorAvatar;
-    const nh = normHandle(m.creator || '');
-    const found = allUsers.find(u => normHandle(u.handle) === nh);
+    const found = allUsers.find(u => normHandle(u.handle) === normHandle(m.creator || ''));
     return found?.avatar || 'logo.png';
 }
 function persistAccounts() { localStorage.setItem('rt_active_accounts', JSON.stringify(activeAccounts.slice(0, MAX_ACTIVE_ACCOUNTS))); localStorage.setItem('rt_vault_accounts', JSON.stringify(vaultAccounts)); }
@@ -488,20 +548,104 @@ function saveState() {
     localStorage.setItem('rt_bio', state.bio); localStorage.setItem('rt_avatar', state.avatar); localStorage.setItem('rt_likes', JSON.stringify(state.likes));
     localStorage.setItem('rt_saved', JSON.stringify(state.saved)); localStorage.setItem('rt_follows', JSON.stringify(state.follows));
     localStorage.setItem('rt_comments', JSON.stringify(state.comments)); localStorage.setItem('rt_frame_vault', JSON.stringify(state.frameVault));
-    localStorage.setItem('rt_activity', JSON.stringify(state.activity));
+    localStorage.setItem('rt_chats', JSON.stringify(state.chats)); localStorage.setItem('rt_activity', JSON.stringify(state.activity));
     if (state.loggedIn && state.user) { const i = activeAccounts.findIndex(a => normHandle(a.handle) === normHandle(state.user)); if (i >= 0) { activeAccounts[i] = { ...activeAccounts[i], displayName: state.displayName, bio: state.bio, avatar: state.avatar }; persistAccounts(); } }
 }
 function fmtCount(n) { n = Number(n || 0); if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'; return String(n); }
 function normalizeUrl(raw) { if (!raw) return ""; const u = raw.trim(); const pd = u.match(/pixeldrain\.com\/(?:u|api\/file)\/([A-Za-z0-9_-]+)/i); return pd ? `https://pixeldrain.com/api/file/${pd[1]}` : u; }
-function videoFrameThumb(url) {
-    if (!url) return "";
-    if (url.includes("res.cloudinary.com") && url.includes("/video/upload/")) {
-        return url.replace("/video/upload/", "/video/upload/so_1,w_360,h_640,c_fill,q_auto,f_jpg/").replace(/\.[^/.]+$/, ".jpg");
-    }
-    return "";
-}
+function videoFrameThumb(url) { return (url && url.includes("res.cloudinary.com") && url.includes("/video/upload/")) ? url.replace("/video/upload/", "/video/upload/so_1,w_360,h_640,c_fill,q_auto,f_jpg/").replace(/\.[^/.]+$/, ".jpg") : ""; }
 function requireAuthThen(fn) { if (!state.loggedIn || !state.user) { pendingAuthAction = fn; openAuthGate('signup'); return; } if (isBanned(state.user)) { alert("Your account is banned."); return; } fn(); }
 function updateBanBanner() { const el = document.getElementById('banBanner'), info = state.loggedIn ? bannedMap[normHandle(state.user)] : null; if (info) { el.style.display = 'block'; el.textContent = `Account Banned (${normHandle(state.user)}): ${info.reason || 'Policy violation'}.`; } else el.style.display = 'none'; }
+
+/* TikTok-style More Options Sheet */
+window.openMoreSheet = (id) => {
+    const m = allMedia.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('moreSheetTitle').textContent = m.title || 'Options';
+    const actions = [
+        `<button class="sheet-action" onclick="closeMoreSheet();downloadReel('${m.id}')"><span>⬇ Download video</span><span>MP4</span></button>`,
+        `<button class="sheet-action" onclick="closeMoreSheet();saveReelChapter('${m.id}')"><span>🎞 Save frame to Vault</span><span>Chapter</span></button>`,
+        `<button class="sheet-action" onclick="closeMoreSheet();shareReel('${m.id}')"><span>🔗 Copy link</span><span>Share</span></button>`,
+        `<button class="sheet-action" onclick="closeMoreSheet();openChatRoom('${normHandle(m.creator || '@user000000')}')"><span>✉ Message creator</span><span>DM</span></button>`
+    ];
+    if (isSelfCreator(m) || isAdmin) {
+        actions.push(`<button class="sheet-action danger" onclick="closeMoreSheet();delMedia('${m.id}')"><span>🗑 Delete video</span><span>Owner only</span></button>`);
+    }
+    document.getElementById('moreSheetActions').innerHTML = actions.join('');
+    document.getElementById('moreSheet').classList.add('open');
+};
+window.closeMoreSheet = () => { document.getElementById('moreSheet').classList.remove('open'); };
+
+/* Inbox / Chat */
+function renderEmojiBar() {
+    document.getElementById('emojiBar').innerHTML = EMOJIS.map(e => `<button type="button" class="emoji-chip" onclick="insertEmoji('${e}')">${e}</button>`).join('');
+}
+window.insertEmoji = (e) => { const inp = document.getElementById('chatInput'); inp.value += e; inp.focus(); };
+window.openNewChatPrompt = () => requireAuthThen(() => {
+    const raw = prompt("Enter creator username (e.g. @user123456):");
+    const h = normHandle(raw || '');
+    if (!h) return;
+    if (!state.chats[h]) state.chats[h] = [];
+    saveState();
+    openChatRoom(h);
+});
+function renderInboxThreads() {
+    const peers = Object.keys(state.chats);
+    document.getElementById('chatThreadsList').innerHTML = peers.length ? peers.map(peer => {
+        const list = state.chats[peer] || [];
+        const last = list[list.length - 1];
+        const found = allUsers.find(u => normHandle(u.handle) === peer);
+        return `<div class="chat-thread" onclick="openChatRoom('${peer}')"><div style="display:flex;align-items:center;gap:10px"><img src="${found?.avatar || 'logo.png'}" onerror="this.src='logo.png'"><div><div style="font-size:13px;font-weight:800">${found?.displayName || peer}</div><div style="font-size:11px;color:var(--muted)">${last ? last.text : 'Start chatting...'}</div></div></div><span style="font-size:11px;color:var(--cyan)">Open ›</span></div>`;
+    }).join('') : '<div style="color:var(--muted);font-size:12px">No chats yet.</div>';
+}
+window.openChatRoom = (peer) => requireAuthThen(() => {
+    activeChatPeer = normHandle(peer);
+    if (!state.chats[activeChatPeer]) state.chats[activeChatPeer] = [];
+    (state.chats[activeChatPeer] || []).forEach(msg => { if (msg.from !== normHandle(state.user)) msg.seen = true; });
+    saveState();
+    const found = allUsers.find(u => normHandle(u.handle) === activeChatPeer);
+    document.getElementById('chatPeerName').textContent = found?.displayName || activeChatPeer;
+    document.getElementById('chatPeerStatus').textContent = `${activeChatPeer} · Active`;
+    renderEmojiBar();
+    renderChatMessages();
+    document.getElementById('chatShell').classList.add('open');
+});
+window.closeChatRoom = () => { activeChatPeer = null; cancelReply(); document.getElementById('chatShell').classList.remove('open'); renderInboxThreads(); };
+window.cancelReply = () => { replyTarget = null; document.getElementById('replyBar').style.display = 'none'; };
+function renderChatMessages() {
+    const me = normHandle(state.user);
+    const list = state.chats[activeChatPeer] || [];
+    const box = document.getElementById('chatMsgs');
+    box.innerHTML = list.map((m, idx) => {
+        const isMe = m.from === me;
+        const quote = m.replyTo ? `<div class="msg-reply-quote">${m.replyTo}</div>` : '';
+        return `<div class="msg ${isMe ? 'me' : 'them'}" onclick="setReplyTarget(${idx})">${quote}<div>${m.text}</div><div class="msg-meta"><span>${m.time || ''}</span><span>${isMe ? (m.seen ? 'Seen' : 'Sent') : ''}</span></div></div>`;
+    }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">Say hi with an emoji 👋</div>';
+    box.scrollTop = box.scrollHeight;
+}
+window.setReplyTarget = (idx) => {
+    const m = (state.chats[activeChatPeer] || [])[idx];
+    if (!m) return;
+    replyTarget = m.text;
+    document.getElementById('replyText').textContent = `Reply: ${m.text}`;
+    document.getElementById('replyBar').style.display = 'flex';
+};
+window.sendChatMessage = async (e) => {
+    e.preventDefault();
+    if (!activeChatPeer) return;
+    const inp = document.getElementById('chatInput'), txt = inp.value.trim();
+    if (!txt) return;
+    const me = normHandle(state.user);
+    const msg = { id: `m_${Date.now()}`, from: me, text: txt, replyTo: replyTarget || '', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), seen: false };
+    state.chats[activeChatPeer] = [...(state.chats[activeChatPeer] || []), msg];
+    inp.value = '';
+    cancelReply();
+    saveState();
+    renderChatMessages();
+    const roomId = [handleDocId(me), handleDocId(activeChatPeer)].sort().join('__');
+    await addDoc(collection(db, "rotonmv_chats", roomId, "messages"), { ...msg, createdAt: Date.now() }).catch(() => {});
+};
+window.clearCurrentChat = () => { if (!activeChatPeer || !confirm("Clear this chat?")) return; state.chats[activeChatPeer] = []; saveState(); renderChatMessages(); };
 
 /* Upload Sheet + Frame Cover */
 window.toggleUploadBox = (open = true) => {
@@ -511,89 +655,33 @@ window.toggleUploadBox = (open = true) => {
     if (open) { pauseAllMedia(); document.getElementById('upStatus').textContent = ''; }
 };
 window.toggleUrlRow = () => { const r = document.getElementById('urlRow'); r.style.display = r.style.display === 'none' ? 'block' : 'none'; };
-
 window.onVideoFilePicked = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const file = e.target.files?.[0]; if (!file) return;
     document.getElementById('pickedFileName').textContent = file.name;
-    const url = URL.createObjectURL(file);
-    const v = document.createElement('video');
-    v.src = url; v.muted = true; v.playsInline = true; v.preload = 'metadata';
-    v.onloadedmetadata = () => {
-        frameExtractorVideo = v;
-        const maxT = Math.max(0.2, Math.min(v.duration || 5, 30));
-        const scrub = document.getElementById('frameScrub');
-        scrub.max = String(maxT); scrub.value = String(Math.min(0.6, maxT));
-        document.getElementById('frameScrubWrap').style.display = 'block';
-        seekCoverFrame(scrub.value);
-    };
+    const v = document.createElement('video'); v.src = URL.createObjectURL(file); v.muted = true; v.playsInline = true; v.preload = 'metadata';
+    v.onloadedmetadata = () => { frameExtractorVideo = v; const maxT = Math.max(0.2, Math.min(v.duration || 5, 30)); const s = document.getElementById('frameScrub'); s.max = String(maxT); s.value = String(Math.min(0.6, maxT)); document.getElementById('frameScrubWrap').style.display = 'block'; seekCoverFrame(s.value); };
 };
-window.seekCoverFrame = (sec) => {
-    const t = Number(sec || 0);
-    capturedFrameTime = t;
-    document.getElementById('frameTimeLabel').textContent = `${t.toFixed(1)}s`;
-    if (!frameExtractorVideo) return;
-    frameExtractorVideo.currentTime = t;
-    frameExtractorVideo.onseeked = () => captureFrameCover();
-};
+window.seekCoverFrame = (sec) => { const t = Number(sec || 0); capturedFrameTime = t; document.getElementById('frameTimeLabel').textContent = `${t.toFixed(1)}s`; if (!frameExtractorVideo) return; frameExtractorVideo.currentTime = t; frameExtractorVideo.onseeked = () => captureFrameCover(); };
 window.captureFrameCover = () => {
     if (!frameExtractorVideo) return;
     const v = frameExtractorVideo, c = document.createElement('canvas');
     const ratio = (v.videoWidth && v.videoHeight) ? Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight)) : 0.5;
-    c.width = Math.max(160, Math.round((v.videoWidth || 320) * ratio));
-    c.height = Math.max(240, Math.round((v.videoHeight || 560) * ratio));
+    c.width = Math.max(160, Math.round((v.videoWidth || 320) * ratio)); c.height = Math.max(240, Math.round((v.videoHeight || 560) * ratio));
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
     capturedFrameDataUrl = c.toDataURL('image/jpeg', 0.68);
-    const img = document.getElementById('coverPreviewImg');
-    img.src = capturedFrameDataUrl; img.classList.add('ready');
-    document.getElementById('coverPlaceholder').style.display = 'none';
+    const img = document.getElementById('coverPreviewImg'); img.src = capturedFrameDataUrl; img.classList.add('ready'); document.getElementById('coverPlaceholder').style.display = 'none';
 };
-
-/* Unique Feature: Capture current reel frame into Frame Vault */
 window.saveReelChapter = (id) => {
-    const m = allMedia.find(x => x.id === id);
-    const reel = document.querySelector(`.reel[data-id="${id}"]`);
-    const v = reel?.querySelector('video');
+    const m = allMedia.find(x => x.id === id), v = document.querySelector(`.reel[data-id="${id}"] video`);
     if (!m || !v) return;
     const sec = Math.floor(v.currentTime || 0);
     let snap = m.thumb || videoFrameThumb(m.url) || "";
-    try {
-        if (v.videoWidth && v.videoHeight) {
-            const c = document.createElement('canvas');
-            c.width = 240; c.height = 320;
-            c.getContext('2d').drawImage(v, 0, 0, 240, 320);
-            snap = c.toDataURL('image/jpeg', 0.6);
-        }
-    } catch (_) {}
+    try { if (v.videoWidth && v.videoHeight) { const c = document.createElement('canvas'); c.width = 240; c.height = 320; c.getContext('2d').drawImage(v, 0, 0, 240, 320); snap = c.toDataURL('image/jpeg', 0.6); } } catch (_) {}
     state.frameVault.unshift({ id: `${id}_${Date.now()}`, mediaId: id, title: m.title, sec, snap });
-    state.frameVault = state.frameVault.slice(0, 24);
-    saveState();
-    alert(`Saved frame at ${sec}s to Frame Vault`);
+    state.frameVault = state.frameVault.slice(0, 24); saveState(); alert(`Saved frame at ${sec}s to Frame Vault`);
 };
-window.jumpToChapter = (mediaId, sec) => {
-    switchBottom('feed');
-    setTimeout(() => {
-        const reel = document.querySelector(`.reel[data-id="${mediaId}"]`);
-        if (!reel) return;
-        reel.scrollIntoView({ behavior: 'instant' });
-        const v = reel.querySelector('video');
-        if (v) { v.currentTime = Number(sec || 0); v.play().catch(() => {}); }
-    }, 80);
-};
-
-/* Download video */
-window.downloadReel = (id) => {
-    const m = allMedia.find(x => x.id === id);
-    if (!m) return;
-    const a = document.createElement('a');
-    a.href = normalizeUrl(m.url);
-    a.download = `${(m.title || 'rotonmv-short').replace(/[^a-z0-9_-]/gi, '_')}.mp4`;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-};
+window.jumpToChapter = (mediaId, sec) => { switchBottom('feed'); setTimeout(() => { const r = document.querySelector(`.reel[data-id="${mediaId}"]`); if (!r) return; r.scrollIntoView({ behavior: 'instant' }); const v = r.querySelector('video'); if (v) { v.currentTime = Number(sec || 0); v.play().catch(() => {}); } }, 80); };
+window.downloadReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; const a = document.createElement('a'); a.href = normalizeUrl(m.url); a.download = `${(m.title || 'rotonmv-short').replace(/[^a-z0-9_-]/gi, '_')}.mp4`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
 
 /* Settings & Auth */
 window.openSettingsModal = () => { if (!state.loggedIn) return openAuthGate('signup'); document.getElementById('settingsModal').classList.add('open'); };
@@ -608,18 +696,11 @@ window.deleteCurrentAccountFromSettings = () => {
     else { state.loggedIn = false; state.user = ''; }
     persistAccounts(); saveState(); closeSettingsModal(); renderProfile(); renderFeed();
 };
-
 window.openAuthGate = (mode = 'signup') => { document.getElementById('authGateErr').textContent = ''; document.getElementById('signupErr').textContent = ''; document.getElementById('fpStatus').textContent = ''; switchAuthMode(mode); document.getElementById('authGateModal').classList.add('open'); };
 window.closeAuthGate = () => { pendingAuthAction = null; document.getElementById('authGateModal').classList.remove('open'); };
-window.switchAuthMode = (mode) => {
-    document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
-    document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
-    document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none';
-    document.getElementById('authGateTitle').textContent = mode === 'login' ? 'Log in' : mode === 'forgot' ? 'Forgot password' : 'Sign up';
-};
+window.switchAuthMode = (mode) => { document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none'; document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none'; document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none'; document.getElementById('authGateTitle').textContent = mode === 'login' ? 'Log in' : mode === 'forgot' ? 'Forgot password' : 'Sign up'; };
 window.submitUserSignup = async (e) => {
-    e.preventDefault();
-    const errEl = document.getElementById('signupErr');
+    e.preventDefault(); const errEl = document.getElementById('signupErr');
     if (activeAccounts.length >= MAX_ACTIVE_ACCOUNTS) { errEl.textContent = `Maximum ${MAX_ACTIVE_ACCOUNTS} active accounts reached.`; return; }
     const name = document.getElementById('signupName').value.trim(), pw = document.getElementById('signupPass').value.trim();
     if (!name || pw.length < 4) { errEl.textContent = 'Name and 4+ char password required.'; return; }
@@ -629,25 +710,19 @@ window.submitUserSignup = async (e) => {
     activeAccounts.push(newAcc); persistAccounts();
     await setDoc(doc(db, "rotonmv_users", handleDocId(h)), { handle: h, displayName: name, avatar: 'logo.png', verified: false, lastActive: Date.now() }).catch(() => {});
     state.loggedIn = true; state.user = h; state.displayName = name; state.bio = newAcc.bio; state.avatar = newAcc.avatar; saveState();
-    const cb = pendingAuthAction; pendingAuthAction = null;
-    document.getElementById('authGateModal').classList.remove('open');
-    renderProfile(); renderFeed(); if (cb) cb();
+    const cb = pendingAuthAction; pendingAuthAction = null; document.getElementById('authGateModal').classList.remove('open'); renderProfile(); renderFeed(); if (cb) cb();
 };
 window.submitUserLogin = (e) => {
-    e.preventDefault();
-    const h = normHandle(document.getElementById('loginHandle').value), pw = document.getElementById('loginPass').value.trim();
+    e.preventDefault(); const h = normHandle(document.getElementById('loginHandle').value), pw = document.getElementById('loginPass').value.trim();
     const acc = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h);
     if (!acc || acc.password !== pw) { document.getElementById('authGateErr').textContent = 'Invalid username or password.'; return; }
     if (vaultAccounts.some(v => normHandle(v.handle) === h)) { vaultAccounts = vaultAccounts.filter(v => normHandle(v.handle) !== h); activeAccounts.push(acc); persistAccounts(); }
     state.loggedIn = true; state.user = acc.handle; state.displayName = acc.displayName; state.bio = acc.bio; state.avatar = acc.avatar || 'logo.png'; saveState();
-    const cb = pendingAuthAction; pendingAuthAction = null;
-    document.getElementById('authGateModal').classList.remove('open');
-    renderProfile(); renderFeed(); if (cb) cb();
+    const cb = pendingAuthAction; pendingAuthAction = null; document.getElementById('authGateModal').classList.remove('open'); renderProfile(); renderFeed(); if (cb) cb();
 };
 window.submitForgotPassword = (e) => {
-    e.preventDefault();
-    const h = normHandle(document.getElementById('fpHandle').value), code = document.getElementById('fpCode').value.trim(), nextPw = document.getElementById('fpPass').value.trim(), st = document.getElementById('fpStatus');
-    const target = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(a.handle) === h);
+    e.preventDefault(); const h = normHandle(document.getElementById('fpHandle').value), code = document.getElementById('fpCode').value.trim(), nextPw = document.getElementById('fpPass').value.trim(), st = document.getElementById('fpStatus');
+    const target = activeAccounts.find(a => normHandle(a.handle) === h) || vaultAccounts.find(a => normHandle(v.handle) === h);
     if (!target || target.recoveryCode !== code || nextPw.length < 4) { st.textContent = 'Invalid details.'; return; }
     target.password = nextPw; persistAccounts(); st.textContent = 'Password recovered.';
 };
@@ -668,10 +743,7 @@ window.openEditProfile = () => { draftAvatar = state.avatar || 'logo.png'; docum
 window.closeEditProfile = () => { document.getElementById('editProfileShell').classList.remove('open'); };
 window.handleAvatarPick = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = 220; c.height = 220; c.getContext('2d').drawImage(img, 0, 0, 220, 220); draftAvatar = c.toDataURL('image/jpeg', 0.8); document.getElementById('editAvatarImg').src = draftAvatar; }; img.src = r.result; }; r.readAsDataURL(f); };
 window.saveProfileEdits = async () => {
-    state.displayName = document.getElementById('editNameInput').value.trim() || 'Player';
-    state.bio = document.getElementById('editBioInput').value.trim();
-    state.avatar = draftAvatar || 'logo.png';
-    saveState();
+    state.displayName = document.getElementById('editNameInput').value.trim() || 'Player'; state.bio = document.getElementById('editBioInput').value.trim(); state.avatar = draftAvatar || 'logo.png'; saveState();
     await setDoc(doc(db, "rotonmv_users", handleDocId(state.user)), { handle: state.user, displayName: state.displayName, avatar: state.avatar, verified: isVerified(state.user), lastActive: Date.now() }, { merge: true }).catch(() => {});
     closeEditProfile(); renderProfile(); renderFeed();
 };
@@ -681,15 +753,11 @@ window.switchTab = (t) => { activeTab = t; document.querySelectorAll('.tab-btn')
 window.switchBottom = (nav) => {
     document.querySelectorAll('.b-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === nav));
     const feed = document.getElementById('feed'), topBar = document.getElementById('topBar');
-    ['viewStudio','viewProfile'].forEach(id => document.getElementById(id).classList.remove('open'));
+    ['viewStudio','viewInbox','viewProfile'].forEach(id => document.getElementById(id).classList.remove('open'));
     if (nav === 'feed') { feed.style.display = 'block'; topBar.style.display = 'flex'; renderFeed(); }
-    else { pauseAllMedia(); feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'studio') { document.getElementById('viewStudio').classList.add('open'); renderVault(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } }
+    else { pauseAllMedia(); feed.style.display = 'none'; topBar.style.display = 'none'; if (nav === 'studio') { document.getElementById('viewStudio').classList.add('open'); renderVault(); } if (nav === 'inbox') { document.getElementById('viewInbox').classList.add('open'); renderInboxThreads(); } if (nav === 'profile') { document.getElementById('viewProfile').classList.add('open'); renderProfile(); } }
 };
-window.switchProfileTab = (ptab) => {
-    activeProfileTab = ptab;
-    document.querySelectorAll('.ps-btn').forEach(b => b.classList.toggle('active', b.dataset.ptab === ptab));
-    renderProfileGrid();
-};
+window.switchProfileTab = (ptab) => { activeProfileTab = ptab; document.querySelectorAll('.ps-btn').forEach(b => b.classList.toggle('active', b.dataset.ptab === ptab)); renderProfileGrid(); };
 
 function isAdminPath() { const p = location.pathname.toLowerCase().replace(/\/+$/, ""); return p.endsWith("/admin") || location.hash.toLowerCase() === "#admin"; }
 function openAuthModal() { document.getElementById('authErr').textContent = ""; document.getElementById('adminPassInput').value = ""; document.getElementById('authModal').classList.add('open'); }
@@ -737,26 +805,15 @@ window.uploadMedia = async () => {
             const r = await fetch(p1 + "api.cloudinary.com/v1_1/pydj5xsk/video/upload", { method: "POST", body: fd });
             const d = await r.json().catch(() => ({}));
             if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || `Cloudinary failed (${r.status})`);
-            finalUrl = d.secure_url;
-            if (!thumbUrl) thumbUrl = videoFrameThumb(d.secure_url);
+            finalUrl = d.secure_url; if (!thumbUrl) thumbUrl = videoFrameThumb(d.secure_url);
         }
         const creator = normHandle(state.user);
-        await addDoc(collection(db, "rotonmv_media"), {
-            title: t, creator, creatorName: state.displayName || creator, creatorAvatar: state.avatar || "logo.png",
-            type: "short", url: finalUrl, thumb: thumbUrl, coverSec: capturedFrameTime || 0,
-            likes: 0, shares: 0, createdAt: Date.now()
-        });
+        await addDoc(collection(db, "rotonmv_media"), { title: t, creator, creatorName: state.displayName || creator, creatorAvatar: state.avatar || "logo.png", type: "short", url: finalUrl, thumb: thumbUrl, coverSec: capturedFrameTime || 0, likes: 0, shares: 0, createdAt: Date.now() });
         state.activity.unshift(`${state.displayName || creator} uploaded "${t}"`); saveState();
-        st.textContent = "Published";
-        titleEl.value = ''; linkEl.value = ''; fileEl.value = ''; capturedFrameDataUrl = ''; capturedFrameTime = 0;
-        document.getElementById('pickedFileName').textContent = '';
-        document.getElementById('coverPreviewImg').classList.remove('ready');
-        document.getElementById('coverPlaceholder').style.display = 'block';
-        document.getElementById('frameScrubWrap').style.display = 'none';
-        toggleUploadBox(false);
-        await load();
-    } catch (e) { st.textContent = e?.message || "Upload failed"; }
-    finally { btn.disabled = false; }
+        st.textContent = "Published"; titleEl.value = ''; linkEl.value = ''; fileEl.value = ''; capturedFrameDataUrl = ''; capturedFrameTime = 0;
+        document.getElementById('pickedFileName').textContent = ''; document.getElementById('coverPreviewImg').classList.remove('ready'); document.getElementById('coverPlaceholder').style.display = 'block'; document.getElementById('frameScrubWrap').style.display = 'none';
+        toggleUploadBox(false); await load();
+    } catch (e) { st.textContent = e?.message || "Upload failed"; } finally { btn.disabled = false; }
 };
 
 function popTapHeart(reelEl) { const h = reelEl?.querySelector('.tap-heart'); if (!h) return; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); setTimeout(() => h.classList.remove('pop'), 520); }
@@ -765,26 +822,17 @@ window.toggleLike = (id, forceLike = false) => requireAuthThen(async () => {
     const liked = state.likes.includes(id);
     if (liked && !forceLike) { state.likes = state.likes.filter(x => x !== id); m.likes = Math.max(0, (m.likes || 0) - 1); updateDoc(doc(db, "rotonmv_media", id), { likes: increment(-1) }).catch(() => {}); }
     else if (!liked) { state.likes.push(id); m.likes = (m.likes || 0) + 1; updateDoc(doc(db, "rotonmv_media", id), { likes: increment(1) }).catch(() => {}); }
-    saveState();
-    const reel = document.querySelector(`.reel[data-id="${id}"]`);
-    reel?.querySelector('.rail-btn.like-btn')?.classList.toggle('liked', state.likes.includes(id));
-    const cnt = reel?.querySelector('.rail-count.like-cnt'); if (cnt) cnt.textContent = fmtCount(m.likes || 0);
+    saveState(); const reel = document.querySelector(`.reel[data-id="${id}"]`); reel?.querySelector('.rail-btn.like-btn')?.classList.toggle('liked', state.likes.includes(id)); const cnt = reel?.querySelector('.rail-count.like-cnt'); if (cnt) cnt.textContent = fmtCount(m.likes || 0);
 });
 window.toggleSave = (id) => requireAuthThen(() => { state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id]; saveState(); renderFeed(); });
-window.toggleFollow = (creator) => requireAuthThen(() => { const h = normHandle(creator); const m = allMedia.find(x => normHandle(x.creator || '') === h); if ((m && isSelfCreator(m)) || (state.loggedIn && h === normHandle(state.user))) return; state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h]; saveState(); renderFeed(); });
+window.toggleFollow = (creator) => requireAuthThen(() => { const h = normHandle(creator), m = allMedia.find(x => normHandle(x.creator || '') === h); if ((m && isSelfCreator(m)) || (state.loggedIn && h === normHandle(state.user))) return; state.follows = state.follows.includes(h) ? state.follows.filter(x => x !== h) : [...state.follows, h]; saveState(); renderFeed(); });
 window.openComments = (id) => requireAuthThen(() => { activeCommentId = id; const m = allMedia.find(x => x.id === id); document.getElementById('commentTitle').textContent = m ? m.title : 'Comments'; renderComments(); document.getElementById('commentSheet').classList.add('open'); });
 window.closeComments = () => { document.getElementById('commentSheet').classList.remove('open'); };
 function renderComments() { const list = state.comments[activeCommentId] || []; document.getElementById('commentList').innerHTML = list.length ? list.map((c, i) => `<div class="c-item"><div><div class="c-user copyable-name">${c.user}</div><div>${c.text}</div></div>${isAdmin ? `<button class="pill-btn danger" onclick="delComment('${activeCommentId}',${i})">✕</button>` : ''}</div>`).join('') : '<div style="color:var(--muted);font-size:12px">No comments yet.</div>'; }
 window.delComment = (id, idx) => { state.comments[id] = (state.comments[id] || []).filter((_, i) => i !== idx); saveState(); renderComments(); renderFeed(); };
 window.submitComment = (e) => { e.preventDefault(); if (!state.loggedIn || !state.user) return openAuthGate('signup'); if (isBanned(state.user)) return alert("Your account is banned."); const inp = document.getElementById('commentInput'), txt = inp.value.trim(); if (!txt || !activeCommentId) return; state.comments[activeCommentId] = [...(state.comments[activeCommentId] || []), { user: state.displayName, text: txt }]; state.activity.unshift(`${state.displayName} commented: "${txt}"`); saveState(); inp.value = ''; renderComments(); renderFeed(); };
-window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); renderFeed(); };
-window.delMedia = async (id) => {
-    const m = allMedia.find(x => x.id === id);
-    if (!m || (!isSelfCreator(m) && !isAdmin)) return alert("Only the video owner can delete this video.");
-    if (!confirm("Delete this video?")) return;
-    await deleteDoc(doc(db, "rotonmv_media", id));
-    load();
-};
+window.shareReel = (id) => { const m = allMedia.find(x => x.id === id); if (!m) return; m.shares = (m.shares || 0) + 1; navigator.clipboard?.writeText(location.href).catch(() => {}); updateDoc(doc(db, "rotonmv_media", id), { shares: increment(1) }).catch(() => {}); };
+window.delMedia = async (id) => { const m = allMedia.find(x => x.id === id); if (!m || (!isSelfCreator(m) && !isAdmin)) return alert("Only the video owner can delete this video."); if (!confirm("Delete this video?")) return; await deleteDoc(doc(db, "rotonmv_media", id)); load(); };
 
 function getFilteredMedia() { const q = (document.getElementById('searchInput').value || "").trim().toLowerCase(); let list = allMedia.filter(m => !isBanned(m.creator || '@user000000')); if (activeTab === 'following') list = list.filter(m => state.follows.includes(normHandle(m.creator || '@user000000'))); if (q) list = list.filter(m => (m.title || "").toLowerCase().includes(q) || (m.creatorName || m.creator || "").toLowerCase().includes(q)); return list; }
 
@@ -795,30 +843,19 @@ window.renderFeed = () => {
         const creator = normHandle(m.creator || '@user000000'), labelName = m.creatorName || creator;
         const isSelf = isSelfCreator(m), liked = state.likes.includes(m.id), saved = state.saved.includes(m.id), followed = state.follows.includes(creator);
         const cCount = (state.comments[m.id] || []).length, url = normalizeUrl(m.url);
-        const cover = m.thumb || videoFrameThumb(url) || "";
-        const creatorAvatar = getCreatorAvatar(m, isSelf);
+        const cover = m.thumb || videoFrameThumb(url) || "", creatorAvatar = getCreatorAvatar(m, isSelf);
         const preloadMode = idx === 0 ? 'auto' : 'none';
         let mediaHtml = m.url.includes("drive.google.com") ? (m.url.match(/[-\w]{25,}/) ? `<div class="popout-blocker"></div><iframe src="${dBase}/file/d/${m.url.match(/[-\w]{25,}/)[0]}/preview" allowfullscreen></iframe>` : "") : `<video src="${url}" ${cover ? `poster="${cover}"` : ''} loop playsinline webkit-playsinline preload="${preloadMode}"></video>`;
         const followBtnHtml = isSelf ? '' : `<button class="follow-plus ${followed ? 'followed' : ''}" onclick="toggleFollow('${creator}')">${followed ? '✓' : '+'}</button>`;
-        const ownerDelHtml = isSelf ? `<div class="rail-item"><button class="rail-btn danger-ic" title="Delete" onclick="delMedia('${m.id}')">🗑</button></div>` : '';
-        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">⏳ Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${labelName}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div><div class="rail-item"><button class="rail-btn" title="Download" onclick="downloadReel('${m.id}')">⬇</button></div><div class="rail-item"><button class="rail-btn" title="Save frame" onclick="saveReelChapter('${m.id}')">🎞</button></div><div class="rail-item"><button class="rail-btn" onclick="shareReel('${m.id}')">↗</button><span class="rail-count">${fmtCount(m.shares || 0)}</span></div>${ownerDelHtml}</div><div class="meta"><div class="author copyable-name">${labelName}</div><div class="caption">${m.title}</div><button type="button" class="chapter-chip" onclick="saveReelChapter('${m.id}')">+ Frame Vault</button></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
+        return `<article class="reel" data-id="${m.id}"><div class="reel-box">${mediaHtml}<div class="buf-badge">⏳ Buffering</div><div class="tap-heart">♥</div><div class="center-play"><span>▶</span></div><div class="rail"><div class="avatar-wrap"><img src="${creatorAvatar}" alt="${labelName}" onerror="this.src='logo.png'">${followBtnHtml}</div><div class="rail-item"><button class="rail-btn like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">♥</button><span class="rail-count like-cnt">${fmtCount(m.likes || 0)}</span></div><div class="rail-item"><button class="rail-btn" onclick="openComments('${m.id}')">💬</button><span class="rail-count">${fmtCount(cCount)}</span></div><div class="rail-item"><button class="rail-btn ${saved ? 'saved' : ''}" onclick="toggleSave('${m.id}')">🔖</button><span class="rail-count">${fmtCount(saved ? 1 : 0)}</span></div></div><div class="meta"><div class="author-row"><span class="author copyable-name">${labelName}</span><button type="button" class="more-pill" onclick="openMoreSheet('${m.id}')">⋯ More</button></div><div class="caption">${m.title}</div></div><div class="seek-bar"><input type="range" min="0" max="100" value="0" step="0.2"></div></div></article>`;
     }).join('');
     if (observer) observer.disconnect();
     const reels = Array.from(feed.querySelectorAll('.reel'));
     observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            const reel = entry.target, v = reel.querySelector('video');
-            if (!v) return;
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.6 && !document.hidden) {
-                v.preload = 'auto';
-                v.currentTime = 0;
-                v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused'));
-            } else {
-                v.pause();
-                v.currentTime = 0;
-                v.preload = 'none';
-                reel.classList.remove('buffering');
-            }
+            const reel = entry.target, v = reel.querySelector('video'); if (!v) return;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.6 && !document.hidden) { v.preload = 'auto'; v.currentTime = 0; v.play().then(() => reel.classList.remove('paused')).catch(() => reel.classList.add('paused')); }
+            else { v.pause(); v.currentTime = 0; v.preload = 'none'; reel.classList.remove('buffering'); }
         });
     }, { root: feed, threshold: [0.6] });
     reels.forEach(reel => {
@@ -829,11 +866,7 @@ window.renderFeed = () => {
             const clearBuf = () => { clearTimeout(bufTimer); reel.classList.remove('buffering'); };
             v.addEventListener('waiting', () => { clearTimeout(bufTimer); bufTimer = setTimeout(() => { if (!v.paused) reel.classList.add('buffering'); }, 1200); });
             ['canplay','playing','pause'].forEach(ev => v.addEventListener(ev, clearBuf));
-            v.onclick = () => {
-                const now = Date.now();
-                if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; }
-                else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); }
-            };
+            v.onclick = () => { const now = Date.now(); if (now - lastTap < 280) { clearTimeout(tapTimer); popTapHeart(reel); toggleLike(id, true); lastTap = 0; } else { lastTap = now; tapTimer = setTimeout(() => { if (v.paused) { v.play().catch(() => {}); reel.classList.remove('paused'); } else { v.pause(); reel.classList.add('paused'); } }, 280); } };
             v.addEventListener('timeupdate', () => { if (v.duration) seek.value = (v.currentTime / v.duration) * 100; });
             seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 100) * v.duration; };
         }
@@ -850,10 +883,13 @@ function tileHtml(m, showOwnerDelete = false) {
 }
 function renderVault() {
     const grid = document.getElementById('vaultGrid');
-    if (!state.frameVault.length) { grid.innerHTML = '<div style="color:var(--muted);font-size:12px">No saved frames yet. Tap 🎞 on any reel.</div>'; return; }
-    grid.innerHTML = state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('');
+    grid.innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No saved frames yet. Open ⋯ More on any reel.</div>';
 }
 function renderProfileGrid() {
+    if (activeProfileTab === 'vault') {
+        document.getElementById('meGrid').innerHTML = state.frameVault.length ? state.frameVault.map(item => `<div class="tile" onclick="jumpToChapter('${item.mediaId}',${item.sec})">${item.snap ? `<img src="${item.snap}" alt="">` : ''}<p>${item.sec}s · ${item.title}</p></div>`).join('') : '<div style="color:var(--muted);font-size:12px">No vault frames yet.</div>';
+        return;
+    }
     let items = [], showDel = false;
     if (activeProfileTab === 'videos') { items = allMedia.filter(m => isSelfCreator(m)); showDel = true; }
     else if (activeProfileTab === 'liked') items = allMedia.filter(m => state.likes.includes(m.id));
@@ -861,19 +897,15 @@ function renderProfileGrid() {
     document.getElementById('meGrid').innerHTML = items.length ? items.map(m => tileHtml(m, showDel)).join('') : `<div style="color:var(--muted);font-size:12px">No ${activeProfileTab} shorts yet.</div>`;
 }
 function renderProfile() {
-    updateBanBanner();
-    const outCard = document.getElementById('loggedOutCard'), inCard = document.getElementById('loggedInCard');
+    updateBanBanner(); const outCard = document.getElementById('loggedOutCard'), inCard = document.getElementById('loggedInCard');
     if (!state.loggedIn || !state.user) { outCard.style.display = 'block'; inCard.style.display = 'none'; return; }
     outCard.style.display = 'none'; inCard.style.display = 'block';
-    document.getElementById('meAvatar').src = state.avatar || 'logo.png';
-    document.getElementById('meDisplayName').textContent = state.displayName;
-    document.getElementById('meHandle').textContent = state.user;
-    document.getElementById('meBio').textContent = state.bio || '';
+    document.getElementById('meAvatar').src = state.avatar || 'logo.png'; document.getElementById('meDisplayName').textContent = state.displayName;
+    document.getElementById('meHandle').textContent = state.user; document.getElementById('meBio').textContent = state.bio || '';
     const myCount = allMedia.filter(m => isSelfCreator(m)).length;
     document.getElementById('meStats').textContent = `${myCount} Videos · ${state.follows.length} Following · ${state.likes.length} Likes · ${state.saved.length} Saved`;
     renderProfileGrid();
 }
-
 function renderAdminShell() {
     const handles = Array.from(new Set([...allUsers.map(u => normHandle(u.handle)), ...Object.keys(bannedMap), ...Object.keys(verifiedMap), ...allMedia.map(m => normHandle(m.creator || '@user000000'))])).filter(Boolean);
     const banCount = Object.keys(bannedMap).length, verCount = Object.keys(verifiedMap).length;
